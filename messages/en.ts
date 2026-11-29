@@ -362,6 +362,7 @@ export const en: Messages = {
     aboutNav: 'About the site',
     aboutLink: 'About and methodology',
     scrollCue: 'How to read the map',
+    backToMap: 'Back to the map',
     aboutMapTitle: 'What this map is',
     aboutMapBody:
       'Teia da Corrupção brings together, on a single map, the major corruption schemes investigated in Brazil since 1989 and the people, companies and parties linked to each one. Every link records the role attributed to that entity, the legal stage the matter has reached and the public source that supports it: court rulings, charges brought by prosecutors, congressional inquiry reports and reporting by established news outlets. The aim is to show how the cases intersect over time without presuming guilt: the map also records acquittals, annulled convictions and the positions of the defence.',

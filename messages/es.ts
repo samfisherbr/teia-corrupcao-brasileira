@@ -363,6 +363,7 @@ export const es: Messages = {
     aboutNav: 'Sobre el sitio',
     aboutLink: 'Quiénes somos y metodología',
     scrollCue: 'Cómo leer el mapa',
+    backToMap: 'Volver al mapa',
     aboutMapTitle: 'Qué es este mapa',
     aboutMapBody:
       'Teia da Corrupção reúne en un solo mapa las grandes tramas de corrupción investigadas en Brasil desde 1989 y las personas, empresas y partidos vinculados a cada una. Cada vínculo indica el papel atribuido a esa entidad, la fase judicial en la que se encuentra el hecho y la fuente pública que lo respalda: resoluciones judiciales, acusaciones de la Fiscalía, informes de comisiones parlamentarias de investigación y reportajes de la prensa de referencia. El objetivo es mostrar cómo se cruzan los casos a lo largo del tiempo sin dar por sentada la culpa: el mapa también registra las absoluciones, las anulaciones y las posiciones de la defensa.',

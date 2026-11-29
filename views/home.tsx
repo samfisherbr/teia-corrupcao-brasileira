@@ -15,9 +15,9 @@
  *     AdSense não leem nada dele; este texto é o conteúdo legível da página.
  *     Esta página não tem anúncio (ver ADSENSE_SLOTS em lib/site.ts).
  *
- * Rolagem: o contêiner externo rola (o <body> tem overflow-hidden). Sobre o
- * grafo, a roda do mouse e o arraste movem a câmera, não a página — por isso
- * o botão e o item de menu que descem até o texto.
+ * Rolagem: o contêiner externo tem overflow-hidden — o visitante não chega ao
+ * texto rolando; só pelo botão/item de menu (âncora), e volta pelo link
+ * "Voltar ao mapa". O texto continua no HTML para os rastreadores.
  *
  * Os textos vêm de data/schemeDetails*.ts e data/corrections.ts (sem banco,
  * pois a página é estática): um dossiê ou correção nova aparece aqui no
@@ -35,7 +35,7 @@ import { DOSSIER_SCHEME_IDS, fallbackSchemeTitle, loadSchemeDetails } from '@/li
 import { formatDate } from '@/lib/format';
 import { NODE_STYLE } from '@/lib/graphConfig';
 import { schemePath } from '@/lib/schemes';
-import { HOME_TEXT_ID, SITE_NAME } from '@/lib/site';
+import { HOME_MAP_ID, HOME_TEXT_ID, SITE_NAME } from '@/lib/site';
 import { DEFAULT_LOCALE, LOCALE_INFO, alternatesFor, localePath, type Locale } from '@/lib/i18n';
 import { getMessages } from '@/messages';
 import type { NodeType } from '@/types/graph';
@@ -100,11 +100,20 @@ export default async function HomeView({ locale }: { locale: Locale }) {
     // motion-safe:scroll-smooth — "Como ler o mapa" (link #HOME_TEXT_ID) DESLIZA
     // até o texto em vez de pular: dá para ver que o grafo continua logo acima.
     // Quem pediu menos movimento ao sistema (prefers-reduced-motion) mantém o salto.
-    <div className="relative h-dvh w-full overflow-y-auto overflow-x-hidden bg-surface-canvas motion-safe:scroll-smooth">
-      <GraphApp />
+    // overflow-hidden: o visitante NÃO rola até o texto (nem pela roda, nem pelo
+    // toque, nem ao fim de um painel). O texto segue no HTML, visível e sem
+    // display:none (AdSense/Google leem). Só a navegação por âncora (#HOME_TEXT_ID
+    // e #HOME_MAP_ID) move este contêiner: o botão "Como ler o mapa" e o link de volta.
+    <div className="relative h-dvh w-full overflow-hidden bg-surface-canvas motion-safe:scroll-smooth">
+      <div id={HOME_MAP_ID}>
+        <GraphApp />
+      </div>
 
       <div id={HOME_TEXT_ID} className="w-full border-t border-slate-800 px-4 sm:px-8 py-12 text-slate-300 select-text">
         <div className="max-w-3xl mx-auto space-y-10 text-sm leading-relaxed">
+          <a href={`#${HOME_MAP_ID}`} className={`inline-block text-xs font-mono ${link}`}>
+            ← {t.home.backToMap}
+          </a>
           <header className="space-y-3">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{t.home.h1(SITE_NAME)}</h1>
             <p className="text-base text-slate-300">{t.site.description}</p>

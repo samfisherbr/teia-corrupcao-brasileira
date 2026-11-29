@@ -387,6 +387,7 @@ export const pt = {
     aboutLink: 'Sobre e metodologia',
     /** Botão na base do grafo que desce até o texto da página. */
     scrollCue: 'Como ler o mapa',
+    backToMap: 'Voltar ao mapa',
     aboutMapTitle: 'O que é este mapa',
     aboutMapBody:
       'A Teia da Corrupção reúne, num só mapa, os grandes esquemas de corrupção investigados no Brasil desde 1989 e as pessoas, empresas e partidos ligados a cada um. Cada ligação traz o papel atribuído àquela entidade, o estágio jurídico em que o fato se encontra e a fonte pública que o sustenta — decisões judiciais, denúncias do Ministério Público, relatórios de CPI e reportagens da imprensa de referência. O objetivo é mostrar como os casos se cruzam ao longo do tempo sem antecipar culpas: o mapa registra também as absolvições, as anulações e as posições da defesa.',
