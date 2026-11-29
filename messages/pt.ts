@@ -142,6 +142,7 @@ export const pt = {
     entityTitle: 'Dossiê da Entidade',
     linkTitle: 'Detalhes do Vínculo',
     closeDetails: 'Fechar detalhes',
+    back: 'Voltar',
     photo: 'Foto:',
     summary: 'Resumo Factual',
     readDossier: 'Ler o dossiê completo',

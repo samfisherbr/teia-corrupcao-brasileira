@@ -19,7 +19,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { FileText, X, ExternalLink, ArrowRight, BookOpen } from 'lucide-react';
+import { FileText, X, ExternalLink, ArrowRight, ArrowLeft, BookOpen } from 'lucide-react';
+import { GraphGlow } from '@/components/BorderGlow';
 import { schemePath } from '@/lib/schemes';
 import { formatDate } from '@/lib/format';
 import { localizeAmountText } from '@/lib/money';
@@ -39,6 +40,8 @@ interface InspectorDrawerProps {
   selectedNode: GraphNode | null;
   selectedLink: GraphLink | null;
   onClose: () => void;
+  /** Presente só quando há um item anterior no painel; mostra a seta "Voltar". */
+  onBack?: () => void;
   filteredData: GraphData;
   fullNodes: GraphNode[];
   onSelectLink: (link: GraphLink) => void;
@@ -50,6 +53,7 @@ export default function InspectorDrawer({
   selectedNode,
   selectedLink,
   onClose,
+  onBack,
   filteredData,
   fullNodes,
   onSelectLink,
@@ -110,10 +114,24 @@ export default function InspectorDrawer({
      <aside className="absolute inset-y-0 right-0 w-full md:w-96 bg-surface-drawer/95 backdrop-blur-xl border-l border-slate-800 flex flex-col z-30 shadow-2xl animate-in slide-in-from-right duration-200">
       {/* Topo do Drawer */}
       <div className="p-4 border-b border-slate-800 flex justify-between items-center">
-        <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-          <FileText className="w-4 h-4 text-blue-400" />
-          {selectedNode ? t.inspector.entityTitle : t.inspector.linkTitle}
-        </span>
+        <div className="flex items-center gap-3 min-w-0">
+          {onBack && (
+            <GraphGlow className="shrink-0 backdrop-blur-md">
+              <button
+                onClick={onBack}
+                aria-label={t.inspector.back}
+                title={t.inspector.back}
+                className="grid place-items-center w-8 h-8 rounded-[inherit] text-slate-300 hover:text-cyan-400 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </GraphGlow>
+          )}
+          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+            <FileText className="w-4 h-4 text-blue-400" />
+            {selectedNode ? t.inspector.entityTitle : t.inspector.linkTitle}
+          </span>
+        </div>
         <button
           onClick={onClose}
           aria-label={t.inspector.closeDetails}

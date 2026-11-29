@@ -98,6 +98,8 @@ export default function GraphApp() {
 
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const [selectedLink, setSelectedLink] = useState<GraphLink | null>(null);
+  // Pilha de itens já vistos no painel de detalhes (alimenta o botão "Voltar").
+  const [drawerHistory, setDrawerHistory] = useState<(GraphNode | GraphLink)[]>([]);
   // Selecionar (toque/clique no grafo) só destaca o item e mostra o botão
   // flutuante "Exibir detalhes"; o painel de detalhes abre por esse botão.
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -379,26 +381,50 @@ export default function GraphApp() {
     setSelectedNode(node);
     setSelectedLink(null);
     setDetailsOpen(false);
+    setDrawerHistory([]);
   }, []);
 
   const selectLink = useCallback((link: GraphLink) => {
     setSelectedLink(link);
     setSelectedNode(null);
     setDetailsOpen(false);
+    setDrawerHistory([]);
   }, []);
 
-  // Dentro do painel de detalhes: navegar entre itens mantém o painel aberto.
+  // Dentro do painel de detalhes: navegar entre itens mantém o painel aberto
+  // e empilha o item atual em drawerHistory, para o botão "Voltar".
+  const pushCurrentToHistory = useCallback(() => {
+    const current = selectedNode ?? selectedLink;
+    if (current) setDrawerHistory((h) => [...h, current]);
+  }, [selectedNode, selectedLink]);
+
   const selectNodeInDrawer = useCallback((node: GraphNode) => {
+    pushCurrentToHistory();
     setSelectedNode(node);
     setSelectedLink(null);
     setDetailsOpen(true);
-  }, []);
+  }, [pushCurrentToHistory]);
 
   const selectLinkInDrawer = useCallback((link: GraphLink) => {
+    pushCurrentToHistory();
     setSelectedLink(link);
     setSelectedNode(null);
     setDetailsOpen(true);
-  }, []);
+  }, [pushCurrentToHistory]);
+
+  // "Voltar" do painel: reabre o item anterior (nó ou vínculo) e desempilha.
+  const drawerBack = useCallback(() => {
+    const prev = drawerHistory[drawerHistory.length - 1];
+    if (!prev) return;
+    setDrawerHistory((h) => h.slice(0, -1));
+    if ('label' in prev) {
+      setSelectedNode(prev);
+      setSelectedLink(null);
+    } else {
+      setSelectedLink(prev);
+      setSelectedNode(null);
+    }
+  }, [drawerHistory]);
 
   const openDetails = useCallback(() => setDetailsOpen(true), []);
   const closeDetails = useCallback(() => setDetailsOpen(false), []);
@@ -407,6 +433,7 @@ export default function GraphApp() {
     setSelectedNode(null);
     setSelectedLink(null);
     setDetailsOpen(false);
+    setDrawerHistory([]);
   }, []);
 
   // Clique no "Índice de Esquemas" da barra lateral: seleciona e voa até o nó.
@@ -538,6 +565,7 @@ export default function GraphApp() {
           selectedNode={detailsOpen ? selectedNode : null}
           selectedLink={detailsOpen ? selectedLink : null}
           onClose={closeDetails}
+          onBack={drawerHistory.length > 0 ? drawerBack : undefined}
           filteredData={filteredData}
           fullNodes={graphData.nodes}
           onSelectLink={selectLinkInDrawer}
