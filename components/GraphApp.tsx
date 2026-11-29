@@ -17,6 +17,7 @@
  */
 
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useHistoryLayers } from '@/lib/useHistoryLayers';
 import HeaderBar, { ActivePage } from '@/components/HeaderBar';
 import dynamic from 'next/dynamic';
 import MobileTimeline from '@/components/MobileTimeline';
@@ -427,7 +428,50 @@ export default function GraphApp() {
   }, [drawerHistory]);
 
   const openDetails = useCallback(() => setDetailsOpen(true), []);
-  const closeDetails = useCallback(() => setDetailsOpen(false), []);
+  const closeDetails = useCallback(() => {
+    setDetailsOpen(false);
+    setDrawerHistory([]);
+  }, []);
+
+  // Gesto/botão "voltar" do navegador (lib/useHistoryLayers.ts). Camadas, da
+  // mais externa para a mais interna: tela Infográficos/Glossário → passos de
+  // navegação no painel → painel aberto. Seleção, filtros e busca ficam de fora.
+  const layerDepth = (activePage !== 'graph' ? 1 : 0) + (detailsOpen ? 1 + drawerHistory.length : 0);
+  const layersRef = useRef({ activePage, detailsOpen, drawerHistory });
+  useEffect(() => {
+    layersRef.current = { activePage, detailsOpen, drawerHistory };
+  });
+
+  const undoLayers = useCallback((steps: number) => {
+    const cur = layersRef.current;
+    let n = steps;
+    if (n > 0 && cur.activePage !== 'graph') {
+      setActivePage('graph');
+      n--;
+    }
+    const stack = [...cur.drawerHistory];
+    let restored: GraphNode | GraphLink | undefined;
+    while (n > 0 && stack.length > 0) {
+      restored = stack.pop();
+      n--;
+    }
+    if (restored) {
+      setDrawerHistory(stack);
+      if ('label' in restored) {
+        setSelectedNode(restored);
+        setSelectedLink(null);
+      } else {
+        setSelectedLink(restored);
+        setSelectedNode(null);
+      }
+    }
+    if (n > 0 && cur.detailsOpen) {
+      setDetailsOpen(false);
+      setDrawerHistory([]);
+    }
+  }, []);
+
+  useHistoryLayers(layerDepth, undoLayers);
 
   const clearSelection = useCallback(() => {
     setSelectedNode(null);
