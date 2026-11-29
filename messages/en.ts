@@ -122,6 +122,7 @@ export const en: Messages = {
     entityTitle: 'Entity dossier',
     linkTitle: 'Link details',
     closeDetails: 'Close details',
+    back: 'Back',
     photo: 'Photo:',
     summary: 'Factual summary',
     readDossier: 'Read the full dossier',

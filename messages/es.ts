@@ -122,6 +122,7 @@ export const es: Messages = {
     entityTitle: 'Dosier de la entidad',
     linkTitle: 'Detalles del vínculo',
     closeDetails: 'Cerrar detalles',
+    back: 'Volver',
     photo: 'Foto:',
     summary: 'Resumen de los hechos',
     readDossier: 'Leer el dosier completo',
