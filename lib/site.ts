@@ -38,6 +38,9 @@ export const LEGAL_LAST_UPDATED = '2026-11-19';
  */
 export const HOME_TEXT_ID = 'sobre-o-mapa';
 
+/** id do grafo na página inicial; alvo do link "Voltar ao mapa" no texto abaixo dele. */
+export const HOME_MAP_ID = 'mapa';
+
 /**
  * ID de editor do Google AdSense (público: aparece no HTML de toda página).
  * Usado no script (components/AdSenseLoader.tsx), na meta tag de verificação (views/layout.tsx) e nos blocos
