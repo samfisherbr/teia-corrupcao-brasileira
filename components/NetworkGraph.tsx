@@ -580,6 +580,7 @@ export default function NetworkGraph({
   /** Âncora de grupo do item selecionado (ver groupAnchor), ou null. */
   const selectionAnchorRef = useRef<() => [number, number] | null>(() => null);
   const active25dRef = useRef(false);
+  const tlObstaclesRef = useRef<{ x: number; y: number; r: number }[]>([]);
   const dimensionsRef = useRef(dimensions);
   dimensionsRef.current = dimensions;
 
@@ -1488,6 +1489,8 @@ export default function NetworkGraph({
   /** Opacidade de um nó: foco + contexto e brilho por zoom (ver FADED_ALPHA / BRIGHT_ZOOM). */
   const nodeAlpha = useCallback((node: any, globalScale: number) => {
     if (!isNodeLit(node.id)) return FADED_ALPHA;
+    // 2.5D em andamento: entidades já ficam totalmente visíveis (sem o brilho por zoom).
+    if (isoRef.current.m > 0) return 1;
     if (!hasFocus && node.type !== 'scheme') {
       return zoomBrightness(globalScale, BRIGHT_ZOOM[node.type as keyof typeof BRIGHT_ZOOM] ?? 0.6);
     }
@@ -1639,7 +1642,7 @@ export default function NetworkGraph({
     ctx.save();
     // Fora do foco → quase transparente; sem foco → acende com o zoom, junto
     // com partidos e empresas (LINK_BRIGHT_ZOOM).
-    ctx.globalAlpha = tlFactor * (!isLinkLit(link) ? FADED_LINK_ALPHA : hasFocus ? 1 : zoomBrightness(safeScale, LINK_BRIGHT_ZOOM));
+    ctx.globalAlpha = tlFactor * (!isLinkLit(link) ? FADED_LINK_ALPHA : hasFocus ? 1 : (isoRef.current.m > 0 ? 1 : zoomBrightness(safeScale, LINK_BRIGHT_ZOOM)));
     ctx.beginPath();
     ctx.moveTo(sx + ux * r0, sy + uy * r0);
     ctx.lineTo(ex - ux * r1, ey - uy * r1);
@@ -1974,7 +1977,13 @@ export default function NetworkGraph({
     const TL = timelineLayoutRef.current;
     if (TL && timelineRawRef.current > 0) {
       const a = easeInOutCubic(timelineRawRef.current);
-      drawTimelineAxis(ctx, TL, globalScale, a, YEAR_PX, (id) => TL.pos.get(id)?.y ?? null, timelineHighlightRef.current);
+      const obs = tlObstaclesRef.current;
+      obs.length = 0;
+      for (const n of graphData.nodes as any[]) {
+        if (typeof n.x !== 'number' || typeof n.y !== 'number' || tlVis(n) < 0.3) continue;
+        obs.push({ x: n.x, y: n.y, r: getNodeRadius(n.type, n) });
+      }
+      drawTimelineAxis(ctx, TL, globalScale, a, YEAR_PX, (id) => TL.pos.get(id)?.y ?? null, timelineHighlightRef.current, obs);
       drawTimelineTwins(ctx, TL, globalScale, a * a);
     }
     const on = st.m > 0;
