@@ -123,7 +123,7 @@ export default function InspectorDrawer({
                 title={t.inspector.back}
                 className="grid place-items-center w-8 h-8 rounded-[inherit] text-slate-300 hover:text-cyan-400 transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <ArrowLeft className="w-4 h-4 text-cyan-400" aria-hidden="true" />
               </button>
             </GraphGlow>
           )}
@@ -137,7 +137,7 @@ export default function InspectorDrawer({
           aria-label={t.inspector.closeDetails}
           className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 text-cyan-400" />
         </button>
       </div>
 
