@@ -27,6 +27,16 @@ function yearStep(pxPerYear: number): number {
   return 10;
 }
 
+/** Tamanho do ano no mundo (unid. do grafo): cresce/encolhe com o zoom, nunca abaixo de YEAR_MIN_PX na tela. */
+const YEAR_WORLD_SIZE = 48;
+const YEAR_MAX_WORLD = 110;
+const YEAR_MIN_PX = 11;
+/** Anos que encostam em entidades/esquemas apagam até este mínimo de opacidade. */
+const YEAR_MIN_ALPHA = 0.1;
+
+/** Círculo (mundo) que pode cobrir os anos: esquema, entidade etc. */
+export interface TimelineObstacle { x: number; y: number; r: number }
+
 /**
  * `highlight` = esquemas em foco (passar o mouse / selecionar). Sem foco, todas
  * as faixas ficam apagadas; as em foco acendem, ficam mais grossas e mostram o
@@ -39,7 +49,8 @@ export function drawTimelineAxis(
   alpha: number,
   yearPx: number,
   schemeY: (id: string) => number | null,
-  highlight: ReadonlySet<string>
+  highlight: ReadonlySet<string>,
+  obstacles: readonly TimelineObstacle[] = []
 ) {
   if (alpha <= 0.01) return;
   const px = 1 / (scale || 1);
@@ -102,7 +113,11 @@ export function drawTimelineAxis(
 
   // Marcas e anos.
   const step = yearStep(yearPx * scale);
-  ctx.font = `500 ${11 * px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  const fs = Math.min(YEAR_MAX_WORLD, Math.max(YEAR_WORLD_SIZE, YEAR_MIN_PX * px));
+  const labelTop = y + 8 * px + fs * 0.25;
+  const halfW = fs * 1.2; // "2024" em fonte mono ≈ 2,4 × corpo
+  const reach = fs * 0.6;
+  ctx.font = `500 ${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.lineJoin = 'round';
@@ -118,12 +133,20 @@ export function drawTimelineAxis(
     ctx.lineTo(x, y + (big ? 6 : 3) * px);
     ctx.stroke();
     if (big) {
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = 3 * px;
+      // Distância do retângulo do ano ao círculo mais próximo: encostou → apaga.
+      let dim = 1;
+      for (const o of obstacles) {
+        const dx = Math.max(x - halfW - o.x, 0, o.x - (x + halfW));
+        const dy = Math.max(labelTop - o.y, 0, o.y - (labelTop + fs));
+        const d = Math.hypot(dx, dy) - o.r;
+        if (d < reach) dim = Math.min(dim, Math.max(YEAR_MIN_ALPHA, d / reach));
+      }
+      ctx.globalAlpha = alpha * dim;
+      ctx.lineWidth = Math.max(3 * px, fs * 0.12);
       ctx.strokeStyle = LABEL_BG;
-      ctx.strokeText(String(yr), x, y + 11 * px);
+      ctx.strokeText(String(yr), x, labelTop);
       ctx.fillStyle = AXIS;
-      ctx.fillText(String(yr), x, y + 11 * px);
+      ctx.fillText(String(yr), x, labelTop);
     }
   }
 
