@@ -26,12 +26,14 @@ import { formatDate } from '@/lib/format';
 import { localizeAmountText } from '@/lib/money';
 import { useI18n } from '@/components/I18nProvider';
 import { GraphNode, GraphLink, GraphData, NodeType, LinkStatus, LinkType } from '@/types/graph';
-import { NODE_STYLE, STATUS_STYLE, LINK_TYPE_STYLE, FALLBACK_COLOR, getLinkEnds, getLinkKey, entityChipStyle, badgeStyle } from '@/lib/graphConfig';
+import { NODE_STYLE, STATUS_STYLE, LINK_TYPE_STYLE, FALLBACK_COLOR, getLinkKey, entityChipStyle, badgeStyle } from '@/lib/graphConfig';
 import { NODE_ICONS } from '@/lib/nodeIcons';
+import { groupConnections, yearSpanOf } from '@/lib/entityConnections';
 import { resizedPhotoUrl } from '@/lib/photoUrl';
 
 /** Ordem das seções de conexões = ordem da legenda do grafo. */
 const SECTION_ORDER = Object.keys(NODE_STYLE) as NodeType[];
+const KNOWN_TYPES: ReadonlySet<string> = new Set(SECTION_ORDER);
 
 /** Só http(s) vira link: um `javascript:` vindo do banco nunca é clicável. */
 const isHttpUrl = (u: string | null | undefined): boolean => !!u && /^https?:\/\//i.test(u);
@@ -67,23 +69,15 @@ export default function InspectorDrawer({
   // Foto cuja versão reduzida (lib/photoUrl.ts) falhou: mostra a original.
   const [resizeFailed, setResizeFailed] = React.useState<string | null>(null);
 
-  // Conexões da entidade selecionada, agrupadas pelo tipo da outra ponta.
-  const connectionSections = React.useMemo(() => {
-    if (!selectedNode) return [];
-    const groups = new Map<string, { link: GraphLink; otherId: string; other: GraphNode | undefined }[]>();
-    filteredData.links.forEach((link) => {
-      const { sourceId, targetId } = getLinkEnds(link);
-      if (sourceId !== selectedNode.id && targetId !== selectedNode.id) return;
-      const otherId = sourceId === selectedNode.id ? targetId : sourceId;
-      const other = nodeById.get(otherId);
-      const key = other && other.type in NODE_STYLE ? other.type : 'other';
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push({ link, otherId, other });
-    });
-    return [...SECTION_ORDER, 'other']
-      .filter((key) => groups.has(key))
-      .map((key) => ({ key, items: groups.get(key)! }));
-  }, [selectedNode, filteredData.links, nodeById]);
+  // Conexões da entidade selecionada: por tipo da outra ponta e, dentro dele,
+  // um cartão por entidade (vários vínculos com a mesma entidade = um cartão).
+  const connectionSections = React.useMemo(
+    () =>
+      selectedNode
+        ? groupConnections(filteredData.links, selectedNode.id, nodeById, SECTION_ORDER, KNOWN_TYPES)
+        : [],
+    [selectedNode, filteredData.links, nodeById],
+  );
 
   if (!selectedNode && !selectedLink) return null;
 
@@ -253,28 +247,69 @@ export default function InspectorDrawer({
                     </span>
                   </h4>
                   <div className="space-y-2">
-                    {items.map(({ link, otherId, other }) => (
-                      <button
-                        type="button"
-                        key={getLinkKey(link)}
-                        onClick={() => onSelectLink(link)}
-                        className="w-full text-left p-3 bg-slate-950 border border-slate-800 border-l-2 rounded-lg hover:border-slate-700 transition-colors cursor-pointer"
-                        style={{ borderLeftColor: color }}
-                      >
-                        <div className="flex justify-between items-start gap-2 mb-1">
-                          <span className="text-xs font-medium text-slate-200">
-                            {other?.label || otherId}
-                            {other?.party && other.type === 'politician' && (
-                              <span className="ml-1 font-mono text-muted">({other.party})</span>
-                            )}
-                          </span>
-                          <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-slate-900 text-slate-400 border border-slate-800">
-                            {link.year || t.common.notAvailable}
-                          </span>
+                    {items.map(({ links, otherId, other }) => {
+                      const multi = links.length > 1;
+                      const span = yearSpanOf(links);
+                      const nameEl = (
+                        <span className="text-xs font-medium text-slate-200">
+                          {other?.label || otherId}
+                          {other?.party && other.type === 'politician' && (
+                            <span className="ml-1 font-mono text-muted">({other.party})</span>
+                          )}
+                        </span>
+                      );
+                      const yearChip = (
+                        <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-slate-900 text-slate-400 border border-slate-800">
+                          {span ?? t.common.notAvailable}
+                        </span>
+                      );
+                      const cardClass = 'w-full text-left p-3 bg-slate-950 border border-slate-800 border-l-2 rounded-lg';
+                      if (!multi) {
+                        const link = links[0];
+                        return (
+                          <button
+                            type="button"
+                            key={otherId}
+                            onClick={() => onSelectLink(link)}
+                            className={`${cardClass} hover:border-slate-700 transition-colors cursor-pointer`}
+                            style={{ borderLeftColor: color }}
+                          >
+                            <div className="flex justify-between items-start gap-2 mb-1">
+                              {nameEl}
+                              {yearChip}
+                            </div>
+                            <p className="text-xs text-slate-400 line-clamp-2">{link.relation}</p>
+                          </button>
+                        );
+                      }
+                      return (
+                        <div key={otherId} className={cardClass} style={{ borderLeftColor: color }}>
+                          <div className="flex justify-between items-start gap-2 mb-2">
+                            {nameEl}
+                            <span className="shrink-0 flex items-center gap-1.5">
+                              <span className="text-[10px] font-mono text-muted">{t.dossier.factsCount(links.length)}</span>
+                              {yearChip}
+                            </span>
+                          </div>
+                          <ol className="space-y-1 border-l border-slate-800 ml-1">
+                            {links.map((link) => (
+                              <li key={getLinkKey(link)}>
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectLink(link)}
+                                  className="w-full text-left pl-3 py-1 rounded-sm hover:bg-slate-900 transition-colors cursor-pointer"
+                                >
+                                  <span className="block text-[11px] font-mono font-semibold text-slate-300 tabular-nums">
+                                    {link.year || t.common.notAvailable}
+                                  </span>
+                                  <span className="block text-xs text-slate-400 line-clamp-2">{link.relation}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
                         </div>
-                        <p className="text-xs text-slate-400 line-clamp-2">{link.relation}</p>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               );
