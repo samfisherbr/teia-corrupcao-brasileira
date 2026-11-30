@@ -88,7 +88,7 @@ export default function SidebarControls({
       
       {/* Cabeçalho */}
       <div className="p-4 border-b border-slate-800/80 flex items-center space-x-3">
-        <div className="p-2 bg-cyan-950/60 border border-cyan-800/50 rounded-lg text-cyan-400">
+        <div className="w-8 h-8 bg-white/[0.03] border border-slate-700/80 rounded-lg text-cyan-400 flex items-center justify-center shrink-0">
           <Component className="w-5 h-5" />
         </div>
         <div>
