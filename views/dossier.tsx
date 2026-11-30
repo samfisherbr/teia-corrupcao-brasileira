@@ -38,6 +38,7 @@ import { CalendarCheck, Coins, ExternalLink, Languages, Network } from 'lucide-r
 import { FALLBACK_COLOR, NODE_STYLE, STATUS_STYLE, badgeStyle, entityChipStyle } from '@/lib/graphConfig';
 import { NODE_ICONS } from '@/lib/nodeIcons';
 import InArticleAd from '@/components/InArticleAd';
+import SideRailAd from '@/components/SideRailAd';
 import ShareButtons from '@/components/ShareButtons';
 import { loadScheme, type SchemeConnection } from '@/lib/db';
 import { formatDate } from '@/lib/format';
@@ -324,7 +325,8 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
   return (
     <div className="h-[100dvh] w-full bg-surface-canvas text-slate-200 font-sans px-4 py-10 sm:px-8 overflow-y-auto select-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <article className="max-w-272 mx-auto space-y-8">
+      <div className="max-w-272 xl:max-w-[calc(68rem+10rem+1.5rem)] mx-auto flex gap-6">
+      <article className="min-w-0 flex-1 space-y-8">
         <PageNav locale={locale} path={schemePath(s.id)} links={[{ href: '/esquemas', label: t.dossier.allSchemes }]} />
 
         <header className="space-y-3 border-b border-slate-800 pb-6">
@@ -433,6 +435,8 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
           </Link>
         </footer>
       </article>
+      <SideRailAd slotKey={s.id} />
+      </div>
     </div>
   );
 }
