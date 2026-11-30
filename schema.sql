@@ -28,6 +28,11 @@
 -- migrations/0011_presidents.sql. Sem ela o site usa a lista de reserva em
 -- lib/infographics.ts.
 --
+-- Banco sem as tabelas dos dossiês (scheme_details, scheme_detail_translations,
+-- scheme_sources, corrections, content_history — anteriores à migração 0012)?
+-- Rode migrations/0012_scheme_details.sql (cria as tabelas e os gatilhos e
+-- preenche os 36 dossiês e as correções de até 30/11/2026).
+--
 -- Fonte da verdade do formato dos dados. Se mudar algo aqui, mude também em
 -- nos master prompts (bloco <schema>, mantidos fora do repositório), em types/graph.ts e em
 -- lib/graphConfig.ts (cores/rótulos de status).
@@ -123,9 +128,15 @@ CREATE TABLE IF NOT EXISTS link_translations (
 );
 
 -- Linha do tempo de cada esquema: quando começou e quando parou (ou foi
--- descoberto). Uma linha por nó `scheme`. Fonte da verdade; a cópia de reserva
--- fica em `timeline` de data/schemeDetails.ts (`npm run check:timeline-sync`
--- compara as duas). Regras das âncoras: cabeçalho de data/schemeDetails.ts.
+-- descoberto). Uma linha por nó `scheme`. É a única cópia (não há mais campo
+-- `timeline` em arquivo TypeScript). `npm run check:data` confere a ordem.
+-- Âncoras: start.basis = documented_start (a fonte diz), first_known_act (ato
+-- ilícito mais antigo datado) ou enabling_act (nomeação, contrato ou norma que
+-- o tornou possível, quando nenhuma fonte data o primeiro ato). Sem fim
+-- documentado, end = o PRIMEIRO ATO OFICIAL PÚBLICO (operação/prisão/inquérito
+-- público, CPI instalada, órgão de controle, decisão judicial); reportagem
+-- sozinha e inquérito sigiloso não contam (cite-o em *_note). exposed só existe
+-- se o esquema parou antes de ser descoberto.
 -- Datas 'AAAA', 'AAAA-MM' ou 'AAAA-MM-DD' (a precisão que a fonte permite).
 --   start_*   quando o esquema começou a operar
 --   end_*     quando a atividade parou; sem data documentada, o primeiro ato
@@ -154,7 +165,7 @@ CREATE TABLE IF NOT EXISTS scheme_timelines (
     exposed_source_url TEXT CHECK(exposed_source_url IS NULL OR exposed_source_url GLOB 'http*://*'),
     exposed_note       TEXT,
     -- Ordem pelo ano (datas de precisões diferentes no mesmo ano: o
-    -- npm run check:timelines confere o resto).
+    -- npm run check:data confere o resto).
     CHECK(substr(start_date, 1, 4) <= substr(end_date, 1, 4)),
     CHECK(exposed_date IS NULL OR substr(exposed_date, 1, 4) >= substr(end_date, 1, 4)),
     -- O trio exposed_* vem completo ou não vem.
@@ -172,6 +183,124 @@ CREATE TABLE IF NOT EXISTS presidents (
     term_end   TEXT CHECK(term_end IS NULL OR term_end GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
     CHECK(term_end IS NULL OR term_end >= term_start)
 );
+
+-- Textos dos dossiês, fontes, traduções e registro de correções: a ÚNICA fonte
+-- (antes ficavam em data/schemeDetails*.ts e data/corrections.ts). Regras de
+-- conteúdo no cabeçalho de migrations/0012_scheme_details.sql. Os gatilhos de
+-- histórico precisam da tabela scheme_timelines, criada acima.
+CREATE TABLE IF NOT EXISTS scheme_details (
+    scheme_id    TEXT PRIMARY KEY REFERENCES nodes(id),
+    -- Data da primeira publicação no site; opcional e nunca muda.
+    published_at TEXT CHECK(published_at IS NULL OR published_at GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+    -- Data da última revisão do TEXTO. Mudá-la tira do ar as traduções até que
+    -- recebam a mesma data (o site mostra o português, com aviso).
+    reviewed_at  TEXT NOT NULL CHECK(reviewed_at GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+    context      TEXT NOT NULL CHECK(trim(context) <> ''),
+    mechanism    TEXT NOT NULL CHECK(trim(mechanism) <> ''),
+    -- Comece pela cifra principal ("R$ 6.200.000.000 (…)"): o infográfico lê a primeira cifra.
+    impact       TEXT NOT NULL CHECK(trim(impact) <> ''),
+    -- Termine com a situação do caso e a data da verificação.
+    legal_status TEXT NOT NULL CHECK(trim(legal_status) <> '')
+);
+
+CREATE TABLE IF NOT EXISTS scheme_detail_translations (
+    scheme_id    TEXT NOT NULL REFERENCES scheme_details(scheme_id),
+    lang         TEXT NOT NULL CHECK(lang IN ('en','es')),
+    -- reviewed_at do português que foi traduzido.
+    reviewed_at  TEXT NOT NULL CHECK(reviewed_at GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+    context      TEXT NOT NULL CHECK(trim(context) <> ''),
+    mechanism    TEXT NOT NULL CHECK(trim(mechanism) <> ''),
+    impact       TEXT NOT NULL CHECK(trim(impact) <> ''),
+    legal_status TEXT NOT NULL CHECK(trim(legal_status) <> ''),
+    PRIMARY KEY (scheme_id, lang)
+);
+
+CREATE TABLE IF NOT EXISTS scheme_sources (
+    scheme_id TEXT NOT NULL REFERENCES scheme_details(scheme_id),
+    position  INTEGER NOT NULL CHECK(position >= 1),
+    title     TEXT NOT NULL CHECK(trim(title) <> ''),
+    url       TEXT NOT NULL CHECK(url GLOB 'http*://*'),
+    PRIMARY KEY (scheme_id, position)
+);
+
+-- Só se acrescenta (a mais recente tem a maior data; na mesma data, o maior id).
+-- Para corrigir uma entrada, identifique-a por (date, scheme_id, kind), nunca pelo id.
+CREATE TABLE IF NOT EXISTS corrections (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    date       TEXT NOT NULL CHECK(date GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+    scheme_id  TEXT REFERENCES nodes(id),
+    kind       TEXT NOT NULL CHECK(kind IN ('correcao','atualizacao','direito_de_resposta')),
+    summary    TEXT NOT NULL CHECK(trim(summary) <> ''),
+    summary_en TEXT,
+    summary_es TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_corrections_date ON corrections(date);
+
+-- Histórico: o que havia antes de cada UPDATE ou DELETE nas tabelas de texto.
+-- Substitui o histórico do git. Para ver o texto anterior de um dossiê:
+--   SELECT changed_at, op, old FROM content_history
+--    WHERE tbl = 'scheme_details' AND row_key = 'esquema_x' ORDER BY id DESC;
+-- Atenção: INSERT OR REPLACE apaga e reinsere SEM acionar o gatilho de DELETE.
+-- Edite com UPDATE (ou INSERT ... ON CONFLICT DO UPDATE).
+CREATE TABLE IF NOT EXISTS content_history (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    tbl        TEXT NOT NULL,
+    row_key    TEXT NOT NULL,
+    op         TEXT NOT NULL CHECK(op IN ('update','delete')),
+    changed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    old        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_content_history_row ON content_history(tbl, row_key);
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_details_history_update AFTER UPDATE ON scheme_details
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_details', OLD.scheme_id, 'update', json_object('scheme_id', OLD.scheme_id, 'published_at', OLD.published_at, 'reviewed_at', OLD.reviewed_at, 'context', OLD.context, 'mechanism', OLD.mechanism, 'impact', OLD.impact, 'legal_status', OLD.legal_status));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_details_history_delete AFTER DELETE ON scheme_details
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_details', OLD.scheme_id, 'delete', json_object('scheme_id', OLD.scheme_id, 'published_at', OLD.published_at, 'reviewed_at', OLD.reviewed_at, 'context', OLD.context, 'mechanism', OLD.mechanism, 'impact', OLD.impact, 'legal_status', OLD.legal_status));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_detail_translations_history_update AFTER UPDATE ON scheme_detail_translations
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_detail_translations', OLD.scheme_id || '/' || OLD.lang, 'update', json_object('scheme_id', OLD.scheme_id, 'lang', OLD.lang, 'reviewed_at', OLD.reviewed_at, 'context', OLD.context, 'mechanism', OLD.mechanism, 'impact', OLD.impact, 'legal_status', OLD.legal_status));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_detail_translations_history_delete AFTER DELETE ON scheme_detail_translations
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_detail_translations', OLD.scheme_id || '/' || OLD.lang, 'delete', json_object('scheme_id', OLD.scheme_id, 'lang', OLD.lang, 'reviewed_at', OLD.reviewed_at, 'context', OLD.context, 'mechanism', OLD.mechanism, 'impact', OLD.impact, 'legal_status', OLD.legal_status));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_sources_history_update AFTER UPDATE ON scheme_sources
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_sources', OLD.scheme_id || '/' || OLD.position, 'update', json_object('scheme_id', OLD.scheme_id, 'position', OLD.position, 'title', OLD.title, 'url', OLD.url));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_sources_history_delete AFTER DELETE ON scheme_sources
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_sources', OLD.scheme_id || '/' || OLD.position, 'delete', json_object('scheme_id', OLD.scheme_id, 'position', OLD.position, 'title', OLD.title, 'url', OLD.url));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_corrections_history_update AFTER UPDATE ON corrections
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('corrections', CAST(OLD.id AS TEXT), 'update', json_object('id', OLD.id, 'date', OLD.date, 'scheme_id', OLD.scheme_id, 'kind', OLD.kind, 'summary', OLD.summary, 'summary_en', OLD.summary_en, 'summary_es', OLD.summary_es));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_corrections_history_delete AFTER DELETE ON corrections
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('corrections', CAST(OLD.id AS TEXT), 'delete', json_object('id', OLD.id, 'date', OLD.date, 'scheme_id', OLD.scheme_id, 'kind', OLD.kind, 'summary', OLD.summary, 'summary_en', OLD.summary_en, 'summary_es', OLD.summary_es));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_timelines_history_update AFTER UPDATE ON scheme_timelines
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_timelines', OLD.scheme_id, 'update', json_object('scheme_id', OLD.scheme_id, 'start_date', OLD.start_date, 'start_basis', OLD.start_basis, 'start_source_url', OLD.start_source_url, 'start_note', OLD.start_note, 'end_date', OLD.end_date, 'end_basis', OLD.end_basis, 'end_source_url', OLD.end_source_url, 'end_note', OLD.end_note, 'exposed_date', OLD.exposed_date, 'exposed_basis', OLD.exposed_basis, 'exposed_source_url', OLD.exposed_source_url, 'exposed_note', OLD.exposed_note));
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_scheme_timelines_history_delete AFTER DELETE ON scheme_timelines
+BEGIN
+  INSERT INTO content_history (tbl, row_key, op, old) VALUES ('scheme_timelines', OLD.scheme_id, 'delete', json_object('scheme_id', OLD.scheme_id, 'start_date', OLD.start_date, 'start_basis', OLD.start_basis, 'start_source_url', OLD.start_source_url, 'start_note', OLD.start_note, 'end_date', OLD.end_date, 'end_basis', OLD.end_basis, 'end_source_url', OLD.end_source_url, 'end_note', OLD.end_note, 'exposed_date', OLD.exposed_date, 'exposed_basis', OLD.exposed_basis, 'exposed_source_url', OLD.exposed_source_url, 'exposed_note', OLD.exposed_note));
+END;
 
 -- ============================================================================
 -- CONSULTAS DE VERIFICAÇÃO (rodar manualmente, ex.: após inserir um dossiê)

@@ -49,7 +49,7 @@ INSERT INTO links (source, target, relation, type, status, amount, amount_brl, a
 SELECT 'par_pmdb', 'esquema_operacao_calicute', 'Partido do ex-governador Sérgio Cabral à época da condenação. As fontes lidas não registram acusação ao partido como instituição.', 'process', 'confirmed', NULL, NULL, NULL, NULL, 2017, 'https://www1.folha.uol.com.br/poder/2017/09/1920321-cabral-e-condenado-a-45-anos-de-prisao-a-maior-pena-da-lava-jato.shtml', '2026-11-24'
 WHERE NOT EXISTS (SELECT 1 FROM links WHERE source = 'par_pmdb' AND target = 'esquema_operacao_calicute' AND type = 'process' AND status = 'confirmed' AND COALESCE(year, -1) = 2017);
 
--- LINHA DO TEMPO (scheme_timelines, migração 0010) — cópia em data/schemeDetails.ts (timeline)
+-- LINHA DO TEMPO (scheme_timelines, migração 0010)
 INSERT OR REPLACE INTO scheme_timelines (scheme_id, start_date, start_basis, start_source_url, start_note, end_date, end_basis, end_source_url, end_note, exposed_date, exposed_basis, exposed_source_url, exposed_note)
 VALUES ('esquema_operacao_calicute', '2007', 'first_known_act', 'https://g1.globo.com/rio-de-janeiro/noticia/cabral-e-condenado-a-45-anos-de-prisao-por-crimes-investigados-na-operacao-calicute.ghtml', 'Segundo a sentença, Cabral pediu propina a Rogério Nora (Andrade Gutierrez) em reunião no início de 2007.', '2016-11-17', 'police_investigation', 'https://g1.globo.com/rio-de-janeiro/noticia/2016/11/ex-governador-sergio-cabral-e-preso-pela-pf-na-zona-sul-do-rio.html', 'Deflagração da operação e prisão de Cabral.', NULL, NULL, NULL, NULL);
 

@@ -13,7 +13,8 @@
  *                               scripts/gen-locale-routes.mjs (`npm run gen:routes`)
  *   - textos da interface ..... messages/ (um arquivo por idioma)
  *   - Sobre/Termos/Privacidade  content/legal/
- *   - dossiês ................. data/schemeDetails*.ts
+ *   - dossiês e correções ..... banco D1: scheme_details, scheme_detail_translations,
+ *                               scheme_sources e corrections (migração 0012)
  *   - nós e vínculos do grafo . banco D1: nodes/links (português) e as tabelas
  *                               node_translations / link_translations
  *

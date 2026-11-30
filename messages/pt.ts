@@ -8,9 +8,9 @@
  *
  * Aqui ficam só os textos curtos da interface (botões, títulos, rótulos).
  * Textos longos ficam em outros lugares:
- *   - dossiês dos esquemas ........ data/schemeDetails*.ts
+ *   - dossiês dos esquemas ........ banco D1 (scheme_details etc., migração 0012)
  *   - Sobre, Termos e Privacidade . content/legal/
- *   - correções ................... data/corrections.ts
+ *   - correções ................... banco D1 (tabela corrections)
  *   - nós e vínculos do grafo ..... banco D1 (nodes, links e as tabelas *_translations)
  *
  * Textos com número ou nome no meio são funções: (n) => `${n} esquemas`.

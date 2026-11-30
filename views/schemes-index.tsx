@@ -5,15 +5,14 @@
  * dossiês.
  *
  * Lista e contagem = esquemas do BANCO, lidos a cada visita: um caso novo
- * no D1 aparece (e soma na contagem) sem mudar o código. Só se o banco não
- * responder, a lista sai dos dossiês em data/schemeDetails.ts (títulos de
- * reserva). Busca no navegador: components/SchemeSearchList.tsx.
+ * no D1 aparece (e soma na contagem) sem mudar o código. Os textos dos
+ * dossiês (para a busca) também vêm do D1. Banco fora do ar → erro (500).
+ * Busca no navegador: components/SchemeSearchList.tsx.
  */
 import React from 'react';
 import type { Metadata } from 'next';
 import { BookOpen } from 'lucide-react';
-import { loadSchemeIndex } from '@/lib/db';
-import { DOSSIER_SCHEME_IDS, fallbackSchemeTitle, loadSchemeDetails } from '@/lib/dossiers';
+import { loadDossierCatalog, loadSchemeIndex } from '@/lib/db';
 import { compareByYearDesc, schemePath } from '@/lib/schemes';
 import SchemeSearchList, { type SchemeListItem } from '@/components/SchemeSearchList';
 import PageNav from '@/components/PageNav';
@@ -33,17 +32,17 @@ export function schemesIndexMetadata(locale: Locale): Metadata {
 export default async function SchemesIndexView({ locale }: { locale: Locale }) {
   const t = getMessages(locale);
   // Lista ordenada pelo ano do caso, do mais recente ao mais antigo, com os
-  // anos lidos do banco a cada visita (sem banco: sem anos, ordem alfabética).
-  const [index, details] = await Promise.all([loadSchemeIndex(locale), loadSchemeDetails(locale)]);
-  const nodes = index?.nodes ?? [];
-  const years = index?.years ?? new Map<string, number>();
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const ids = index ? nodes.map((n) => n.id) : DOSSIER_SCHEME_IDS;
-  const items: SchemeListItem[] = ids
-    .map((id) => {
-      const d = details[id];
-      const title = byId.get(id)?.label ?? fallbackSchemeTitle(id, details);
-      const summary = byId.get(id)?.summary ?? d?.context.split('. ')[0] ?? null;
+  // anos lidos do banco a cada visita.
+  const [index, catalog] = await Promise.all([loadSchemeIndex(locale), loadDossierCatalog(locale)]);
+  // Banco fora do ar: erro (500), não uma lista vazia que os robôs guardariam.
+  if (!index || !catalog) throw new Error('[schemes-index] D1 indisponível');
+  const { nodes, years } = index;
+  const items: SchemeListItem[] = nodes
+    .map((node) => {
+      const id = node.id;
+      const d = catalog.dossiers[id];
+      const title = node.label;
+      const summary = node.summary ?? d?.context.split('. ')[0] ?? null;
       return {
         id,
         href: localePath(locale, schemePath(id)),
@@ -51,7 +50,7 @@ export default async function SchemesIndexView({ locale }: { locale: Locale }) {
         summary,
         year: years.get(id) ?? null,
         // Mesmos campos da busca do Glossário.
-        terms: [title, summary, d?.impact, d?.context, d?.mechanism, d?.legalStatus, ...(index?.entityTerms.get(id) ?? [])]
+        terms: [title, summary, d?.impact, d?.context, d?.mechanism, d?.legalStatus, ...(index.entityTerms.get(id) ?? [])]
           .filter(Boolean)
           .join(' '),
       };
