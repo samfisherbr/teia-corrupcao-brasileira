@@ -324,7 +324,7 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
   return (
     <div className="h-[100dvh] w-full bg-surface-canvas text-slate-200 font-sans px-4 py-10 sm:px-8 overflow-y-auto select-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <article className="max-w-3xl mx-auto space-y-8">
+      <article className="max-w-272 mx-auto space-y-8">
         <PageNav locale={locale} path={schemePath(s.id)} links={[{ href: '/esquemas', label: t.dossier.allSchemes }]} />
 
         <header className="space-y-3 border-b border-slate-800 pb-6">
@@ -335,7 +335,7 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
             {t.nodeType.scheme.label}
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight text-white break-words">{title}</h1>
-          {summary && <p className="text-base text-slate-300 leading-relaxed">{summary}</p>}
+          {summary && <p className="text-sm text-slate-300 leading-relaxed">{summary}</p>}
           {reviewed && details && (
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-400">
               <CalendarCheck size={16} className="w-4 h-4 shrink-0 text-cyan-400" aria-hidden="true" />
@@ -412,7 +412,7 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-cyan-400 hover:text-cyan-200 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-200 hover:underline"
                   >
                     <span>{src.title}</span>
                     <ExternalLink size={16} className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -426,7 +426,7 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
         <footer className="pt-6 border-t border-slate-800">
           <Link
             href={href('/')}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-200 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800/50 px-3 py-2 rounded-lg"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-400 hover:text-cyan-200 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800/50 px-3 py-2 rounded-lg"
           >
             <Network size={16} className="w-4 h-4 shrink-0" aria-hidden="true" />
             {t.dossier.explore}

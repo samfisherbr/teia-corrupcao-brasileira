@@ -121,7 +121,7 @@ export default function SchemeSearchList({ items }: { items: SchemeListItem[] })
                     <span className="text-[11px] font-mono font-bold text-slate-300 tabular-nums">{item.year}</span>
                   )}
                 </div>
-                <h2 className="mt-2 text-lg font-bold text-white">{item.title}</h2>
+                <h2 className="mt-2 text-2xl wrap-break-word font-bold text-white">{item.title}</h2>
                 {item.summary && <p className="mt-1 text-sm text-slate-400 leading-relaxed line-clamp-2">{item.summary}</p>}
               </Link>
             </li>
