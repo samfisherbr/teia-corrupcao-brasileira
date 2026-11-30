@@ -28,7 +28,7 @@ interface HeaderBarProps {
 export default function HeaderBar({ activePage, setActivePage }: HeaderBarProps) {
   const { t, href } = useI18n();
   return (
-    <header className="z-50 h-16 w-full glass-panel border-b border-slate-800/80 px-3 max-[359px]:px-2 sm:px-6 flex items-center justify-between relative bg-surface-canvas/90 backdrop-blur-md">
+    <header className="z-50 h-16 w-full glass-panel border-b border-slate-800/80 px-3 max-[359px]:px-2 sm:pl-[15px] sm:pr-6 flex items-center justify-between relative bg-surface-canvas/90 backdrop-blur-md">
       {/* Brand Title & Navigation Buttons */}
       <div className="flex items-center space-x-2 sm:space-x-6 min-w-0">
         <button
