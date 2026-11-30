@@ -62,7 +62,7 @@ export default async function SchemesIndexView({ locale }: { locale: Locale }) {
     // um elemento "sticky" para na borda interna do padding do contêiner, e
     // com py-10 ali a barra de busca parava 40px abaixo do topo, deixando a
     // lista aparecer por cima dela (como no Glossário, ela agora encosta no topo).
-    <div className="h-dvh w-full bg-surface-canvas text-slate-200 font-sans px-4 sm:px-8 overflow-y-auto select-text">
+    <div className="h-dvh w-full bg-surface-canvas text-slate-200 font-sans px-4 sm:px-8 overflow-y-auto [scrollbar-gutter:stable_both-edges] select-text">
       <div className="max-w-272 mx-auto space-y-8 py-10">
         <PageNav locale={locale} path="/esquemas" />
 
