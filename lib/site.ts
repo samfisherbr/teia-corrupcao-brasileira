@@ -61,4 +61,10 @@ export const ADSENSE_CLIENT =
  */
 export const ADSENSE_SLOTS = {
   inArticle: '1991155274',
+  /**
+   * Vertical fixo 160×600 (Wide Skyscraper), lateral direita de Infográficos,
+   * Glossário e dossiês (components/SideRailAd.tsx). Bloco "Side rail 160x600" do AdSense.
+   * NEXT_PUBLIC_ADSENSE_SLOT_SIDE_RAIL, se definida, tem prioridade.
+   */
+  sideRail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDE_RAIL?.trim() || '4177567972',
 } as const;
