@@ -524,6 +524,7 @@ export default function GraphApp() {
           linkCount={filteredData.links.length}
           nodes={filteredData.nodes}
           selectedNode={selectedNode}
+          schemeYears={schemeStartYear}
           onSelectScheme={handleSelectSchemeFromIndex}
         />
 

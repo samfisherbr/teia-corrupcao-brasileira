@@ -28,24 +28,25 @@ interface HeaderBarProps {
 export default function HeaderBar({ activePage, setActivePage }: HeaderBarProps) {
   const { t, href } = useI18n();
   return (
-    <header className="z-50 h-16 w-full glass-panel border-b border-slate-800/80 px-3 max-[359px]:px-2 sm:px-6 flex items-center justify-between relative bg-surface-canvas/90 backdrop-blur-md">
+    <header className="z-50 h-16 w-full glass-panel border-b border-slate-800/80 px-3 max-[359px]:px-2 sm:pl-[15px] sm:pr-6 flex items-center justify-between relative bg-surface-canvas/90 backdrop-blur-md">
       {/* Brand Title & Navigation Buttons */}
       <div className="flex items-center space-x-2 sm:space-x-6 min-w-0">
         <button
           type="button"
-          className="flex items-center space-x-2 sm:space-x-3 cursor-pointer shrink-0"
+          className="group flex items-center space-x-2 sm:space-x-3 cursor-pointer shrink-0"
           onClick={() => setActivePage('graph')}
           aria-label={t.header.backToGraph}
         >
-          <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400 glow-cyan shrink-0">
-            {/* Marca do site (mesmo desenho do favicon, public/icon.svg). */}
-            <TeiaMark className="w-5 h-5 text-cyan-500" />
+          <div className="w-[38px] h-[38px] rounded-lg bg-white/[0.03] border border-slate-700/80 flex items-center justify-center shrink-0 transition-all group-hover:bg-cyan-500/20 group-hover:border-cyan-400/50 group-hover:shadow-[0_0_10px_#00f0ff] group-focus-visible:bg-cyan-500/20 group-focus-visible:border-cyan-400/50 group-focus-visible:shadow-[0_0_10px_#00f0ff]">
+            {/* Marca do site (mesmo desenho do favicon, public/icon.svg). Sem brilho
+                em repouso; ao passar o mouse/focar, borda e brilho dos botões do menu. */}
+            <TeiaMark className="w-7 h-7" />
           </div>
           {/* Título: no celular (< 640px) some enquanto um painel está aberto,
               para caber Infográficos + Glossário + X. O logo continua e leva
               de volta ao grafo. */}
           <div className={`items-baseline space-x-1 sm:space-x-2 ${activePage === 'graph' ? 'flex' : 'hidden sm:flex'}`}>
-            <span className="font-bold text-slate-100 tracking-normal sm:tracking-wider text-xs max-[359px]:text-[11px] sm:text-sm whitespace-nowrap">
+            <span className="font-bold text-slate-100 tracking-normal sm:tracking-wider text-xs max-[359px]:text-[11px] sm:text-[18px] whitespace-nowrap">
               Teia da Corrupção
             </span>
           </div>

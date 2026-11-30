@@ -20,6 +20,8 @@ import { NodeType, LinkStatus, GraphNode } from '@/types/graph';
 import { NODE_STYLE, STATUS_STYLE } from '@/lib/graphConfig';
 import { NODE_ICONS } from '@/lib/nodeIcons';
 import { useI18n } from '@/components/I18nProvider';
+import { LOCALE_INFO } from '@/lib/i18n';
+import { compareByYearDesc } from '@/lib/schemes';
 
 interface SidebarControlsProps {
   searchQuery: string;
@@ -39,6 +41,8 @@ interface SidebarControlsProps {
   linkCount: number;
   nodes: GraphNode[];
   selectedNode: GraphNode | null;
+  /** Ano de início de cada esquema (computeSchemeStartYears): ordena o índice. */
+  schemeYears: Map<string, number>;
   onSelectScheme: (node: GraphNode) => void;
 }
 
@@ -74,21 +78,36 @@ export default function SidebarControls({
   linkCount,
   nodes,
   selectedNode,
+  schemeYears,
   onSelectScheme
 }: SidebarControlsProps) {
   // Filtra apenas as entidades do tipo "Esquema de Corrupção"
   // Só os nós de esquema VISÍVEIS (já filtrados) entram no índice.
-  const schemeNodes = React.useMemo(() => nodes.filter((node) => node.type === 'scheme'), [nodes]);
+  // Ordem: caso mais RECENTE primeiro, o mesmo critério do Glossário e de /esquemas
+  // (compareByYearDesc); sem ano datado vai para o fim; empate → ordem alfabética.
+  const { t, locale, href } = useI18n();
+  const schemeNodes = React.useMemo(
+    () =>
+      nodes
+        .filter((node) => node.type === 'scheme')
+        .sort((a, b) =>
+          compareByYearDesc(
+            { year: schemeYears.get(a.id), title: a.label },
+            { year: schemeYears.get(b.id), title: b.label },
+            LOCALE_INFO[locale].tag
+          )
+        ),
+    [nodes, schemeYears, locale]
+  );
   const anyTypeSelected = Object.values(typeFilters).some(Boolean);
   const anyStatusSelected = Object.values(statusFilters).some(Boolean);
-  const { t, href } = useI18n();
 
   return (
     <aside className="hidden md:flex w-[300px] shrink-0 bg-surface-sidebar border-r border-slate-800/80 flex-col z-20 shadow-xl h-full">
       
       {/* Cabeçalho */}
       <div className="p-4 border-b border-slate-800/80 flex items-center space-x-3">
-        <div className="p-2 bg-cyan-950/60 border border-cyan-800/50 rounded-lg text-cyan-400">
+        <div className="w-8 h-8 bg-white/[0.03] border border-slate-700/80 rounded-lg text-cyan-400 flex items-center justify-center shrink-0">
           <Component className="w-5 h-5" />
         </div>
         <div>
