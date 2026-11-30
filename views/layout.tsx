@@ -43,7 +43,7 @@ export function layoutMetadata(locale: Locale): Metadata {
     icons: {
       icon: '/icon.svg',
       shortcut: '/icon.svg',
-      apple: '/icon.svg',
+      apple: '/apple-touch-icon.png',
     },
     // Padrão de compartilhamento (WhatsApp, X…) para todas as páginas; cada
     // página pode sobrescrever. A imagem vem de views/og-image.tsx.
