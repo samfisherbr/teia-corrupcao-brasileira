@@ -60,7 +60,7 @@ export default function SideRailAd({ slotKey }: { slotKey?: string }) {
 
   if (!ADSENSE_SLOTS.sideRail || !wide) return null;
   return (
-    <div className="hidden xl:block w-40 shrink-0">
+    <div className="hidden xl:flex xl:col-start-3 xl:row-start-1 justify-center">
       <SideRailBlock key={slotKey} />
     </div>
   );

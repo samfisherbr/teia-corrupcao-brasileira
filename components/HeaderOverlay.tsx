@@ -240,8 +240,9 @@ export default function HeaderOverlay({ activePage, graphData }: HeaderOverlayPr
         />
       )}
       <div ref={scrollRef} className="absolute inset-0 overflow-y-auto">
-      <div className={`max-w-6xl xl:max-w-[calc(72rem+10rem+1.5rem)] mx-auto px-4 sm:px-8 flex gap-6 ${activePage === 'infographics' ? 'h-full py-4 sm:py-6' : 'py-8'}`}>
-      <div className={`min-w-0 flex-1 ${activePage === 'infographics' ? 'flex flex-col' : 'space-y-10'}`}>
+      {/* xl+: três colunas — vazia | conteúdo centralizado na tela | anúncio centralizado na coluna da direita. */}
+      <div className={`max-w-6xl xl:max-w-none mx-auto px-4 sm:px-8 xl:px-0 xl:grid xl:grid-cols-[minmax(10rem,1fr)_minmax(0,72rem)_minmax(10rem,1fr)] ${activePage === 'infographics' ? 'h-full py-4 sm:py-6 xl:grid-rows-[minmax(0,1fr)]' : 'py-8'}`}>
+      <div className={`min-w-0 xl:col-start-2 xl:row-start-1 xl:px-8 ${activePage === 'infographics' ? 'h-full flex flex-col' : 'space-y-10'}`}>
         
         {/* =================================================================== */}
         {/* INFOGRAPHICS DASHBOARD PAGE                                        */}
