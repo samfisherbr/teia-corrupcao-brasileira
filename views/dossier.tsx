@@ -323,9 +323,9 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
   ];
 
   return (
-    <div className="h-[100dvh] w-full bg-surface-canvas text-slate-200 font-sans px-4 py-10 sm:px-8 overflow-y-auto [scrollbar-gutter:stable_both-edges] select-text">
+    <div className="h-[100dvh] w-full bg-surface-canvas text-slate-200 font-sans px-4 py-10 sm:px-8 xl:px-0 overflow-y-auto [scrollbar-gutter:stable_both-edges] select-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <div className="max-w-272 xl:max-w-none mx-auto xl:grid xl:grid-cols-[minmax(10rem,1fr)_minmax(0,68rem)_minmax(10rem,1fr)]">
+      <div className="max-w-272 xl:max-w-none mx-auto xl:grid xl:grid-cols-[minmax(12rem,1fr)_minmax(0,68rem)_minmax(12rem,1fr)]">
       <article className="min-w-0 xl:col-start-2 xl:row-start-1 space-y-8">
         <PageNav locale={locale} path={schemePath(s.id)} links={[{ href: '/esquemas', label: t.dossier.allSchemes }]} />
 
