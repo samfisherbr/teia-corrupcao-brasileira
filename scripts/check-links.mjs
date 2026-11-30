@@ -4,7 +4,8 @@
  * VERIFICADOR DE LINKS DE FONTE — `npm run check:links`
  * ============================================================================
  * Confere se as URLs de fonte ainda respondem:
- *   - as `sources` de cada dossiê em data/schemeDetails.ts (sempre);
+ *   - as fontes (`scheme_sources`) de cada dossiê, lidas do D1 por /api/dossiers
+ *     (sempre; do site de produção, ou do indicado em --site);
  *   - as `source_url` dos vínculos e as `image_url` dos nós, lidas da API
  *     pública do site, com `--site`:
  *         npm run check:links -- --site https://teiadacorrupcao.io
@@ -12,7 +13,7 @@
  * Resultado de cada link:
  *   OK            respondeu 2xx/3xx;
  *   QUEBRADO      404/410, domínio inexistente ou erro de certificado —
- *                 troque a fonte e registre em data/corrections.ts;
+ *                 troque a fonte no D1 e registre em corrections;
  *   INCONCLUSIVO  403/401/429/5xx ou tempo esgotado: muitos portais bloqueiam
  *                 robôs. Abra no navegador para conferir. Não reprova.
  *
@@ -21,7 +22,6 @@
  * isso continua sendo conferência humana.
  * ============================================================================
  */
-import { readFile } from 'node:fs/promises';
 
 const CONCURRENCY = 6; // conexões simultâneas (no máximo 1 por domínio)
 const TIMEOUT_MS = 20000;
@@ -39,14 +39,16 @@ const add = (url, where) => {
   found.get(u).push(where);
 };
 
-// 1. Fontes dos dossiês (o arquivo é TypeScript; basta ler as chaves e as urls).
-const text = await readFile(new URL('../data/schemeDetails.ts', import.meta.url), 'utf8');
-let scheme = '?';
-for (const line of text.split('\n')) {
-  const key = line.match(/^  "(esquema[a-z0-9_]*)": \{/);
-  if (key) scheme = key[1];
-  const url = line.match(/\burl:\s*"([^"]+)"/);
-  if (url) add(url[1], `dossiê ${scheme}`);
+// 1. Fontes dos dossiês (sempre), lidas do D1 pela API pública do site.
+const SITE = siteArg ?? 'https://teiadacorrupcao.io';
+{
+  const res = await fetch(new URL('/api/dossiers?lang=pt', SITE), { headers: { 'user-agent': UA } });
+  if (!res.ok) {
+    console.error(`Não foi possível ler ${SITE}/api/dossiers (status ${res.status}).`);
+    process.exit(2);
+  }
+  const { dossiers } = await res.json();
+  for (const [id, d] of Object.entries(dossiers ?? {})) for (const s of d.sources ?? []) add(s.url, `dossiê ${id}`);
 }
 
 // 2. Fontes dos vínculos e fotos (API pública do site).
@@ -123,7 +125,7 @@ if (by('INCONCLUSIVO').length) {
   by('INCONCLUSIVO').forEach(print);
 }
 if (by('QUEBRADO').length) {
-  console.log('\nQUEBRADOS (troque a fonte e registre em data/corrections.ts):');
+  console.log('\nQUEBRADOS (troque a fonte no D1 e registre em corrections):');
   by('QUEBRADO').forEach(print);
   process.exit(1);
 }

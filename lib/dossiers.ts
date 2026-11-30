@@ -1,89 +1,70 @@
 /**
- * Dados derivados dos textos dos dossiês (data/schemeDetails*.ts).
+ * Tipos e funções puras dos dossiês. Os DADOS ficam no D1 (tabelas
+ * scheme_details, scheme_detail_translations, scheme_sources e corrections,
+ * migração 0012) e são lidos por lib/db.ts (servidor) ou por /api/dossiers
+ * (navegador: Glossário e Infográficos). Este módulo não lê nada: pode entrar
+ * no JavaScript do navegador.
  *
- * Separado de lib/schemes.ts para que só as páginas que realmente mostram os
- * textos (dossiês, Glossário, sitemap) carreguem os arquivos de ~115 KB.
+ * IDIOMAS: o português é o original. Uma tradução só é usada se o reviewed_at
+ * dela for IGUAL ao do português; senão o site mostra o português com o aviso
+ * "tradução em revisão" (`translationPending`) — uma tradução velha nunca fica
+ * no ar afirmando algo que o original já corrigiu. `npm run check:data` lista
+ * as pendentes.
  *
- * IDIOMAS: o português (data/schemeDetails.ts) é a fonte da verdade — de lá
- * vêm a lista de dossiês, as fontes e a data de revisão. As traduções ficam em
- * data/schemeDetails.en.ts e data/schemeDetails.es.ts e só são carregadas
- * quando a página é naquele idioma (loadSchemeDetails).
- *
- * TRADUÇÃO DESATUALIZADA: cada tradução guarda o `reviewedAt` do texto em
- * português que ela traduziu. Se o `reviewedAt` do português mudar (o texto
- * foi revisto) e a tradução não, o site volta a mostrar o PORTUGUÊS naquele
- * dossiê, com um aviso de "tradução em revisão" — uma tradução velha nunca
- * fica no ar afirmando algo que o original já corrigiu. Para liberar de novo:
- * atualize o texto traduzido e copie o novo `reviewedAt` para ele.
- * `npm run check:translations` lista o que está faltando ou desatualizado.
+ * TÍTULO: não é campo do dossiê. É o label do nó `scheme` (nodes.label e, em
+ * inglês e espanhol, node_translations.label).
  */
-import { SCHEME_DETAILS, type SchemeDetail, type SchemeDetailTranslation } from '@/data/schemeDetails';
 import { schemeSlug } from '@/lib/schemes';
-import type { Locale } from '@/lib/i18n';
-import type { SchemeTimeline } from '@/types/graph';
 
-/** Dossiê pronto para exibir num idioma. */
-export interface LocalizedSchemeDetail extends SchemeDetail {
-  /** true = a página é em outro idioma, mas o texto exibido é o português (tradução ausente ou desatualizada). */
-  translationPending: boolean;
+/** Fonte citada no dossiê (lista em ordem; sempre em português). */
+export interface DossierSource {
+  title: string;
+  url: string;
 }
 
-/** Ids de todos os esquemas com dossiê escrito (sitemap, página inicial). */
-export const DOSSIER_SCHEME_IDS = Object.keys(SCHEME_DETAILS);
+/** Dossiê pronto para exibir num idioma. */
+export interface SchemeDossier {
+  /** Primeira publicação (AAAA-MM-DD), se registrada. */
+  publishedAt: string | null;
+  /** Última revisão do texto em português (AAAA-MM-DD). A mesma nos três idiomas. */
+  reviewedAt: string;
+  context: string;
+  mechanism: string;
+  /** Começa pela cifra principal ("R$ 6.200.000.000 (…)"): o infográfico lê a primeira cifra. */
+  impact: string;
+  legalStatus: string;
+  /** true = a página é em outro idioma, mas o texto exibido é o português (tradução ausente ou desatualizada). */
+  translationPending: boolean;
+  /** Fontes em ordem de exibição (sempre em português). */
+  sources: DossierSource[];
+}
 
-/** Título derivado do id, para esquema sem dossiê: "esquema_anoes_orcamento" → "Anoes Orcamento". */
-const titleFromId = (id: string): string =>
+/** Títulos de todos os esquemas e os dossiês escritos, num idioma (chave = id do esquema). */
+export interface DossierCatalog {
+  titles: Record<string, string>;
+  dossiers: Record<string, SchemeDossier>;
+}
+
+export type CorrectionKind = 'correcao' | 'atualizacao' | 'direito_de_resposta';
+
+/** Entrada do registro público de correções (/correcoes), já no idioma da página. */
+export interface Correction {
+  date: string;
+  /** Esquema afetado; null se a correção não for de um esquema específico. */
+  schemeId: string | null;
+  kind: CorrectionKind;
+  text: string;
+  /** false = sem tradução para o idioma da página: `text` está em português. */
+  isTranslated: boolean;
+}
+
+/** Título derivado do id, para esquema sem título conhecido: "esquema_anoes_orcamento" → "Anoes Orcamento". */
+export const titleFromId = (id: string): string =>
   schemeSlug(id)
     .split('-')
     .map((w) => (w.length > 2 ? w[0].toUpperCase() + w.slice(1) : w))
     .join(' ');
 
-/**
- * Linha do tempo do esquema: a do D1 (fonte da verdade, ex.: `node.timeline`
- * vindo de loadScheme ou /api/graph) e, sem ela, a cópia de reserva do dossiê.
- * Null se nenhuma das duas existir.
- */
-export const schemeTimeline = (id: string, fromDb?: SchemeTimeline | null): SchemeTimeline | null =>
-  fromDb ?? SCHEME_DETAILS[id]?.timeline ?? null;
-
-/** Data da última revisão do dossiê (AAAA-MM-DD), se houver. A mesma nos três idiomas. */
-export const dossierReviewedAt = (id: string): string | null => SCHEME_DETAILS[id]?.reviewedAt ?? null;
-
-async function loadTranslations(locale: Locale): Promise<Record<string, SchemeDetailTranslation>> {
-  if (locale === 'en') return (await import('@/data/schemeDetails.en')).SCHEME_DETAILS_EN;
-  if (locale === 'es') return (await import('@/data/schemeDetails.es')).SCHEME_DETAILS_ES;
-  return {};
-}
-
-/**
- * Todos os dossiês no idioma pedido (chave = id do esquema). Onde não há
- * tradução em dia, vem o texto em português com `translationPending: true`.
- */
-export async function loadSchemeDetails(locale: Locale): Promise<Record<string, LocalizedSchemeDetail>> {
-  const translations = await loadTranslations(locale);
-  const out: Record<string, LocalizedSchemeDetail> = {};
-  for (const [id, base] of Object.entries(SCHEME_DETAILS)) {
-    const tr = translations[id];
-    const fresh = !!tr && tr.reviewedAt === base.reviewedAt;
-    out[id] = fresh
-      ? {
-          ...base,
-          title: tr.title,
-          context: tr.context,
-          mechanism: tr.mechanism,
-          impact: tr.impact,
-          legalStatus: tr.legalStatus,
-          translationPending: false,
-        }
-      : { ...base, translationPending: locale !== 'pt' };
-  }
-  return out;
-}
-
-/**
- * Título de reserva, para quando o banco não responde ou a página é gerada no
- * build: o `title` do dossiê (já no idioma de `details`); sem dossiê, deriva
- * do id ("Anoes Orcamento").
- */
-export const fallbackSchemeTitle = (id: string, details?: Record<string, { title: string }>): string =>
-  (details ?? SCHEME_DETAILS)[id]?.title ?? titleFromId(id);
+/** Título do esquema: o do catálogo (já no idioma) ou, sem ele, derivado do id. */
+export const fallbackSchemeTitle = (id: string, titles?: Record<string, string> | null): string =>
+  titles?.[id] ?? titleFromId(id);

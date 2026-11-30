@@ -53,3 +53,13 @@ não grava no vínculo errado. Consequências:
 | 0009 valor de Sandra Inês Azevedo (Faroeste) | Aplicada em 23/11/2026. Chave natural. |
 | 0010 tabela `scheme_timelines` (linha do tempo dos esquemas) | Aplicada em 23/11/2026 (via conector Cloudflare, 33 linhas). Chave: `scheme_id` (id de texto do nó). Pode rodar de novo (`INSERT OR REPLACE`). |
 | 0011 tabela `presidents` (faixa de presidentes dos Infográficos) | Aplicada em 23/11/2026 (via conector Cloudflare, 9 linhas). Sem a tabela o site usa a lista de reserva. Pode rodar de novo (`INSERT OR REPLACE`). |
+| 0012 textos dos dossiês, fontes, traduções e correções no D1 | Gerada de `data/schemeDetails*.ts` e `data/corrections.ts` (removidos). Cria `scheme_details`, `scheme_detail_translations`, `scheme_sources`, `corrections` e `content_history` (gatilhos de histórico) e preenche. Chaves: `scheme_id` e `(scheme_id, lang)`/`(scheme_id, position)`; `corrections.id` é autoincremento e NUNCA é chave: use `(date, scheme_id, kind)`. Pode rodar de novo (não sobrescreve texto já editado). |
+
+## Dossiês e correções vivem no D1
+
+Desde a 0012 não há arquivo de conteúdo no repositório: editar um dossiê é
+`UPDATE scheme_details` (com `reviewed_at` novo) + `UPDATE scheme_detail_translations`
+com o MESMO `reviewed_at` (senão o site mostra o português, com aviso) + uma linha
+em `corrections`. O texto anterior fica em `content_history` (gatilhos). Evite
+`INSERT OR REPLACE` nessas tabelas: apaga e reinsere sem acionar o histórico.
+O site mostra a mudança em até 10 minutos (cache de borda).

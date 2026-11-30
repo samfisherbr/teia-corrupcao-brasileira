@@ -7,15 +7,17 @@
  * desenhado num <canvas> e o Glossário só aparece depois de um clique, então
  * nenhum dos dois é legível para eles.
  *
- * Conteúdo: título e resumo vêm do banco (nó `scheme`); impacto, contexto,
- * funcionamento, situação jurídica e fontes vêm de data/schemeDetails.ts;
+ * Conteúdo: tudo vem do D1. Título e resumo vêm do nó `scheme`; impacto,
+ * contexto, funcionamento, situação jurídica e fontes vêm de scheme_details,
+ * scheme_detail_translations e scheme_sources (migração 0012);
  * a lista "Quem aparece no caso" vem dos vínculos do banco — um cartão por
  * entidade e, dentro dele, cada vínculo (fato) com o papel, o STATUS JURÍDICO,
  * o ano e a FONTE daquele vínculo (é o que sustenta cada citação; no grafo
  * isso só aparece ao clicar numa linha), em ordem cronológica; os cartões
  * ficam agrupados por tipo como as "Conexões Mapeadas" do painel lateral.
- * Sem banco, a página sai só com o dossiê e o título de reserva. Esquema
- * desconhecido → 404.
+ * Sem banco (e sem cópia no cache de borda), a página lança erro: o visitante
+ * vê a página de erro (error.tsx) e os robôs recebem 500, que diz "volte
+ * depois" — nunca um 404 nem uma página vazia. Esquema desconhecido → 404.
  *
  * Idioma: textos do banco e do dossiê vêm no idioma do endereço. Se a tradução
  * do dossiê estiver ausente ou desatualizada, a página mostra o texto em
@@ -38,7 +40,6 @@ import { NODE_ICONS } from '@/lib/nodeIcons';
 import InArticleAd from '@/components/InArticleAd';
 import ShareButtons from '@/components/ShareButtons';
 import { loadScheme, type SchemeConnection } from '@/lib/db';
-import { fallbackSchemeTitle, loadSchemeDetails } from '@/lib/dossiers';
 import { formatDate } from '@/lib/format';
 import { localizeAmountText } from '@/lib/money';
 import { schemeIdFromSlug, schemePath } from '@/lib/schemes';
@@ -53,13 +54,15 @@ const TYPE_ORDER = Object.keys(NODE_STYLE) as NodeType[];
 /** Uma consulta ao banco por requisição, mesmo usada por generateMetadata e pela página. */
 const getScheme = cache(async (slug: string, locale: Locale) => {
   const id = schemeIdFromSlug(slug);
-  const [allDetails, db] = await Promise.all([loadSchemeDetails(locale), loadScheme(id, locale)]);
-  const details = allDetails[id];
-  if (!details && !db?.scheme) return null;
-  const title = db?.scheme?.label ?? fallbackSchemeTitle(id, allDetails);
-  const summary = db?.scheme?.summary ?? details?.context.split('. ')[0] ?? null;
+  const db = await loadScheme(id, locale);
+  // Banco fora do ar: erro (500), não 404 — o dossiê existe, só não pôde ser lido agora.
+  if (!db) throw new Error(`[dossier] D1 indisponível ao ler ${id}`);
+  if (!db.scheme) return null;
+  const details = db.dossier;
+  const title = db.scheme.label;
+  const summary = db.scheme.summary ?? details?.context.split('. ')[0] ?? null;
   // Ordem: tipo (como na legenda do grafo), nome e ano.
-  const connections = (db?.connections ?? []).sort(
+  const connections = db.connections.sort(
     (a, b) =>
       TYPE_ORDER.indexOf(a.entity.type) - TYPE_ORDER.indexOf(b.entity.type) ||
       a.entity.label.localeCompare(b.entity.label, LOCALE_INFO[locale].tag) ||
@@ -84,7 +87,7 @@ export async function dossierMetadata(locale: Locale, slug: string): Promise<Met
       // `openGraph` da página SUBSTITUI o do layout (mescla rasa do Next): repita siteName e locale.
       siteName: SITE_NAME,
       locale: LOCALE_INFO[locale].og,
-      publishedTime: s.details?.publishedAt,
+      publishedTime: s.details?.publishedAt ?? undefined,
       modifiedTime: s.details?.reviewedAt,
     },
   };
@@ -294,7 +297,7 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
       headline: title,
       description: summary ?? undefined,
       inLanguage: LOCALE_INFO[details?.translationPending ? DEFAULT_LOCALE : locale].tag,
-      datePublished: details?.publishedAt,
+      datePublished: details?.publishedAt ?? undefined,
       dateModified: details?.reviewedAt,
       mainEntityOfPage: url,
       author: {

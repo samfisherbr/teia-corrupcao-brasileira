@@ -46,6 +46,18 @@ export default function Page() {
 }
 `;
 
+/** Página que lê o D1 a cada visita (os textos vêm do banco; sem isto o Next a geraria no build, sem banco). */
+const dynamicPage = (view, meta, component) => (l) => `${HEADER}import ${component}, { ${meta} } from '@/views/${view}';
+
+// Lê o D1 a cada visita (dados no cache de borda de lib/edgeCache.ts).
+export const dynamic = 'force-dynamic';
+export const metadata = ${meta}('${l}');
+
+export default function Page() {
+  return <${component} locale="${l}" />;
+}
+`;
+
 /** arquivo (relativo à pasta do idioma) → conteúdo, dado o idioma. */
 const ROUTES = {
   'layout.tsx': (l) => `${HEADER}import LocaleLayout, { layoutMetadata } from '@/views/layout';
@@ -56,11 +68,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return <LocaleLayout locale="${l}">{children}</LocaleLayout>;
 }
 `,
-  'page.tsx': staticPage('home', 'homeMetadata', 'HomeView'),
+  'page.tsx': dynamicPage('home', 'homeMetadata', 'HomeView'),
   'about/page.tsx': staticPage('about', 'aboutMetadata', 'AboutView'),
   'terms/page.tsx': staticPage('terms', 'termsMetadata', 'TermsView'),
   'privacy/page.tsx': staticPage('privacy', 'privacyMetadata', 'PrivacyView'),
-  'correcoes/page.tsx': staticPage('corrections', 'correctionsMetadata', 'CorrectionsView'),
+  'correcoes/page.tsx': dynamicPage('corrections', 'correctionsMetadata', 'CorrectionsView'),
   'esquemas/page.tsx': (l) => `${HEADER}import SchemesIndexView, { schemesIndexMetadata } from '@/views/schemes-index';
 
 // Lê o D1 a cada visita: sem isto o Next geraria a página no build, sem banco.
@@ -87,17 +99,13 @@ export default async function Page({ params }: Props) {
 }
 `,
   'esquemas/[slug]/opengraph-image.tsx': (l) => `${HEADER}import { dossierOgImage } from '@/views/dossier-og-image';
-import { DOSSIER_SCHEME_IDS } from '@/lib/dossiers';
-import { schemeSlug } from '@/lib/schemes';
 import { OG_SIZE } from '@/lib/ogImage';
 
-// A imagem só usa o título de data/schemeDetails*.ts (sem banco): é gerada no
-// build, uma por dossiê, e servida como arquivo estático com cache longo. Gerar
-// a cada pedido deixava o WhatsApp/Telegram/X esperando o Worker e, no limite
-// de tempo deles, sem prévia. Dossiê fora da lista continua sendo gerado sob demanda.
-export function generateStaticParams() {
-  return DOSSIER_SCHEME_IDS.map((id) => ({ slug: schemeSlug(id) }));
-}
+// O título vem do D1 (nó do esquema), então a imagem é gerada sob demanda, no
+// Worker, e não mais no build. Antes ela era pré-gerada (uma por dossiê) para
+// o WhatsApp/Telegram/X não esperarem o Worker; se alguma prévia deixar de
+// aparecer, o remédio é pôr um cache de borda na resposta desta rota.
+export const dynamic = 'force-dynamic';
 
 export const alt = 'Teia da Corrupção';
 export const size = OG_SIZE;

@@ -55,14 +55,13 @@ export const toAmountKind = (v: unknown): AmountKind | null =>
   typeof v === 'string' && (AMOUNT_KINDS as readonly string[]).includes(v) ? (v as AmountKind) : null;
 
 /**
- * LINHA DO TEMPO DE UM ESQUEMA (tabela `scheme_timelines`, migração 0010; cópia
- * de reserva em `timeline` de data/schemeDetails.ts — as duas precisam bater:
- * `npm run check:timeline-sync`).
+ * LINHA DO TEMPO DE UM ESQUEMA (tabela `scheme_timelines`, migração 0010, a única
+ * fonte; `npm run check:data` confere formato e ordem das datas).
  *
  * Datas no formato ISO com a precisão que a fonte permite: 'AAAA', 'AAAA-MM'
  * ou 'AAAA-MM-DD'.
  *
- * Âncoras (regras completas no cabeçalho de data/schemeDetails.ts):
+ * Âncoras (regras completas em schema.sql, junto da tabela scheme_timelines):
  *  - start   quando o esquema começou a operar, segundo a documentação.
  *  - end     quando a atividade terminou. Sem data documentada de fim, é o
  *            PRIMEIRO ATO OFICIAL PÚBLICO (operação, prisão, CPI instalada,

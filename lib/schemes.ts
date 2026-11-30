@@ -4,18 +4,17 @@
  * O slug vem do id do esquema no banco: "esquema_anoes_orcamento" →
  * "anoes-orcamento". A conversão é reversível, então não é preciso guardar
  * slugs em lugar nenhum. Se o id de um esquema mudar no banco, o endereço da
- * página muda junto (e a chave em data/schemeDetails.ts precisa mudar também).
+ * página muda junto (e a chave de scheme_details e scheme_sources no D1 precisa mudar junto).
  *
- * Este módulo NÃO importa data/schemeDetails.ts de propósito: ele entra no
- * JavaScript da página inicial, e os textos dos dossiês (~115 KB) não devem
- * ir junto. O que depende dos textos fica em lib/dossiers.ts.
+ * Este módulo é só de funções puras (sem D1): entra no JavaScript do
+ * navegador. A leitura dos dossiês fica em lib/db.ts e os tipos em lib/dossiers.ts.
  */
 import { timelineYear, type GraphLink, type GraphNode, type SchemeTimeline } from '@/types/graph';
 
 /**
  * Anos de início, fim e (se houver) descoberta de um esquema, para gráficos.
- * A linha do tempo vem de `node.timeline` (/api/graph) ou de schemeTimeline()
- * em lib/dossiers.ts. Não substitui computeSchemeStartYears (abaixo), que segue
+ * A linha do tempo vem de `node.timeline` (/api/graph, tabela scheme_timelines
+ * do D1). Não substitui computeSchemeStartYears (abaixo), que segue
  * alimentando o slider "Ano de Início" com o ano do vínculo mais antigo.
  */
 export function timelineYears(t: SchemeTimeline): { start: number; end: number; exposed: number | null } {

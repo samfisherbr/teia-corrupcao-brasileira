@@ -16,7 +16,6 @@ import { buildGantt, presidentsBetween, resolvePresidents, type GanttRow } from 
 import { entityChipStyle, NODE_STYLE } from '@/lib/graphConfig';
 import { schemePath } from '@/lib/schemes';
 import { formatDate } from '@/lib/format';
-import { schemeTimeline } from '@/lib/dossiers';
 import type { EndBasis, GraphNode, PresidentTerm } from '@/types/graph';
 import { useI18n } from '@/components/I18nProvider';
 import { Segmented, SlideHeader, useElementSize } from './shared';
@@ -62,7 +61,7 @@ export default function TimelineSlide({ schemeNodes, presidentTerms }: { schemeN
   }, [sel]);
 
   const presidents = useMemo(() => resolvePresidents(presidentTerms), [presidentTerms]);
-  const rows = useMemo(() => buildGantt(schemeNodes, (id) => schemeTimeline(id)), [schemeNodes]);
+  const rows = useMemo(() => buildGantt(schemeNodes, () => null), [schemeNodes]);
   const sorted = useMemo(() => {
     const byName = (a: GanttRow, b: GanttRow) => a.label.localeCompare(b.label, locale);
     return [...rows].sort((a, b) => (sort === 'name' ? byName(a, b) : sort === 'duration' ? b.duration - a.duration || byName(a, b) : a.start - b.start || byName(a, b)));

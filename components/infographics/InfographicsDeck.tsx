@@ -10,7 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart3, ChevronLeft, ChevronRight, Filter, GanttChartSquare, Layers, TrendingUp, Users } from 'lucide-react';
 import type { GraphData, GraphNode } from '@/types/graph';
-import type { LocalizedSchemeDetail } from '@/lib/dossiers';
+import type { SchemeDossier } from '@/lib/dossiers';
 import { useI18n } from '@/components/I18nProvider';
 import { FlowSlide, MoneySlide, OverviewSlide } from './ClassicSlides';
 import WhoSlide from './WhoSlide';
@@ -24,7 +24,7 @@ const ICONS: Record<SlideKey, React.ElementType> = { overview: BarChart3, who: U
 interface Props {
   graphData: GraphData;
   schemeNodes: GraphNode[];
-  schemeDetails: Record<string, LocalizedSchemeDetail>;
+  schemeDetails: Record<string, SchemeDossier>;
   startYears: Map<string, number>;
 }
 

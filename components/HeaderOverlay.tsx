@@ -13,8 +13,8 @@
  *     condenação, quanto tempo cada esquema durou (com presidentes), fluxo
  *     operacional e mapa de calor financeiro.
  *   Glossário:
- *     Um cartão por esquema, com o texto de data/schemeDetails*.ts (no idioma
- *     da página, carregado sob demanda), e uma barra de busca fixa no topo
+ *     Um cartão por esquema, com o texto do dossiê (no idioma
+ *     da página, lido do D1 por /api/dossiers), e uma barra de busca fixa no topo
  *     que filtra os cartões (ver glossaryMatches).
  *
  * Ajustes comuns: quantos partidos mostrar → PARTY_RANKING_SIZE em
@@ -27,7 +27,7 @@ import { ActivePage } from './HeaderBar';
 import { GraphData, GraphNode } from '@/types/graph';
 import { getLinkEnds, normalizeText, NODE_STYLE, entityChipStyle } from '@/lib/graphConfig';
 import { NODE_ICONS } from '@/lib/nodeIcons';
-import { loadSchemeDetails, type LocalizedSchemeDetail } from '@/lib/dossiers';
+import type { SchemeDossier } from '@/lib/dossiers';
 import { LOCALE_INFO } from '@/lib/i18n';
 import { useI18n } from '@/components/I18nProvider';
 import { schemePath, computeSchemeStartYears, compareByYearDesc } from '@/lib/schemes';
@@ -63,14 +63,18 @@ export default function HeaderOverlay({ activePage, graphData }: HeaderOverlayPr
   const { t, locale, href } = useI18n();
   const isOpen = activePage === 'infographics' || activePage === 'glossary';
 
-  // Textos dos dossiês no idioma da página. Chegam logo depois do painel
-  // (arquivo à parte, ~115 KB por idioma); até lá, os cartões saem sem dossiê.
-  const [schemeDetails, setSchemeDetails] = useState<Record<string, LocalizedSchemeDetail>>({});
+  // Textos dos dossiês no idioma da página, lidos do D1 por /api/dossiers
+  // (cache de borda). Chegam logo depois do painel; até lá, ou se o banco não
+  // responder, os cartões saem sem dossiê.
+  const [schemeDetails, setSchemeDetails] = useState<Record<string, SchemeDossier>>({});
   useEffect(() => {
     let cancelled = false;
-    loadSchemeDetails(locale).then((d) => {
-      if (!cancelled) setSchemeDetails(d);
-    });
+    fetch(`/api/dossiers?lang=${locale}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ dossiers: Record<string, SchemeDossier> }>) : null))
+      .then((d) => {
+        if (!cancelled && d) setSchemeDetails(d.dossiers);
+      })
+      .catch(() => {}); // sem os textos, os cartões saem sem dossiê
     return () => {
       cancelled = true;
     };

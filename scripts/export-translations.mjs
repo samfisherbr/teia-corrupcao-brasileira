@@ -15,37 +15,12 @@
  * Só lê o banco (SELECT). Precisa do wrangler logado na conta do projeto. Lê em
  * páginas: rode sem edições em andamento no banco (uma tradução repetida aborta).
  */
-import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { d1 } from './d1.mjs';
 
-const DB = 'corruption_graph_db';
 const OUT = fileURLToPath(new URL('../data/translations/links.en-es.sql', import.meta.url));
 const PAGE = 200;
-
-function d1(sql) {
-  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const r = spawnSync(npx, ['wrangler', 'd1', 'execute', DB, '--remote', '--json', '--command', sql], {
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-    shell: process.platform === 'win32',
-  });
-  if (r.error) throw new Error(`não consegui rodar o wrangler: ${r.error.message}`);
-  if (r.status !== 0) throw new Error(`wrangler falhou (código ${r.status}): ${(r.stderr || r.stdout).slice(-500)}`);
-  // O wrangler pode imprimir avisos antes do JSON: tenta cada linha que começa com '['.
-  let parsed;
-  for (const m of r.stdout.matchAll(/^\[/gm)) {
-    try {
-      parsed = JSON.parse(r.stdout.slice(m.index));
-      break;
-    } catch {
-      /* não era o JSON; tenta a próxima linha */
-    }
-  }
-  if (!parsed) throw new Error(`resposta do wrangler sem JSON: ${r.stdout.slice(-300)}`);
-  if (!parsed[0]?.success) throw new Error(`consulta falhou: ${JSON.stringify(parsed[0]).slice(0, 300)}`);
-  return parsed[0].results;
-}
 
 const q = (v) => (v === null || v === undefined ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
 

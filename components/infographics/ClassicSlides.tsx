@@ -14,7 +14,7 @@ import { entityChipStyle, getLinkEnds, NODE_STYLE, STATUS_STYLE } from '@/lib/gr
 import { formatAmount, parseAmount } from '@/lib/money';
 import { schemePath } from '@/lib/schemes';
 import { squarify } from '@/lib/infographics';
-import type { LocalizedSchemeDetail } from '@/lib/dossiers';
+import type { SchemeDossier } from '@/lib/dossiers';
 import { useI18n } from '@/components/I18nProvider';
 import { SlideHeader, useCountUp, useElementSize } from './shared';
 
@@ -24,7 +24,7 @@ const PARTY_RANKING_SIZE = 6;
 interface ClassicProps {
   graphData: GraphData;
   schemeNodes: GraphNode[];
-  schemeDetails: Record<string, LocalizedSchemeDetail>;
+  schemeDetails: Record<string, SchemeDossier>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -34,7 +34,7 @@ interface ClassicProps {
 export function money(
   schemeNodes: GraphNode[],
   links: GraphData['links'],
-  details: Record<string, LocalizedSchemeDetail>,
+  details: Record<string, SchemeDossier>,
   locale: Parameters<typeof formatAmount>[2],
   pending: string,
   totalPending: string,

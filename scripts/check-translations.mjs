@@ -3,47 +3,30 @@
  * ============================================================================
  * VERIFICADOR DAS TRADUÇÕES DOS DOSSIÊS — `npm run check:translations`
  * ============================================================================
- * Compara data/schemeDetails.ts (português, o original) com as traduções em
- * data/schemeDetails.en.ts e data/schemeDetails.es.ts e lista, por idioma:
- *
+ * Lê do D1 de produção (scheme_details e scheme_detail_translations) e lista,
+ * por idioma:
  *   FALTANDO       dossiê sem tradução — aparece em português naquele idioma;
- *   DESATUALIZADA  o `reviewedAt` da tradução é diferente do `reviewedAt` do
+ *   DESATUALIZADA  o `reviewed_at` da tradução é diferente do `reviewed_at` do
  *                  português (o texto foi revisto depois de traduzido) — o
  *                  site mostra o português, com aviso, até a tradução ser
- *                  atualizada e receber o mesmo `reviewedAt`;
- *   SOBRANDO       tradução de um dossiê que não existe mais em português.
- *
- * Só avisa (sai com código 0): tradução pendente não quebra o site.
- * Para os textos do BANCO (nós e vínculos), use `npm run check:data`.
+ *                  atualizada e receber o mesmo `reviewed_at`.
+ * Só avisa (sai com código 0): tradução pendente não quebra o site. Precisa do
+ * wrangler logado (scripts/d1.mjs). Para os textos de nós e vínculos, use
+ * `npm run check:data`.
  * ============================================================================
  */
-import { readFile } from 'node:fs/promises';
+import { d1 } from './d1.mjs';
 
-/** id do esquema → reviewedAt, lidos do arquivo TypeScript (chaves e datas). */
-async function reviewDates(file) {
-  const text = await readFile(new URL(`../data/${file}`, import.meta.url), 'utf8');
-  const out = new Map();
-  let id = null;
-  for (const line of text.split('\n')) {
-    const key = line.match(/^  "?(esquema[a-z0-9_]*)"?: \{/);
-    if (key) id = key[1];
-    const date = line.match(/^\s*reviewedAt:\s*["'](\d{4}-\d{2}-\d{2})["']/);
-    if (date && id && !out.has(id)) out.set(id, date[1]);
-  }
-  return out;
-}
-
-const base = await reviewDates('schemeDetails.ts');
+const base = new Map(d1('SELECT scheme_id, reviewed_at FROM scheme_details').map((r) => [r.scheme_id, r.reviewed_at]));
+const rows = d1('SELECT scheme_id, lang, reviewed_at FROM scheme_detail_translations');
 let pending = 0;
-for (const [lang, file] of [['inglês', 'schemeDetails.en.ts'], ['espanhol', 'schemeDetails.es.ts']]) {
-  const tr = await reviewDates(file);
+for (const [lang, name] of [['en', 'inglês'], ['es', 'espanhol']]) {
+  const tr = new Map(rows.filter((r) => r.lang === lang).map((r) => [r.scheme_id, r.reviewed_at]));
   const missing = [...base.keys()].filter((id) => !tr.has(id));
-  const stale = [...base.keys()].filter((id) => tr.has(id) && tr.get(id) !== base.get(id));
-  const extra = [...tr.keys()].filter((id) => !base.has(id));
-  pending += missing.length + stale.length;
-  console.log(`\n${lang}: ${base.size - missing.length - stale.length} de ${base.size} dossiês com tradução em dia.`);
+  const stale = [...base].filter(([id, d]) => tr.has(id) && tr.get(id) !== d).map(([id, d]) => `${id} (pt ${d}, tradução ${tr.get(id)})`);
+  console.log(`\n${name}: ${tr.size}/${base.size} dossiês traduzidos`);
   if (missing.length) console.log(`  FALTANDO (${missing.length}): ${missing.join(', ')}`);
-  for (const id of stale) console.log(`  DESATUALIZADA: ${id} — português revisto em ${base.get(id)}, tradução feita sobre a versão de ${tr.get(id)}`);
-  if (extra.length) console.log(`  SOBRANDO (${extra.length}): ${extra.join(', ')}`);
+  if (stale.length) console.log(`  DESATUALIZADA (${stale.length}): ${stale.join('; ')}`);
+  pending += missing.length + stale.length;
 }
-console.log(pending ? `\n${pending} pendência(s): esses dossiês aparecem em português nos outros idiomas.` : '\nTudo em dia.');
+console.log(pending ? `\n${pending} pendência(s): o site mostra o português nesses dossiês.` : '\nTudo em dia.');

@@ -71,6 +71,51 @@ SELECT 'esquemas sem linha do tempo (scheme_timelines)' AS checagem, COUNT(*) AS
 SELECT 'linhas do tempo de nó que não é esquema' AS checagem, COUNT(*) AS problemas
   FROM scheme_timelines t JOIN nodes n ON n.id = t.scheme_id WHERE n.type <> 'scheme';
 
+-- Linha do tempo: formato e ordem (as CHECK da tabela cobrem o formato dos
+-- campos; aqui, o que elas não pegam). Antes da migração 0010: "no such table".
+SELECT 'linha do tempo: start depois de end (comparando mês/dia quando ambos têm)' AS checagem, COUNT(*) AS problemas
+  FROM scheme_timelines
+ WHERE substr(start_date, 1, 4) > substr(end_date, 1, 4)
+    OR (length(start_date) = length(end_date) AND start_date > end_date);
+SELECT 'linha do tempo: exposed não posterior a end' AS checagem, COUNT(*) AS problemas
+  FROM scheme_timelines
+ WHERE exposed_date IS NOT NULL AND (substr(exposed_date, 1, 4) < substr(end_date, 1, 4)
+    OR (length(exposed_date) = length(end_date) AND exposed_date <= end_date));
+SELECT 'linha do tempo: exposed com end que não é documented_end' AS checagem, COUNT(*) AS problemas
+  FROM scheme_timelines WHERE exposed_date IS NOT NULL AND end_basis <> 'documented_end';
+
+-- Dossiês (migração 0012). Antes dela, estas consultas dão "no such table".
+SELECT 'aviso: esquemas sem dossiê escrito (scheme_details; a página mostra só o resumo)' AS checagem, COUNT(*) AS problemas
+  FROM nodes n WHERE n.type = 'scheme' AND NOT EXISTS (SELECT 1 FROM scheme_details d WHERE d.scheme_id = n.id);
+SELECT 'dossiês de nó que não é esquema' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details d JOIN nodes n ON n.id = d.scheme_id WHERE n.type <> 'scheme';
+SELECT 'dossiês sem nenhuma fonte (scheme_sources)' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details d WHERE NOT EXISTS (SELECT 1 FROM scheme_sources s WHERE s.scheme_id = d.scheme_id);
+SELECT 'fontes com posição fora da sequência 1..N' AS checagem, COUNT(*) AS problemas
+  FROM (SELECT scheme_id FROM scheme_sources GROUP BY scheme_id HAVING MIN(position) <> 1 OR MAX(position) <> COUNT(*));
+SELECT 'aviso: impact que não começa por cifra (R$ ou US$; esperado só onde não há cifra oficial)' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details WHERE impact NOT LIKE 'R$ %' AND impact NOT LIKE 'US$ %';
+SELECT 'datas de dossiê no futuro (reviewed_at ou published_at depois de hoje)' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details WHERE reviewed_at > date('now') OR published_at > date('now');
+SELECT 'published_at depois de reviewed_at' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details WHERE published_at IS NOT NULL AND published_at > reviewed_at;
+SELECT 'textos de dossiê com quebra de linha' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details WHERE context LIKE '%' || char(10) || '%' OR mechanism LIKE '%' || char(10) || '%'
+                         OR impact LIKE '%' || char(10) || '%' OR legal_status LIKE '%' || char(10) || '%';
+SELECT 'aviso: dossiês sem tradução em inglês' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details d WHERE NOT EXISTS (SELECT 1 FROM scheme_detail_translations t WHERE t.scheme_id = d.scheme_id AND t.lang = 'en');
+SELECT 'aviso: dossiês sem tradução em espanhol' AS checagem, COUNT(*) AS problemas
+  FROM scheme_details d WHERE NOT EXISTS (SELECT 1 FROM scheme_detail_translations t WHERE t.scheme_id = d.scheme_id AND t.lang = 'es');
+SELECT 'aviso: traduções de dossiê desatualizadas (reviewed_at diferente do português)' AS checagem, COUNT(*) AS problemas
+  FROM scheme_detail_translations t JOIN scheme_details d ON d.scheme_id = t.scheme_id WHERE t.reviewed_at <> d.reviewed_at;
+SELECT 'correções apontando para esquema inexistente' AS checagem, COUNT(*) AS problemas
+  FROM corrections WHERE scheme_id IS NOT NULL AND scheme_id NOT IN (SELECT id FROM nodes);
+SELECT 'correções com data no futuro' AS checagem, COUNT(*) AS problemas FROM corrections WHERE date > date('now');
+SELECT 'aviso: correções sem tradução (summary_en ou summary_es)' AS checagem, COUNT(*) AS problemas
+  FROM corrections WHERE summary_en IS NULL OR summary_es IS NULL;
+SELECT 'gatilhos de histórico ausentes (rode a migração 0012)' AS checagem, 10 - COUNT(*) AS problemas
+  FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'trg_%_history_%';
+
 -- Para LISTAR os itens (em vez de contar), rode à parte, trocando 'en' por 'es' se quiser:
 --   SELECT n.id FROM nodes n LEFT JOIN node_translations t ON t.node_id = n.id AND t.lang = 'en'
 --    WHERE t.node_id IS NULL OR t.source_text <> n.label || char(10) || COALESCE(n.summary, '');

@@ -3,7 +3,8 @@
  * PÁGINA INICIAL (/, /en, /es) — parte do SERVIDOR
  * (rotas: app/(pt)/page.tsx, app/en/page.tsx, app/es/page.tsx)
  * ============================================================================
- * Gerada no build (estática), uma vez por idioma. Duas camadas:
+ * Renderizada no servidor a cada visita (force-dynamic, nas rotas), porque os
+ * textos vêm do D1. Os dados ficam no cache de borda (lib/edgeCache.ts). Duas camadas:
  *
  *  1. <GraphApp />: a aplicação interativa (components/GraphApp.tsx), que
  *     roda no navegador e ocupa a primeira tela inteira.
@@ -19,9 +20,11 @@
  * texto rolando; só pelo botão/item de menu (âncora), e volta pelo link
  * "Voltar ao mapa". O texto continua no HTML para os rastreadores.
  *
- * Os textos vêm de data/schemeDetails*.ts e data/corrections.ts (sem banco,
- * pois a página é estática): um dossiê ou correção nova aparece aqui no
- * deploy seguinte. Quantos itens mostrar: RECENT_DOSSIERS e RECENT_CORRECTIONS.
+ * Os dossiês e as correções vêm do D1 (loadDossierCatalog, loadCorrections em
+ * lib/db.ts): uma edição no banco aparece aqui em até 10 minutos, sem deploy.
+ * Banco fora do ar: o grafo e os textos fixos saem normalmente; só as listas
+ * de dossiês e correções somem. Quantos itens mostrar: RECENT_DOSSIERS e
+ * RECENT_CORRECTIONS.
  * ============================================================================
  */
 import React from 'react';
@@ -30,8 +33,8 @@ import type { Metadata } from 'next';
 import GraphApp from '@/components/GraphApp';
 import StatusList from '@/content/legal/StatusList';
 import { ConsentGate, ConsentSettingsButton } from '@/components/ConsentSettings';
-import { CORRECTIONS } from '@/data/corrections';
-import { DOSSIER_SCHEME_IDS, fallbackSchemeTitle, loadSchemeDetails } from '@/lib/dossiers';
+import { loadCorrections, loadDossierCatalog } from '@/lib/db';
+import { fallbackSchemeTitle } from '@/lib/dossiers';
 import { formatDate } from '@/lib/format';
 import { NODE_STYLE } from '@/lib/graphConfig';
 import { schemePath } from '@/lib/schemes';
@@ -70,28 +73,26 @@ export function homeMetadata(locale: Locale): Metadata {
 
 export default async function HomeView({ locale }: { locale: Locale }) {
   const t = getMessages(locale);
-  const details = await loadSchemeDetails(locale);
+  const [catalog, allCorrections] = await Promise.all([loadDossierCatalog(locale), loadCorrections(locale)]);
+  const titles = catalog?.titles ?? {};
+  const details = catalog?.dossiers ?? {};
   const tag = LOCALE_INFO[locale].tag;
   const ptTag = LOCALE_INFO[DEFAULT_LOCALE].tag;
   const href = (path: string) => localePath(locale, path);
 
-  const dossiers = DOSSIER_SCHEME_IDS.map((id) => ({ id, title: fallbackSchemeTitle(id, details) })).sort((a, b) =>
+  const dossierIds = Object.keys(details);
+  const dossiers = dossierIds.map((id) => ({ id, title: fallbackSchemeTitle(id, titles) })).sort((a, b) =>
     a.title.localeCompare(b.title, tag)
   );
 
   // Revisados por último primeiro (empate: título).
-  const recent = DOSSIER_SCHEME_IDS.map((id) => ({ id, d: details[id] }))
-    .filter((x) => x.d)
-    .sort((a, b) => b.d.reviewedAt.localeCompare(a.d.reviewedAt) || a.d.title.localeCompare(b.d.title, tag))
+  const recent = dossiers
+    .map(({ id, title }) => ({ id, title, d: details[id] }))
+    .sort((a, b) => b.d.reviewedAt.localeCompare(a.d.reviewedAt) || a.title.localeCompare(b.title, tag))
     .slice(0, RECENT_DOSSIERS);
 
-  // Mesma ordem de /correcoes: mais recentes primeiro; no mesmo dia, ordem do arquivo.
-  const corrections = CORRECTIONS.map((c, i) => {
-    const translated = locale === DEFAULT_LOCALE ? undefined : c.translations?.[locale];
-    return { ...c, i, text: translated ?? c.summary, isTranslated: locale === DEFAULT_LOCALE || !!translated };
-  })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.i - b.i)
-    .slice(0, RECENT_CORRECTIONS);
+  // Mesma ordem de /correcoes (já vem do banco: mais recentes primeiro).
+  const corrections = (allCorrections ?? []).slice(0, RECENT_CORRECTIONS).map((c, i) => ({ ...c, i }));
 
   const h2 = 'text-lg font-semibold text-slate-100';
   const link = 'text-cyan-400 hover:text-cyan-200 hover:underline';
@@ -151,10 +152,10 @@ export default async function HomeView({ locale }: { locale: Locale }) {
             <section className="space-y-4">
               <h2 className={h2}>{t.home.recentTitle}</h2>
               <ul className="space-y-3">
-                {recent.map(({ id, d }) => (
+                {recent.map(({ id, title, d }) => (
                   <li key={id} className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
                     <Link href={href(schemePath(id))} prefetch={false} className={`block font-bold ${link}`}>
-                      {d.title}
+                      {title}
                     </Link>
                     <p lang={d.translationPending ? ptTag : undefined} className="text-slate-300">
                       {firstSentence(d.context)}
@@ -182,9 +183,9 @@ export default async function HomeView({ locale }: { locale: Locale }) {
                       <span className="px-2 py-0.5 rounded-sm border border-slate-700 bg-slate-800 text-slate-300 uppercase tracking-wider text-[10px]">
                         {t.corrections.kind[c.kind]}
                       </span>
-                      {c.scheme && (
-                        <Link href={href(schemePath(c.scheme))} prefetch={false} className={`font-sans text-xs font-bold ${link}`}>
-                          {fallbackSchemeTitle(c.scheme, details)}
+                      {c.schemeId && (
+                        <Link href={href(schemePath(c.schemeId))} prefetch={false} className={`font-sans text-xs font-bold ${link}`}>
+                          {fallbackSchemeTitle(c.schemeId, titles)}
                         </Link>
                       )}
                     </div>
@@ -198,6 +199,7 @@ export default async function HomeView({ locale }: { locale: Locale }) {
             </section>
           )}
 
+          {dossiers.length > 0 && (
           <nav aria-label={t.home.dossiersNav} className="space-y-4">
             <h2 className={h2}>{t.home.dossiersNav}</h2>
             <p>
@@ -215,6 +217,7 @@ export default async function HomeView({ locale }: { locale: Locale }) {
               ))}
             </ul>
           </nav>
+          )}
 
           <nav aria-label={t.home.aboutNav} className="pt-6 border-t border-slate-800">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono">

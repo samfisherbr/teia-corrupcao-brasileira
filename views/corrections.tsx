@@ -1,14 +1,16 @@
 /**
- * Registro público de correções (/correcoes). Conteúdo estático, gerado no
- * build (uma vez por idioma) a partir de data/corrections.ts — para registrar
- * uma correção, edite aquele arquivo (as instruções estão no topo dele).
+ * Registro público de correções (/correcoes). Renderizado no servidor a cada
+ * visita (force-dynamic, nas rotas) a partir da tabela `corrections` do D1
+ * (migração 0012; dados em cache de borda). Para registrar uma correção:
+ * INSERT INTO corrections — regras em instructions/dossies_d1.md.
+ * Banco fora do ar → erro (500), nunca um registro vazio.
  */
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { RotateCcwClock } from 'lucide-react';
-import { CORRECTIONS } from '@/data/corrections';
-import { fallbackSchemeTitle, loadSchemeDetails } from '@/lib/dossiers';
+import { loadCorrections, loadDossierCatalog } from '@/lib/db';
+import { fallbackSchemeTitle } from '@/lib/dossiers';
 import { formatDate } from '@/lib/format';
 import { schemePath } from '@/lib/schemes';
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site';
@@ -27,13 +29,11 @@ export function correctionsMetadata(locale: Locale): Metadata {
 
 export default async function CorrectionsView({ locale }: { locale: Locale }) {
   const t = getMessages(locale);
-  const details = await loadSchemeDetails(locale);
+  const [corrections, catalog] = await Promise.all([loadCorrections(locale), loadDossierCatalog(locale)]);
+  if (!corrections) throw new Error('[corrections] D1 indisponível');
   const href = (path: string) => localePath(locale, path);
-  // Mais recentes primeiro; no mesmo dia, mantém a ordem do arquivo.
-  const entries = CORRECTIONS.map((c, i) => {
-    const translated = locale === DEFAULT_LOCALE ? undefined : c.translations?.[locale];
-    return { ...c, i, text: translated ?? c.summary, isTranslated: locale === DEFAULT_LOCALE || !!translated };
-  }).sort((a, b) => b.date.localeCompare(a.date) || a.i - b.i);
+  // Já vem do banco na ordem: mais recentes primeiro; no mesmo dia, a inserida por último primeiro.
+  const entries = corrections.map((c, i) => ({ ...c, i }));
 
   return (
     <div className="h-dvh w-full bg-surface-canvas text-slate-200 font-sans px-4 py-10 sm:px-8 overflow-y-auto select-text">
@@ -62,9 +62,9 @@ export default async function CorrectionsView({ locale }: { locale: Locale }) {
                     {t.corrections.kind[c.kind]}
                   </span>
                 </div>
-                {c.scheme && (
-                  <Link href={href(schemePath(c.scheme))} className="block text-sm font-bold text-cyan-400 hover:text-cyan-200 hover:underline">
-                    {fallbackSchemeTitle(c.scheme, details)}
+                {c.schemeId && (
+                  <Link href={href(schemePath(c.schemeId))} className="block text-sm font-bold text-cyan-400 hover:text-cyan-200 hover:underline">
+                    {fallbackSchemeTitle(c.schemeId, catalog?.titles)}
                   </Link>
                 )}
                 {/* Sem tradução: o texto sai em português, marcado como tal para leitores de tela. */}
