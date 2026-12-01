@@ -324,8 +324,10 @@ export default function HomeMap({ totals }: HomeMapProps) {
               {TYPE_ORDER.map((ty) => (
                 <li key={ty}>
                   <TypeIcon type={ty} />
-                  {t.nodeType[ty].label}
-                  {typeCounts[ty] !== undefined && <span className="ct">{typeCounts[ty]}</span>}
+                  <span className="lb">
+                    {t.nodeType[ty].label}
+                    {typeCounts[ty] !== undefined && <span className="ct">{typeCounts[ty]}</span>}
+                  </span>
                 </li>
               ))}
             </ul>

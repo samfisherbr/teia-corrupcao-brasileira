@@ -141,7 +141,9 @@ svg.gantt .row:focus { outline: none; }
 .hint { font: 400 11px var(--font-mono); color: var(--muted); margin: 0 0 24px; display: flex; justify-content: space-between; gap: 8px; }
 .hint button { text-decoration: underline; background: none; border: 0; color: inherit; font: inherit; padding: 0; }
 .types { list-style: none; padding: 0; margin: 0 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 14px; }
-.types li { display: flex; align-items: center; gap: 8px; }
+.types li { display: grid; grid-template-columns: 14px 1fr; align-items: center; gap: 8px; }
+.types .lb { min-width: 0; }
+.types .ct { margin-left: 8px; }
 .types svg { width: 14px; height: 14px; flex: none; overflow: visible; }
 .types .ct { font: 400 11px var(--font-mono); color: var(--muted); }
 .read { font-size: 15px; line-height: 1.45; color: var(--ink2); margin: 0 0 8px; }

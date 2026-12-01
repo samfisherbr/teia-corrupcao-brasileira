@@ -79,7 +79,7 @@ export default function EgoFigure({ entities, t }: { entities: EgoEntity[]; t: M
           {types.map((ty) => (
             <li key={ty}>
               <TypeIcon type={ty} />
-              {t.nodeType[ty].label}
+              <span className="lb">{t.nodeType[ty].label}</span>
             </li>
           ))}
         </ul>

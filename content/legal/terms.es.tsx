@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { ShieldExclamationPoint, FileCode, ExternalLink } from 'lucide-react';
+import { ShieldExclamationPoint, FileCode, ExternalLink, MessageSquareWarning, RefreshCw } from 'lucide-react';
 import { SITE_NAME, SITE_DOMAIN, CONTACT_EMAIL } from '@/lib/site';
 import { localePath } from '@/lib/i18n';
 
@@ -82,7 +82,10 @@ export default function TermsEs() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">5. Correcciones y derecho de réplica</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <MessageSquareWarning className="w-4 h-4 text-cyan-400" />
+          5. Correcciones y derecho de réplica
+        </h2>
         <p>
           Las personas e instituciones citadas pueden solicitar la corrección de información o la inclusión de su
           posición escribiendo a{' '}
@@ -99,7 +102,10 @@ export default function TermsEs() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">6. Modificación de estos términos</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <RefreshCw className="w-4 h-4 text-cyan-400" />
+          6. Modificación de estos términos
+        </h2>
         <p>
           Estos términos pueden modificarse en cualquier momento. La fecha de actualización que figura al principio
           indica la versión vigente, y el uso continuado del sitio después de una modificación supone la aceptación de

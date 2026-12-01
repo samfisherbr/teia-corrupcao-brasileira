@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { ShieldExclamationPoint, FileCode, ExternalLink } from 'lucide-react';
+import { ShieldExclamationPoint, FileCode, ExternalLink, MessageSquareWarning, RefreshCw } from 'lucide-react';
 import { SITE_NAME, SITE_DOMAIN, CONTACT_EMAIL } from '@/lib/site';
 import { localePath } from '@/lib/i18n';
 
@@ -79,7 +79,10 @@ export default function TermsEn() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">5. Corrections and right of reply</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <MessageSquareWarning className="w-4 h-4 text-cyan-400" />
+          5. Corrections and right of reply
+        </h2>
         <p>
           Persons and institutions named may request the correction of information or the inclusion of their position
           by e-mailing{' '}
@@ -96,7 +99,10 @@ export default function TermsEn() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">6. Changes to these terms</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <RefreshCw className="w-4 h-4 text-cyan-400" />
+          6. Changes to these terms
+        </h2>
         <p>
           These terms may be changed at any time. The date of the last update at the top indicates the version in
           force, and continued use of the site after a change means that you accept the new version.

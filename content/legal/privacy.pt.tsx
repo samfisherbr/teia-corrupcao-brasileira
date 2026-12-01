@@ -4,7 +4,7 @@
  * lá também e atualize LEGAL_LAST_UPDATED em lib/site.ts.
  */
 import React from 'react';
-import { Lock, Eye, Cookie, FileText } from 'lucide-react';
+import { Lock, Eye, Cookie, FileText, UserCheck, Mail } from 'lucide-react';
 import { SITE_NAME, SITE_DOMAIN, CONTACT_EMAIL } from '@/lib/site';
 import { ConsentGate, ConsentSettingsButton } from '@/components/ConsentSettings';
 
@@ -109,7 +109,10 @@ export default function PrivacyPt() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">5. Seus direitos pela LGPD</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <UserCheck className="w-4 h-4 text-cyan-400" />
+          5. Seus direitos pela LGPD
+        </h2>
         <p>
           Nos termos do art. 18 da LGPD, você pode solicitar, a qualquer momento:
         </p>
@@ -126,7 +129,10 @@ export default function PrivacyPt() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">6. Contato</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <Mail className="w-4 h-4 text-cyan-400" />
+          6. Contato
+        </h2>
         <p>
           Dúvidas, sugestões ou pedidos relacionados a esta política podem ser enviados para{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-cyan-400 underline">
