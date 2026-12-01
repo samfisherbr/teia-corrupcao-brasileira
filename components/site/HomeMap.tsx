@@ -38,36 +38,87 @@ const H_MOBILE = 420;
 const MOBILE_QUERY = '(max-width: 760px)';
 
 /* ---------------- layout (d3-force, determinístico) ---------------- */
+/** Zoom máximo e o zoom a partir do qual os "casos únicos" aparecem. */
+const MAX_ZOOM = 10;
+const EXPAND_K = 1.8;
+
 type P = { x: number; y: number };
-function computeLayout(m: Model): Map<string, P> {
+interface Layout {
+  pos: Map<string, P>;
+  /** Raio do anel de cada esquema (em unidades do layout). */
+  ringR: (schemeId: string) => number;
+  /** Entidade de um só esquema → esse esquema ("caso único"; nunca partido). */
+  home: Map<string, string>;
+  /** Esquema → seus casos únicos (em ordem estável). */
+  members: Map<string, string[]>;
+}
+
+/**
+ * Posições do mapa:
+ *  - quem aparece em UM só esquema (e não é partido) fica num anel em volta
+ *    desse esquema, fora da simulação;
+ *  - a simulação só posiciona esquemas, partidos e quem liga casos; as
+ *    ligações com esses "hubs" são longas e fracas, para não amontoar os
+ *    esquemas no centro, e o centro puxa pouco.
+ */
+function computeLayout(m: Model): Layout {
   type N = SimulationNodeDatum & { id: string; type: NodeType };
-  const nodes: N[] = m.nodes.map((n) => ({ id: n.id, type: n.type }));
-  const links = m.links.map((l) => ({ source: l.source, target: l.target }));
+  const schemesOf = new Map<string, Set<string>>();
+  for (const n of m.nodes) {
+    if (n.type === 'scheme') continue;
+    schemesOf.set(n.id, new Set((m.adj.get(n.id) ?? []).map((l) => otherEnd(l, n.id)).filter((o) => m.byId.get(o)?.type === 'scheme')));
+  }
+  const home = new Map<string, string>();
+  for (const [id, set] of schemesOf) if (set.size === 1 && m.byId.get(id)?.type !== 'party') home.set(id, [...set][0]);
+  const members = new Map<string, string[]>(m.nodes.filter((n) => n.type === 'scheme').map((n) => [n.id, []]));
+  home.forEach((s, e) => members.get(s)?.push(e));
+  members.forEach((arr) => arr.sort());
+  const isHub = (id: string) => m.byId.get(id)?.type === 'party' || (schemesOf.get(id)?.size ?? 0) > 1;
+  const ringR = (id: string) => Math.max(16, ((members.get(id)?.length ?? 0) * 10) / (2 * Math.PI) + 6);
+
+  const nodes: N[] = m.nodes.filter((n) => !home.has(n.id)).map((n) => ({ id: n.id, type: n.type }));
+  const inSim = new Set(nodes.map((n) => n.id));
+  const links = m.links.filter((l) => inSim.has(l.source) && inSim.has(l.target)).map((l) => ({ source: l.source, target: l.target }));
+  const endId = (e: string | N) => (typeof e === 'string' ? e : e.id);
+  const hubLink = (l: { source: string | N; target: string | N }) => isHub(endId(l.source)) || isHub(endId(l.target));
+  const isScheme = (e: string | N) => m.byId.get(endId(e))?.type === 'scheme';
   const sim = forceSimulation(nodes)
     .force(
       'link',
       forceLink<N, { source: string | N; target: string | N }>(links)
         .id((d) => d.id)
-        .distance((l) => ((l.source as N).type === 'scheme' || (l.target as N).type === 'scheme' ? 38 : 60))
-        .strength(0.6)
+        .distance((l) => (hubLink(l) ? 120 : isScheme(l.source) || isScheme(l.target) ? 44 : 60))
+        .strength((l) => (hubLink(l) ? 0.06 : 0.5))
     )
-    .force('charge', forceManyBody<N>().strength((d) => (d.type === 'scheme' ? -420 : -40)))
-    .force('collide', forceCollide<N>((d) => (d.type === 'scheme' ? 14 : 5)))
-    .force('x', forceX(0).strength(0.09))
-    .force('y', forceY(0).strength(0.13))
+    .force('charge', forceManyBody<N>().strength((d) => (d.type === 'scheme' ? -700 : d.type === 'party' ? -260 : -60)).distanceMax(600))
+    .force('collide', forceCollide<N>((d) => (d.type === 'scheme' ? ringR(d.id) + 8 : 6)).iterations(2))
+    .force('x', forceX(0).strength(0.04))
+    .force('y', forceY(0).strength(0.05))
     .stop();
   const ticks = Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay()));
   for (let i = 0; i < ticks; i++) sim.tick();
-  return new Map(nodes.map((n) => [n.id, { x: n.x ?? 0, y: n.y ?? 0 }]));
+  const pos = new Map<string, P>(nodes.map((n) => [n.id, { x: n.x ?? 0, y: n.y ?? 0 }]));
+  // Anéis: começam do lado oposto ao centro do mapa.
+  members.forEach((arr, sid) => {
+    const c = pos.get(sid);
+    if (!c) return;
+    const r = ringR(sid);
+    const a0 = Math.atan2(c.y, c.x);
+    arr.forEach((e, i) => {
+      const a = a0 + (i / arr.length) * 2 * Math.PI;
+      pos.set(e, { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r });
+    });
+  });
+  return { pos, ringR, home, members };
 }
 
 /* ---------------- rótulos sem sobreposição ---------------- */
-type LabelItem = { id: string; x: number; y: number; r: number; text: string; scheme: boolean };
+type LabelItem = { id: string; x: number; y: number; r: number; text: string; scheme: boolean; /** "+N" de um esquema recolhido. */ ct?: string };
 function placeLabels(items: LabelItem[], fontPx: number, charW: number, bounds: [number, number, number, number]) {
   const boxes: number[][] = [];
   const out: (LabelItem & { lx: number; ly: number; anchor: string })[] = [];
   for (const it of items) {
-    const w = it.text.length * charW;
+    const w = (it.text.length + (it.ct?.length ?? 0)) * charW;
     const h = fontPx;
     const cands: [number, number, string][] = [
       [it.x + it.r + 4, it.y + h * 0.35, 'start'],
@@ -490,7 +541,7 @@ function Network({
     svg.innerHTML = '';
     const W = svg.clientWidth || 900;
     const H = height;
-    const pts = [...layout.values()];
+    const pts = [...layout.pos.values()];
     const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
     const y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
     const pad = mobile ? 16 : 46;
@@ -498,7 +549,7 @@ function Network({
     const k0 = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - top - pad) / (y1 - y0 || 1));
     const ox = (W - (x1 - x0) * k0) / 2, oy = top + (H - top - pad - (y1 - y0) * k0) / 2;
     const base = new Map<string, [number, number]>();
-    layout.forEach((p, id) => base.set(id, [ox + (p.x - x0) * k0, oy + (p.y - y0) * k0]));
+    layout.pos.forEach((p, id) => base.set(id, [ox + (p.x - x0) * k0, oy + (p.y - y0) * k0]));
 
     const mk = (tag: string, attrs: Record<string, string>, parent: Element) => {
       const e = document.createElementNS(SVGNS, tag);
@@ -506,7 +557,12 @@ function Network({
       parent.appendChild(e);
       return e as SVGElement;
     };
-    const gL = mk('g', {}, svg), gN = mk('g', {}, svg), gT = mk('g', {}, svg);
+    const gH = mk('g', {}, svg), gL = mk('g', {}, svg), gN = mk('g', {}, svg), gT = mk('g', {}, svg);
+    // Halo tracejado: marca o anel recolhido de cada esquema com casos únicos.
+    const halos = new Map<string, SVGElement>();
+    layout.members.forEach((arr, sid) => {
+      if (arr.length) halos.set(sid, mk('circle', { class: 'halo' }, gH));
+    });
     const lines = model.links.map((l) => mk('line', { stroke: `var(--s-${l.status})` }, gL));
     const shapes = new Map<string, SVGElement>();
     // Esquemas por cima das demais formas.
@@ -526,6 +582,15 @@ function Network({
       const v = view.current;
       return [x * v.k + v.tx, y * v.k + v.ty];
     };
+    /** O anel do esquema está aberto (zoom alto, ou ele ou um dos seus casos selecionado)? */
+    const expanded = (sid: string) => {
+      const sel = selRef.current;
+      return view.current.k >= EXPAND_K || sel === sid || (!!sel && layout.home.get(sel) === sid);
+    };
+    const visible = (id: string) => {
+      const sid = layout.home.get(id);
+      return !sid || expanded(sid);
+    };
 
     let raf = 0;
     const drawLabels = () => {
@@ -539,10 +604,11 @@ function Network({
       let cands: { id: string; w: number }[] = schemes
         .slice()
         .sort((a, b) => deg(b.id) - deg(a.id))
-        .slice(0, mobile && v.k < 1.5 ? 10 : schemes.length)
+        .slice(0, mobile && v.k < 1.5 ? 16 : schemes.length)
         .map((n) => ({ id: n.id, w: 1000 + deg(n.id) }));
-      if (v.k >= 1.8) model.nodes.filter((n) => n.type === 'party').forEach((n) => cands.push({ id: n.id, w: 500 + deg(n.id) }));
-      if (v.k >= 2.8) model.nodes.filter((n) => n.type !== 'scheme' && n.type !== 'party').forEach((n) => cands.push({ id: n.id, w: deg(n.id) }));
+      // Partidos e quem liga casos ficam sempre à vista; os casos únicos, a partir de 2,8×.
+      model.nodes.filter((n) => n.type !== 'scheme' && !layout.home.has(n.id)).forEach((n) => cands.push({ id: n.id, w: (n.type === 'party' ? 500 : 300) + deg(n.id) }));
+      if (v.k >= 2.8) model.nodes.filter((n) => layout.home.has(n.id)).forEach((n) => cands.push({ id: n.id, w: deg(n.id) }));
       if (nb) {
         cands = cands.filter((c) => nb.has(c.id));
         nb.forEach((id) => {
@@ -552,26 +618,41 @@ function Network({
           if (c.id === sel) c.w = 1e6;
         });
       }
+      cands = cands.filter((c) => visible(c.id));
       cands.sort((a, b) => b.w - a.w);
       const items: LabelItem[] = [];
       for (const c of cands) {
         const [x, y] = scr(c.id);
         if (x < -20 || x > W + 20 || y < 0 || y > H + 20) continue;
         const n = model.byId.get(c.id)!;
-        items.push({ id: c.id, x, y, r: baseRadius(n.type) * rs, text: n.type === 'scheme' ? shortName(n.label) : n.type === 'party' && n.party ? n.party : n.label, scheme: n.type === 'scheme' });
+        const hiddenN = n.type === 'scheme' && !expanded(n.id) ? layout.members.get(n.id)?.length ?? 0 : 0;
+        items.push({
+          id: c.id,
+          x,
+          y,
+          r: baseRadius(n.type) * rs,
+          text: n.type === 'scheme' ? shortName(n.label) : n.type === 'party' && n.party ? n.party : n.label,
+          scheme: n.type === 'scheme',
+          ct: hiddenN ? ` +${hiddenN}` : undefined,
+        });
       }
       const fs = mobile ? 12 : 13;
       for (const o of placeLabels(items, fs, mobile ? 7.4 : 7, [2, mobile ? 0 : 44, W - 2, H - 4])) {
         const tx = mk('text', { x: String(o.lx), y: String(o.ly), 'text-anchor': o.anchor, class: o.scheme ? '' : 'ent' }, gT);
         if (mobile) tx.setAttribute('style', 'font-size:12px');
         tx.textContent = o.text;
+        if (o.ct) mk('tspan', { class: 'ct' }, tx).textContent = o.ct;
       }
     };
 
     const update = () => {
       const rs = Math.sqrt(Math.min(view.current.k, 3)) * (mobile ? 0.8 : 1);
       model.links.forEach((l, i) => {
-        const a = scr(l.source), b = scr(l.target), el = lines[i];
+        const el = lines[i];
+        const vis = visible(l.source) && visible(l.target);
+        el.style.display = vis ? '' : 'none';
+        if (!vis) return;
+        const a = scr(l.source), b = scr(l.target);
         el.setAttribute('x1', String(a[0]));
         el.setAttribute('y1', String(a[1]));
         el.setAttribute('x2', String(b[0]));
@@ -579,15 +660,28 @@ function Network({
         el.classList.toggle('off', hiddenRef.current.has(l.status));
       });
       model.nodes.forEach((n) => {
+        const el = shapes.get(n.id)!;
+        const vis = visible(n.id);
+        el.style.display = vis ? '' : 'none';
+        if (!vis) return;
         const [x, y] = scr(n.id);
-        placeShape(shapes.get(n.id)!, n.type, x, y, baseRadius(n.type) * rs);
+        placeShape(el, n.type, x, y, baseRadius(n.type) * rs);
+      });
+      halos.forEach((h, sid) => {
+        const open = expanded(sid);
+        h.style.display = open ? 'none' : '';
+        if (open) return;
+        const [x, y] = scr(sid);
+        h.setAttribute('cx', String(x));
+        h.setAttribute('cy', String(y));
+        h.setAttribute('r', String(layout.ringR(sid) * k0 * view.current.k));
       });
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(drawLabels);
     };
     const zoom = (f: number, cx = W / 2, cy = H / 2) => {
       const v = view.current;
-      const k = Math.max(0.6, Math.min(8, v.k * f));
+      const k = Math.max(0.6, Math.min(MAX_ZOOM, v.k * f));
       const real = k / v.k;
       v.tx = cx - (cx - v.tx) * real;
       v.ty = cy - (cy - v.ty) * real;
@@ -617,6 +711,7 @@ function Network({
         el.classList.toggle('sel', nid === selRef.current);
       });
       model.links.forEach((l, i) => lines[i].classList.toggle('nb', !!id && (l.source === id || l.target === id)));
+      halos.forEach((h, sid) => h.classList.toggle('nb', nb.has(sid)));
     };
     (svg as SVGSVGElement & { __focus?: typeof focus; __labels?: () => void }).__focus = focus;
     (svg as SVGSVGElement & { __labels?: () => void }).__labels = drawLabels;
@@ -637,6 +732,7 @@ function Network({
       let best: string | null = null;
       let bd = mobile ? 22 : 9;
       for (const n of model.nodes) {
+        if (!visible(n.id)) continue;
         const [sx, sy] = scr(n.id);
         const d = Math.hypot(sx - x, sy - y) - (n.type === 'scheme' ? 6 : 0);
         if (d < bd) {
@@ -695,7 +791,7 @@ function Network({
       } else if (pointers.size === 2 && start.n === 2) {
         start.moved = true;
         const r = svg.getBoundingClientRect();
-        const k = Math.max(0.6, Math.min(8, (start.k * cur.d) / start.d));
+        const k = Math.max(0.6, Math.min(MAX_ZOOM, (start.k * cur.d) / start.d));
         const mx = start.cx - r.left, my = start.cy - r.top;
         v.tx = cur.cx - r.left - (mx - start.tx) * (k / start.k);
         v.ty = cur.cy - r.top - (my - start.ty) * (k / start.k);
@@ -767,9 +863,10 @@ function Network({
     selRef.current = selected;
     const svg = svgRef.current as (SVGSVGElement & { __focus?: (id: string | null) => void; __labels?: () => void }) | null;
     svg?.__focus?.(selected);
-    if (selected) api.current?.center(selected, 2.2);
-    else svg?.__labels?.();
-  }, [selected]);
+    // Esquema: aproxima menos (o anel dele abre com a seleção); entidade: mais.
+    if (selected) api.current?.center(selected, model.byId.get(selected)?.type === 'scheme' ? 3 : 2.2);
+    else api.current?.update();
+  }, [selected, model]);
 
   // Filtro de status.
   useEffect(() => {

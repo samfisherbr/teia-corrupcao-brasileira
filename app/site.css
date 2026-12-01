@@ -84,6 +84,10 @@ svg.net.focus .n:not(.nb) { opacity: .16; }
 svg.net .n.sel { stroke: var(--accent) !important; stroke-width: 3 !important; }
 svg.net text { font: 600 13px var(--font-display); fill: var(--ink); stroke: var(--fig); stroke-width: 3.2px; paint-order: stroke; pointer-events: none; }
 svg.net text.ent { font: 400 11.5px var(--font-sans); }
+/* Esquema recolhido: halo tracejado do anel e "+N" (quantos casos únicos ele tem). */
+svg.net circle.halo { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; pointer-events: none; }
+svg.net.focus circle.halo:not(.nb) { opacity: .1; }
+svg.net text tspan.ct { font: 500 10.5px var(--font-mono); fill: var(--muted); }
 
 /* Formas dos tipos (mapa, figura do dossiê e legendas). */
 .n-scheme { fill: var(--n-scheme); stroke: var(--fig); stroke-width: 2; }
@@ -315,7 +319,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 /* ============================ Celular ============================ */
 @media (max-width: 760px) {
   body { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
-  .strip { padding-block: 10px; position: sticky; top: 0; z-index: 20; background: var(--bg); }
+  .strip { padding-block: 10px; }
   .strip .dateline, .strip .langs { display: none; }
   .brand { font-size: 19px; white-space: nowrap; }
   .theme-btn .pre { display: none; }
@@ -391,10 +395,12 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 .inad .adlabel { display: none; font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
 .inad:has(ins[data-ad-status="filled"]) .adlabel { display: block; }
 @media (max-width: 1100px) {
-  .tocchips { display: flex; position: sticky; top: 0; z-index: 15; background: var(--bg); border-bottom: 1px solid var(--rule); gap: 4px; overflow-x: auto; scrollbar-width: none; padding-block: 6px; }
+  .tocchips { display: flex; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; background: var(--bg); border-bottom: 1px solid var(--rule); gap: 4px; overflow-x: auto; scrollbar-width: none; padding-block: 6px; }
   .shareline { display: flex; }
 }
 @media (max-width: 760px) {
-  .tocchips { top: 51px; }
-  .dos h2 { scroll-margin-top: 110px; }
+  .dos h2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
 }
+/* Faixa acima da barra fixa (área do relógio/entalhe no celular): pintada com o fundo, para o texto não aparecer ali. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+@media (max-width: 900px) { .side .egofig { max-width: 420px; } }
