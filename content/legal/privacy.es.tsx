@@ -2,7 +2,7 @@
  * Página "Política de Privacidade" — tradução para o ESPANHOL de privacy.pt.tsx (o original).
  */
 import React from 'react';
-import { Lock, Eye, Cookie, FileText } from 'lucide-react';
+import { Lock, Eye, Cookie, FileText, UserCheck, Mail } from 'lucide-react';
 import { SITE_NAME, SITE_DOMAIN, CONTACT_EMAIL } from '@/lib/site';
 import { ConsentGate, ConsentSettingsButton } from '@/components/ConsentSettings';
 import { localePath } from '@/lib/i18n';
@@ -118,7 +118,10 @@ export default function PrivacyEs() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">5. Sus derechos según la LGPD</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <UserCheck className="w-4 h-4 text-cyan-400" />
+          5. Sus derechos según la LGPD
+        </h2>
         <p>
           De conformidad con el artículo 18 de la LGPD, usted puede solicitar en cualquier momento:
         </p>
@@ -136,7 +139,10 @@ export default function PrivacyEs() {
       </section>
 
       <section className="space-y-3 border-t border-slate-800/80 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">6. Contacto</h2>
+        <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+          <Mail className="w-4 h-4 text-cyan-400" />
+          6. Contacto
+        </h2>
         <p>
           Las dudas, sugerencias o solicitudes relacionadas con esta política pueden enviarse a{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-cyan-400 underline">
