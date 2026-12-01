@@ -14,13 +14,13 @@ export const SITE_DOMAIN = process.env.NEXT_PUBLIC_SITE_DOMAIN || 'teiadacorrupc
 
 /**
  * Responsável editorial pelo conteúdo do site. Aparece na página Sobre, na
- * linha "Edição" de cada dossiê e nos dados estruturados (author) dos dossiês
+ * linha "Revisão" de cada dossiê e nos dados estruturados (author) dos dossiês
  * e da página Sobre.
  */
 export const EDITOR = {
-  name: 'Paulo Henrique de Oliveira Neto',
-  givenName: 'Paulo Henrique',
-  familyName: 'de Oliveira Neto',
+  name: 'Paulo Neto',
+  givenName: 'Paulo',
+  familyName: 'Neto',
 } as const;
 
 /** E-mail para dúvidas, correções e pedidos relativos à LGPD. */

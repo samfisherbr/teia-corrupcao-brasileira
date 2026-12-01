@@ -73,7 +73,7 @@ export const en: Messages = {
     breadcrumbSchemes: 'Schemes',
     allSchemes: 'All schemes',
     reviewedOn: 'Reviewed on',
-    editedBy: 'Edited by',
+    editedBy: 'Reviewed by',
     impact: 'Impact:',
     context: 'Historical background and origin',
     mechanism: 'How the scheme worked',

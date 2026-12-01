@@ -279,6 +279,9 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
               </span>
             )}
             <span>
+              {d.researcher} Claude
+            </span>
+            <span>
               {d.editor}{' '}
               <Link href={href('/about')} prefetch={false}>
                 {EDITOR.name}
