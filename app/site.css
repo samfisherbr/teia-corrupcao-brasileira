@@ -115,6 +115,15 @@ svg.gantt .row:focus { outline: none; }
 .mapcap b { font: 600 11px var(--font-mono); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-right: 8px; }
 
 .mapaside { min-width: 0; }
+.mapaside { position: relative; }
+@media (min-width: 901px) {
+  /* Com algo selecionado, o cartão preenche a coluna até a base da figura (mapa + legenda); só a lista de vínculos rola. */
+  .mapaside .selcard { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
+  .mapaside .selcard .close { position: absolute; top: 0; right: 0; float: none; z-index: 1; }
+  .mapaside .selcard .links { flex: 1 1 auto; min-height: 120px; max-height: none; }
+  .mapaside .selcard > * { flex: none; }
+  .mapaside .selcard > .links { flex: 1 1 auto; }
+}
 .mapaside h2, .sec h2.sh { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--ink); }
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 26px; font-variant-numeric: tabular-nums; }
 .nums div { font: 800 44px/1 var(--font-display); }
