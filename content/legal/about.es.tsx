@@ -36,9 +36,10 @@ export default function AboutEs() {
           Quién está detrás
         </h2>
         <p>
-          <strong>{SITE_NAME}</strong> está creada y editada por <strong>{EDITOR.name}</strong>, responsable del
-          contenido del sitio: la selección de los casos, la verificación en fuentes públicas, la redacción y la
-          revisión de los dosieres y el análisis de las solicitudes de corrección y de derecho de réplica.
+          <strong>{SITE_NAME}</strong> está creada por <strong>{EDITOR.name}</strong>, responsable del contenido
+          del sitio: la selección de los casos, la revisión de cada dosier frente a las fuentes y el análisis de las
+          solicitudes de corrección y de derecho de réplica. La investigación y el borrador de los dosieres se hacen con
+          el apoyo de Claude, asistente de inteligencia artificial de Anthropic.
         </p>
       </section>
 
@@ -50,6 +51,15 @@ export default function AboutEs() {
         <p>
           La imparcialidad y la precisión de los hechos son la base de la recogida de datos. Cada entidad y cada
           conexión del grafo sigue reglas estrictas de fuente pública:
+        </p>
+        <p>
+          Claude se usa para investigar y organizar información de fuentes públicas. Puede equivocarse o interpretar mal
+          un documento, por eso nada se publica solo con base en él: {EDITOR.name} revisa cada dosier frente a la
+          fuente primaria y es el responsable final del contenido. Si encuentras un error, escribe a{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-cyan-400 underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
