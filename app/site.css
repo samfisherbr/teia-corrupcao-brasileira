@@ -48,8 +48,8 @@ a { color: inherit; }
 
 /* ============================ Rodapé ============================ */
 .site-foot { padding-block: 22px 40px; border-top: 1px solid var(--rule); font: 400 12px var(--font-mono); color: var(--muted); display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: 8px; }
-.site-foot ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; }
-.site-foot a, .site-foot button { color: var(--ink2); background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.site-foot ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; }
+.site-foot a, .site-foot button { display: inline-block; padding-block: 6px; color: var(--ink2); background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .site-foot a:hover, .site-foot button:hover { color: var(--accent); }
 
 /* ============================ Barra de abas (celular) ============================ */
@@ -71,6 +71,7 @@ a { color: inherit; }
 .results small { display: block; font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .results span { font: 600 15px var(--font-display); }
 .mapstage { position: relative; }
+.mapstage .placeholder.overlay { position: absolute; inset: 0; height: auto; }
 .mapstage .placeholder { height: 620px; display: grid; place-items: center; font-style: italic; color: var(--muted); }
 
 svg.net { display: block; width: 100%; height: 620px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -114,7 +115,7 @@ svg.gantt .row:focus { outline: none; }
 .mapcap b { font: 600 11px var(--font-mono); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-right: 8px; }
 
 .mapaside { min-width: 0; }
-.mapaside h3, .sec h2.sh { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.mapaside h2, .sec h2.sh { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--ink); }
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 26px; font-variant-numeric: tabular-nums; }
 .nums div { font: 800 44px/1 var(--font-display); }
 .nums small { display: block; font: italic 400 13px var(--font-sans); color: var(--ink2); margin-top: 4px; }
@@ -138,7 +139,7 @@ svg.gantt .row:focus { outline: none; }
 .read::first-letter { font: 800 46px/.8 var(--font-display); float: left; margin: 6px 6px 0 0; color: var(--ink); }
 
 .selcard .kick { font: 600 11px var(--font-mono); color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
-.selcard h4 { font: 700 30px/1.05 var(--font-display); margin: 6px 0 8px; letter-spacing: -.01em; text-wrap: balance; }
+.selcard h3 { font: 700 30px/1.05 var(--font-display); margin: 6px 0 8px; letter-spacing: -.01em; text-wrap: balance; }
 .selcard > p { font-size: 15px; color: var(--ink2); margin: 0 0 12px; }
 .selcard .close { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; border: 1px solid var(--rule); padding: 4px 8px; float: right; background: var(--bg); color: var(--ink); }
 .selcard .close:hover { background: var(--ink); color: var(--bg); }
@@ -164,9 +165,9 @@ svg.gantt .row:focus { outline: none; }
 .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cols article { padding: 0 24px; border-left: 1px solid var(--dot); }
 .cols article:first-child { padding-left: 0; border-left: 0; }
-.cols h4 { font: 700 26px/1.1 var(--font-display); margin: 6px 0 8px; text-wrap: balance; }
-.cols h4 a { text-decoration: none; }
-.cols h4 a:hover { color: var(--accent); }
+.cols h3 { font: 700 26px/1.1 var(--font-display); margin: 6px 0 8px; text-wrap: balance; }
+.cols h3 a { text-decoration: none; }
+.cols h3 a:hover { color: var(--accent); }
 .cols p { margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--ink2); }
 .tablewrap { overflow-x: auto; }
 table.idx { width: 100%; border-collapse: collapse; font-size: 16px; }

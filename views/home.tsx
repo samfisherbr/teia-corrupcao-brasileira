@@ -100,11 +100,11 @@ export default async function HomeView({ locale }: { locale: Locale }) {
             {recent.map(({ n, stats, d }) => (
               <article key={n.id}>
                 <div className="eyebrow">{t.news.home.recentKick(period(n.timeline) ?? t.news.table.noDate, stats?.entities ?? 0)}</div>
-                <h4>
+                <h3>
                   <Link href={href(schemePath(n.id))} prefetch={false}>
                     {n.label}
                   </Link>
-                </h4>
+                </h3>
                 <p lang={d.translationPending ? ptTag : undefined}>{n.summary ?? d.context.split('. ')[0]}</p>
                 <time className="datel" dateTime={d.reviewedAt}>
                   {t.news.home.reviewedOn(formatDate(d.reviewedAt, locale) ?? d.reviewedAt)}

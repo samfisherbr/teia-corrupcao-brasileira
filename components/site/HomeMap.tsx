@@ -62,7 +62,7 @@ interface Layout {
  *    ligações com esses "hubs" são longas e fracas, para não amontoar os
  *    esquemas no centro, e o centro puxa pouco.
  */
-function computeLayout(m: Model): Layout {
+async function computeLayout(m: Model): Promise<Layout> {
   type N = SimulationNodeDatum & { id: string; type: NodeType };
   const schemesOf = new Map<string, Set<string>>();
   for (const n of m.nodes) {
@@ -97,7 +97,16 @@ function computeLayout(m: Model): Layout {
     .force('y', forceY(0).strength(0.05))
     .stop();
   const ticks = Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay()));
-  for (let i = 0; i < ticks; i++) sim.tick();
+  // Em pedaços de ~8 ms, devolvendo a vez ao navegador entre eles: sem
+  // tarefa longa na carga da página (Total Blocking Time no PageSpeed).
+  let t0 = performance.now();
+  for (let i = 0; i < ticks; i++) {
+    sim.tick();
+    if (performance.now() - t0 > 8) {
+      await new Promise((r) => setTimeout(r, 0));
+      t0 = performance.now();
+    }
+  }
   const pos = new Map<string, P>(nodes.map((n) => [n.id, { x: n.x ?? 0, y: n.y ?? 0 }]));
   // Anéis: começam do lado oposto ao centro do mapa.
   members.forEach((arr, sid) => {
@@ -263,7 +272,7 @@ export default function HomeMap({ totals }: HomeMapProps) {
           <SelectionCard model={model} id={selected} onClose={() => setSelected(null)} />
         ) : (
           <>
-            <h3>{tm.inNumbers}</h3>
+            <h2>{tm.inNumbers}</h2>
             <div className="nums">
               <div>
                 {totals.schemes}
@@ -278,7 +287,7 @@ export default function HomeMap({ totals }: HomeMapProps) {
                 <small>{tm.wordLinks}</small>
               </div>
             </div>
-            <h3>{tm.statusTitle}</h3>
+            <h2>{tm.statusTitle}</h2>
             <StatusBar status={totals.status} labels={t.status} />
             <ul className="leg">
               {STATUS_ORDER.slice().reverse().map((k) => (
@@ -310,7 +319,7 @@ export default function HomeMap({ totals }: HomeMapProps) {
                 </button>
               )}
             </p>
-            <h3>{tm.typesTitle}</h3>
+            <h2>{tm.typesTitle}</h2>
             <ul className="types">
               {TYPE_ORDER.map((ty) => (
                 <li key={ty}>
@@ -320,7 +329,7 @@ export default function HomeMap({ totals }: HomeMapProps) {
                 </li>
               ))}
             </ul>
-            <h3>{tm.readTitle}</h3>
+            <h2>{tm.readTitle}</h2>
             <p className="read">{tm.readShort}</p>
             <Link className="more-link" href={href('/como-ler')}>
               {tm.methodLink}
@@ -420,7 +429,7 @@ function SelectionCard({ model, id, onClose }: { model: Model; id: string; onClo
       <div className="selcard">
         {close}
         <div className="kick">{tm.schemeKick(per)}</div>
-        <h4>{n.label}</h4>
+        <h3>{n.label}</h3>
         {n.summary && <p>{n.summary}</p>}
         <div className="stats">
           <div>
@@ -462,7 +471,7 @@ function SelectionCard({ model, id, onClose }: { model: Model; id: string; onClo
         {t.nodeType[n.type].label}
         {n.party && n.type !== 'party' ? ` · ${n.party}` : ''}
       </div>
-      <h4>{n.label}</h4>
+      <h3>{n.label}</h3>
       {n.summary && <p>{n.summary}</p>}
       <div className="stats">
         <div>
@@ -527,7 +536,15 @@ function Network({
   const { t, locale } = useI18n();
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomTagRef = useRef<HTMLSpanElement>(null);
-  const layout = useMemo(() => computeLayout(model), [model]);
+  // Posições calculadas sem travar a página (ver computeLayout).
+  const [layout, setLayout] = useState<Layout | null>(null);
+  useEffect(() => {
+    let alive = true;
+    computeLayout(model).then((l) => alive && setLayout(l));
+    return () => {
+      alive = false;
+    };
+  }, [model]);
   const view = useRef({ k: 1, tx: 0, ty: 0 });
   const api = useRef<{ update: () => void; center: (id: string, k: number) => void; zoom: (f: number, cx?: number, cy?: number) => void; reset: () => void } | null>(null);
   const selRef = useRef(selected);
@@ -540,10 +557,11 @@ function Network({
   // Monta o SVG (uma vez por dados/tamanho).
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg) return;
+    if (!svg || !layout) return;
     svg.innerHTML = '';
     const W = svg.clientWidth || 900;
-    const H = height;
+    // Altura vem do CSS (620px; 420px no celular): sem estilo inline, nada muda de tamanho ao carregar.
+    const H = svg.clientHeight || height;
     const pts = [...layout.pos.values()];
     const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
     const y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
@@ -914,7 +932,8 @@ function Network({
 
   return (
     <>
-      <svg ref={svgRef} className="net" style={{ height }} role="img" aria-label={t.news.map.netAria(model.nodes.length, model.links.length)} />
+      <svg ref={svgRef} className="net" role="img" aria-label={t.news.map.netAria(model.nodes.length, model.links.length)} />
+      {!layout && <div className="placeholder overlay">{t.news.map.loading}</div>}
       <span className="zoomtag" ref={zoomTagRef} title={t.news.map.zoomLevel} />
       <div className="zoombtns">
         <button type="button" data-zoom="in" aria-label={t.news.map.zoomIn}>+</button>
