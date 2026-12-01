@@ -203,7 +203,7 @@ table.idx td .sbar { height: 10px; width: 220px; border-color: var(--dot); }
 .share .nets { display: flex; gap: 10px; margin-top: 6px; }
 .share .nets a { color: var(--ink2); }
 .share .status { display: block; color: var(--accent); min-height: 1.3em; }
-.railad { margin-top: 24px; }
+.railad { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .railad .adlabel { display: none; font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
 .railad:has(ins[data-ad-status="filled"]) .adlabel { display: block; }
 .adph { border: 1px dashed var(--dot); color: var(--muted); font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; display: grid; place-items: center; text-align: center; }

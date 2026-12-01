@@ -2,7 +2,9 @@
 
 /**
  * Bloco de anúncio de display (AdSense) em duas variantes:
- *   rail   — 160×600 na coluna esquerda dos dossiês e da página Como ler.
+ *   rail   — 160×600 na coluna esquerda dos dossiês e da página Como ler,
+ *            40px abaixo dos links de compartilhar e separado por um fio
+ *            (evita cliques acidentais, regra do AdSense).
  *            Só é montado em telas ≥ 1100px, onde a coluna existe: o AdSense
  *            falha ("No slot size for availableWidth=0") se o <ins> nascer
  *            num elemento escondido.
