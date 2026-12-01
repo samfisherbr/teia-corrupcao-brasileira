@@ -32,8 +32,8 @@ a { color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 21px var(--font-display); letter-spacing: -.01em; text-transform: none; text-decoration: none; }
 .brand svg { width: 26px; height: 26px; flex: none; }
 .strip-right { display: flex; gap: 14px; align-items: center; }
-.langs { display: flex; gap: 8px; }
-.langs a { text-decoration: none; color: var(--muted); }
+.langs { display: flex; gap: 2px; }
+.langs a { text-decoration: none; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; min-width: 26px; min-height: 26px; }
 .langs a[aria-current="true"] { color: var(--ink); border-bottom: 1px solid var(--ink); }
 .langs a:hover { color: var(--accent); }
 .theme-btn { font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--rule); padding: 5px 9px; background: none; color: var(--ink); }
@@ -201,7 +201,8 @@ table.idx td .sbar { height: 10px; width: 220px; border-color: var(--dot); }
 .share { margin-top: 22px; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--ink); }
 .share b { display: block; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; margin-bottom: 6px; }
 .share .copy { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; font: 500 12px var(--font-mono); text-align: left; }
-.share .nets { display: flex; gap: 10px; margin-top: 6px; }
+.share .nets { display: flex; gap: 12px; margin-top: 6px; }
+.share .nets a { display: inline-block; padding-block: 4px; }
 .share .nets a { color: var(--ink2); }
 .share .status { display: block; color: var(--accent); min-height: 1.3em; }
 .railad { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); }
