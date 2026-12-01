@@ -37,6 +37,7 @@ export const newsPt = {
     timeline: 'Linha do tempo',
     zoomIn: 'Aproximar',
     zoomOut: 'Afastar',
+    zoomLevel: 'Nível de zoom',
     recenter: 'Recentrar',
     searchLabel: 'Buscar no mapa',
     searchPlaceholder: 'Buscar político, partido, empresa…',

@@ -18,6 +18,7 @@ export const newsEn: NewsMessages = {
     timeline: 'Timeline',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
+    zoomLevel: 'Zoom level',
     recenter: 'Recenter',
     searchLabel: 'Search the map',
     searchPlaceholder: 'Search politician, party, company…',

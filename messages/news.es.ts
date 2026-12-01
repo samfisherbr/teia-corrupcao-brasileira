@@ -18,6 +18,7 @@ export const newsEs: NewsMessages = {
     timeline: 'Línea de tiempo',
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
+    zoomLevel: 'Nivel de zoom',
     recenter: 'Recentrar',
     searchLabel: 'Buscar en el mapa',
     searchPlaceholder: 'Buscar político, partido, empresa…',

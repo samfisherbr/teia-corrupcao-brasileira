@@ -28,6 +28,7 @@ import { useI18n } from '@/components/I18nProvider';
 import { neighborhood, otherEnd, searchNodes, useModel, type Link as GLink, type Model } from '@/lib/graphData';
 import { STATUS_ORDER, decimalYear, fmtTimelineDate, period } from '@/lib/period';
 import { schemePath } from '@/lib/schemes';
+import { LOCALE_INFO } from '@/lib/i18n';
 import { TYPE_ORDER, TypeIcon } from '@/components/site/NodeShape';
 import StatusBar from '@/components/site/StatusBar';
 import type { GraphNode, LinkStatus, NodeType } from '@/types/graph';
@@ -113,7 +114,7 @@ function computeLayout(m: Model): Layout {
 }
 
 /* ---------------- rótulos sem sobreposição ---------------- */
-type LabelItem = { id: string; x: number; y: number; r: number; text: string; scheme: boolean; /** "+N" de um esquema recolhido. */ ct?: string };
+type LabelItem = { id: string; x: number; y: number; r: number; text: string; scheme: boolean; /** "+N" de um esquema recolhido. */ ct?: string; /** Folga em volta do rótulo (px). */ pad?: number };
 function placeLabels(items: LabelItem[], fontPx: number, charW: number, bounds: [number, number, number, number]) {
   const boxes: number[][] = [];
   const out: (LabelItem & { lx: number; ly: number; anchor: string })[] = [];
@@ -128,7 +129,8 @@ function placeLabels(items: LabelItem[], fontPx: number, charW: number, bounds: 
     ];
     for (const [x, y, a] of cands) {
       const x0 = a === 'start' ? x : a === 'end' ? x - w : x - w / 2;
-      const b = [x0 - 2, y - h, x0 + w + 2, y + 3];
+      const p = it.pad ?? 2;
+      const b = [x0 - p, y - h - p + 2, x0 + w + p, y + p + 1];
       if (b[0] < bounds[0] || b[2] > bounds[2] || b[1] < bounds[1] || b[3] > bounds[3]) continue;
       if (!boxes.some((o) => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) {
         boxes.push(b);
@@ -522,8 +524,9 @@ function Network({
   hideTip: () => void;
   figRef: React.RefObject<HTMLElement | null>;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const svgRef = useRef<SVGSVGElement>(null);
+  const zoomTagRef = useRef<HTMLSpanElement>(null);
   const layout = useMemo(() => computeLayout(model), [model]);
   const view = useRef({ k: 1, tx: 0, ty: 0 });
   const api = useRef<{ update: () => void; center: (id: string, k: number) => void; zoom: (f: number, cx?: number, cy?: number) => void; reset: () => void } | null>(null);
@@ -582,6 +585,20 @@ function Network({
       const v = view.current;
       return [x * v.k + v.tx, y * v.k + v.ty];
     };
+    /**
+     * Zoom em que o nome de cada entidade passa a ser candidato a rótulo:
+     * partidos e quem liga casos primeiro (1,8× a 2,6×), depois os casos únicos,
+     * dos mais ligados aos menos (2,6× a 5×). A checagem de colisão decide o resto.
+     */
+    const labelZoom = new Map<string, number>();
+    {
+      const deg = (id: string) => model.adj.get(id)?.length ?? 0;
+      const rankOf = (list: GraphNode[]) => list.sort((a, b) => deg(b.id) - deg(a.id) || a.label.localeCompare(b.label));
+      const hubs = rankOf(model.nodes.filter((n) => n.type !== 'scheme' && !layout.home.has(n.id)));
+      const singles = rankOf(model.nodes.filter((n) => layout.home.has(n.id)));
+      hubs.forEach((n, i) => labelZoom.set(n.id, EXPAND_K + (i / Math.max(1, hubs.length)) * 0.8));
+      singles.forEach((n, i) => labelZoom.set(n.id, 2.6 + (i / Math.max(1, singles.length)) * 2.4));
+    }
     /** O anel do esquema está aberto (zoom alto, ou ele ou um dos seus casos selecionado)? */
     const expanded = (sid: string) => {
       const sel = selRef.current;
@@ -606,9 +623,12 @@ function Network({
         .sort((a, b) => deg(b.id) - deg(a.id))
         .slice(0, mobile && v.k < 1.5 ? 16 : schemes.length)
         .map((n) => ({ id: n.id, w: 1000 + deg(n.id) }));
-      // Partidos e quem liga casos ficam sempre à vista; os casos únicos, a partir de 2,8×.
-      model.nodes.filter((n) => n.type !== 'scheme' && !layout.home.has(n.id)).forEach((n) => cands.push({ id: n.id, w: (n.type === 'party' ? 500 : 300) + deg(n.id) }));
-      if (v.k >= 2.8) model.nodes.filter((n) => layout.home.has(n.id)).forEach((n) => cands.push({ id: n.id, w: deg(n.id) }));
+      // Afastado: só os nomes dos esquemas. A partir de EXPAND_K, os nomes das
+      // entidades entram aos poucos, cada uma no seu zoom (labelZoom).
+      model.nodes.forEach((n) => {
+        const z = labelZoom.get(n.id);
+        if (z !== undefined && v.k >= z) cands.push({ id: n.id, w: 500 - z * 50 + deg(n.id) / 100 });
+      });
       if (nb) {
         cands = cands.filter((c) => nb.has(c.id));
         nb.forEach((id) => {
@@ -634,6 +654,8 @@ function Network({
           text: n.type === 'scheme' ? shortName(n.label) : n.type === 'party' && n.party ? n.party : n.label,
           scheme: n.type === 'scheme',
           ct: hiddenN ? ` +${hiddenN}` : undefined,
+          // Entidades com mais folga: menos rótulos, menos amontoado.
+          pad: n.type === 'scheme' ? 2 : 6,
         });
       }
       const fs = mobile ? 12 : 13;
@@ -676,6 +698,7 @@ function Network({
         h.setAttribute('cy', String(y));
         h.setAttribute('r', String(layout.ringR(sid) * k0 * view.current.k));
       });
+      if (zoomTagRef.current) zoomTagRef.current.textContent = `${view.current.k.toLocaleString(LOCALE_INFO[locale].tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}×`;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(drawLabels);
     };
@@ -892,6 +915,7 @@ function Network({
   return (
     <>
       <svg ref={svgRef} className="net" style={{ height }} role="img" aria-label={t.news.map.netAria(model.nodes.length, model.links.length)} />
+      <span className="zoomtag" ref={zoomTagRef} title={t.news.map.zoomLevel} />
       <div className="zoombtns">
         <button type="button" data-zoom="in" aria-label={t.news.map.zoomIn}>+</button>
         <button type="button" data-zoom="out" aria-label={t.news.map.zoomOut}>−</button>
