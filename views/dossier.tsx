@@ -27,30 +27,34 @@
  * estruturados JSON-LD (Article + BreadcrumbList) e, pelo arquivo vizinho
  * opengraph-image.tsx, a imagem de compartilhamento.
  *
- * Anúncio: um bloco "no artigo" (InArticleAd) dois parágrafos depois do
- * início — após o resumo e o contexto histórico —, como o Google recomenda.
+ * Layout (jornal): coluna esquerda com as seções, compartilhar e o anúncio
+ * da coluna (components/site/DossierRail.tsx); no centro o texto; à direita
+ * a figura do caso com a legenda, as datas e os casos com envolvidos em comum
+ * (lib/db.ts loadRelatedSchemes). Telas estreitas: uma coluna, faixa de seções
+ * fixa no topo e compartilhar abaixo da assinatura.
+ *
+ * Anúncios: o bloco da coluna esquerda (ADSENSE_SLOTS.dossierRail) e um bloco
+ * "no artigo" (InArticleAd) depois do contexto histórico.
  */
 import React, { cache } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { CalendarCheck, Coins, ExternalLink, Languages, Network } from 'lucide-react';
-import { FALLBACK_COLOR, NODE_STYLE, STATUS_STYLE, badgeStyle, entityChipStyle } from '@/lib/graphConfig';
-import { NODE_ICONS } from '@/lib/nodeIcons';
 import InArticleAd from '@/components/InArticleAd';
-import SideRailAd from '@/components/SideRailAd';
-import ShareButtons from '@/components/ShareButtons';
-import { loadScheme, type SchemeConnection } from '@/lib/db';
+import DossierRail, { SectionChips, ShareLine, type RailSection } from '@/components/site/DossierRail';
+import EgoFigure, { type EgoEntity } from '@/components/site/EgoFigure';
+import { loadRelatedSchemes, loadScheme, loadSchemeIndex, type SchemeConnection } from '@/lib/db';
 import { formatDate } from '@/lib/format';
 import { localizeAmountText } from '@/lib/money';
+import { decimalYear, fmtTimelineDate, period } from '@/lib/period';
 import { schemeIdFromSlug, schemePath } from '@/lib/schemes';
 import { SITE_DOMAIN, SITE_NAME, EDITOR } from '@/lib/site';
 import { DEFAULT_LOCALE, LOCALE_INFO, alternatesFor, localePath, type Locale } from '@/lib/i18n';
 import { getMessages, type Messages } from '@/messages';
-import PageNav from '@/components/PageNav';
-import type { NodeType } from '@/types/graph';
+import type { GraphNode, NodeType } from '@/types/graph';
 
-const TYPE_ORDER = Object.keys(NODE_STYLE) as NodeType[];
+/** Ordem dos grupos em "Quem aparece". */
+const TYPE_ORDER: NodeType[] = ['politician', 'party', 'operator', 'company'];
 
 /** Uma consulta ao banco por requisição, mesmo usada por generateMetadata e pela página. */
 const getScheme = cache(async (slug: string, locale: Locale) => {
@@ -62,14 +66,14 @@ const getScheme = cache(async (slug: string, locale: Locale) => {
   const details = db.dossier;
   const title = db.scheme.label;
   const summary = db.scheme.summary ?? details?.context.split('. ')[0] ?? null;
-  // Ordem: tipo (como na legenda do grafo), nome e ano.
+  // Ordem: tipo, nome e ano.
   const connections = db.connections.sort(
     (a, b) =>
       TYPE_ORDER.indexOf(a.entity.type) - TYPE_ORDER.indexOf(b.entity.type) ||
       a.entity.label.localeCompare(b.entity.label, LOCALE_INFO[locale].tag) ||
       (a.year ?? 0) - (b.year ?? 0)
   );
-  return { id, title, summary, details, connections };
+  return { id, scheme: db.scheme, title, summary, details, connections };
 });
 
 export async function dossierMetadata(locale: Locale, slug: string): Promise<Metadata> {
@@ -94,141 +98,13 @@ export async function dossierMetadata(locale: Locale, slug: string): Promise<Met
   };
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-2">
-      <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** Os vínculos de uma mesma entidade com o esquema (um por fato documentado), em ordem cronológica. */
+/** Os vínculos de uma mesma entidade com o esquema (um por fato documentado). */
 interface EntityGroup {
-  entity: SchemeConnection['entity'];
+  entity: GraphNode;
   facts: SchemeConnection[];
 }
 
-/** "1994–1997", "1995" ou null (nenhum fato com ano). */
-function yearSpan(facts: SchemeConnection[]): string | null {
-  const years = facts.map((f) => f.year).filter((y): y is number => !!y);
-  if (years.length === 0) return null;
-  const min = Math.min(...years);
-  const max = Math.max(...years);
-  return min === max ? String(min) : `${min}–${max}`;
-}
-
-/**
- * Corpo de um fato (um vínculo): papel, valor citado, situação jurídica,
- * fonte e data da conferência. Cada fato mantém a SUA situação e a SUA fonte —
- * agrupar por entidade não pode misturar o status de um fato com o de outro.
- */
-function FactBody({ c, t, locale }: { c: SchemeConnection; t: Messages; locale: Locale }) {
-  const st = STATUS_STYLE[c.status];
-  const reviewed = formatDate(c.reviewed_at, locale);
-  const amount = localizeAmountText(c.amount, locale);
-  return (
-    <div className="space-y-2">
-      {c.relation && <p className="text-sm text-slate-400 leading-relaxed">{c.relation}</p>}
-      {amount && (
-        <p className="text-xs text-slate-400">
-          <span className="font-mono">{t.dossier.amountCited}</span> <span className="text-emerald-400 font-mono">{amount}</span>
-          {c.amount_note ? ` — ${c.amount_note}` : ''}
-        </p>
-      )}
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-        <span
-          className="text-[10px] font-mono font-bold uppercase tracking-wide px-2 py-0.5 rounded-sm border"
-          style={badgeStyle(st)}
-        >
-          {t.status[c.status] ?? c.status}
-        </span>
-        {c.source_url && (
-          <a
-            href={c.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-200 hover:underline"
-          >
-            {t.dossier.source} {hostOf(c.source_url)}
-            <ExternalLink size={12} className="w-3 h-3 shrink-0" aria-hidden="true" />
-          </a>
-        )}
-      </p>
-      {reviewed && c.reviewed_at && (
-        <p className="text-xs text-muted">
-          {t.dossier.statusCheckedOn} <time dateTime={c.reviewed_at.slice(0, 10)}>{reviewed}</time>
-        </p>
-      )}
-    </div>
-  );
-}
-
-/**
- * Uma entidade do esquema, no mesmo cartão das "Conexões Mapeadas" do painel
- * lateral (InspectorDrawer): borda esquerda na cor do tipo, nome no topo e o
- * período (ano do primeiro ao último fato) à direita.
- *
- * O banco guarda um vínculo por fato (a história processual fica em vínculos
- * separados — ver migrations/0005), então a mesma entidade pode ter vários.
- * Aqui eles viram UM cartão: com um só fato, o corpo aparece direto; com
- * vários, uma linha do tempo em ordem cronológica, cada fato com o seu ano,
- * situação jurídica e fonte. Nada é resumido nem omitido.
- */
-function EntityItem({ g, t, locale }: { g: EntityGroup; t: Messages; locale: Locale }) {
-  const typeColor = NODE_STYLE[g.entity.type]?.color ?? FALLBACK_COLOR;
-  const span = yearSpan(g.facts);
-  const multi = g.facts.length > 1;
-  return (
-    <li
-      className="p-3 bg-slate-950 border border-slate-800 border-l-2 rounded-lg space-y-2"
-      style={{ borderLeftColor: typeColor }}
-    >
-      <div className="flex justify-between items-start gap-2">
-        <span className="text-sm font-medium text-slate-200">
-          {g.entity.label}
-          {g.entity.party && g.entity.type === 'politician' && (
-            <span className="ml-1 font-mono text-muted">({g.entity.party})</span>
-          )}
-        </span>
-        <span className="shrink-0 flex items-center gap-1.5">
-          {multi && <span className="text-[10px] font-mono text-muted">{t.dossier.factsCount(g.facts.length)}</span>}
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-slate-900 text-slate-400 border border-slate-800 tabular-nums">
-            {span ?? t.common.notAvailable}
-          </span>
-        </span>
-      </div>
-      {multi ? (
-        <ol className="space-y-3 border-l border-slate-800 ml-1">
-          {g.facts.map((c) => (
-            <li key={c.key} className="relative pl-4 space-y-1">
-              <span
-                className="absolute -left-[4.5px] top-1 w-2 h-2 rounded-full"
-                style={{ backgroundColor: typeColor }}
-                aria-hidden="true"
-              />
-              <p className="text-[11px] font-mono font-semibold text-slate-300 tabular-nums">
-                {c.year || t.common.notAvailable}
-              </p>
-              <FactBody c={c} t={t} locale={locale} />
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <FactBody c={g.facts[0]} t={t} locale={locale} />
-      )}
-    </li>
-  );
-}
-
-/**
- * Entidades agrupadas por tipo (Partidos, Empresas, Políticos…), com o mesmo
- * cabeçalho de seção do painel lateral: ícone, nome no plural na cor do tipo
- * e a contagem — de ENTIDADES, não de vínculos. `connections` já chega
- * ordenado por tipo, nome e ano, então os fatos de cada entidade ficam
- * juntos e em ordem cronológica.
- */
-function ConnectionSections({ connections, t, locale }: { connections: SchemeConnection[]; t: Messages; locale: Locale }) {
+function groupByEntity(connections: SchemeConnection[]): [NodeType, EntityGroup[]][] {
   const groups = new Map<NodeType, Map<string, EntityGroup>>();
   for (const c of connections) {
     let byEntity = groups.get(c.entity.type);
@@ -237,35 +113,7 @@ function ConnectionSections({ connections, t, locale }: { connections: SchemeCon
     if (g) g.facts.push(c);
     else byEntity.set(c.entity.id, { entity: c.entity, facts: [c] });
   }
-  return (
-    <div className="space-y-4">
-      {[...groups].map(([type, byEntity]) => {
-        const st = NODE_STYLE[type];
-        const Icon = NODE_ICONS[type];
-        const color = st?.color ?? FALLBACK_COLOR;
-        const sectionTitle = t.nodeType[type]?.plural ?? t.inspector.others;
-        return (
-          <section key={type} aria-label={sectionTitle}>
-            <h3
-              className="flex items-center gap-2 mb-2 pb-1.5 border-b text-[11px] font-mono font-semibold uppercase tracking-wider"
-              style={{ color: st?.labelColor ?? '#cbd5e1', borderColor: `${color}40` }}
-            >
-              {Icon && <Icon size={16} className="w-4 h-4 shrink-0" aria-hidden="true" />}
-              <span>{sectionTitle}</span>
-              <span className="ml-auto px-1.5 py-0.5 rounded-sm border text-[10px] leading-none" style={entityChipStyle(type)}>
-                {byEntity.size}
-              </span>
-            </h3>
-            <ul className="space-y-2">
-              {[...byEntity.values()].map((g) => (
-                <EntityItem key={g.entity.id} g={g} t={t} locale={locale} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
+  return [...groups].map(([type, m]) => [type, [...m.values()]]);
 }
 
 /** "https://www.stf.jus.br/x/y" → "stf.jus.br" (texto do link da fonte). */
@@ -277,6 +125,60 @@ function hostOf(url: string): string {
   }
 }
 
+/** Primeira cifra do texto de impacto, abreviada: "R$ 17,5 bilhões" → "R$ 17,5 bi". */
+function moneyHeadline(text: string | undefined, locale: Locale): string | null {
+  const m = String(text ?? '').match(/(R\$|US\$|€)\s?([\d.,]+)\s?(bilhões|bilhão|milhões|milhão|mil|billion|million|thousand|mil millones|millones|millón)?/);
+  if (!m) return null;
+  const units: Record<string, Record<Locale, string>> = {
+    bi: { pt: 'bi', en: 'bn', es: 'mil M' },
+    mi: { pt: 'mi', en: 'm', es: 'M' },
+    mil: { pt: 'mil', en: 'k', es: 'mil' },
+  };
+  const key = ({ bilhões: 'bi', bilhão: 'bi', billion: 'bi', 'mil millones': 'bi', milhões: 'mi', milhão: 'mi', million: 'mi', millones: 'mi', millón: 'mi', mil: 'mil', thousand: 'mil' } as Record<string, string>)[m[3] ?? ''];
+  return `${m[1]} ${m[2]}${key ? ` ${units[key][locale]}` : ''}`;
+}
+
+function Fact({ c, t, locale }: { c: SchemeConnection; t: Messages; locale: Locale }) {
+  const reviewed = formatDate(c.reviewed_at, locale);
+  const amount = localizeAmountText(c.amount, locale);
+  return (
+    <div className="fact">
+      <div className="fmeta">
+        <span className="yr">{c.year ?? ''}</span>
+        <span className="stamp" style={{ ['--c' as string]: `var(--s-${c.status})` }}>
+          {t.status[c.status] ?? c.status}
+        </span>
+      </div>
+      <div className="ftext">
+        {c.relation && <p>{c.relation}</p>}
+        {amount && (
+          <span className="amt">
+            <b>
+              {t.news.dossier.amountCited} {amount}
+            </b>
+            {c.amount_note ? ` · ${c.amount_note}` : ''}
+          </span>
+        )}
+      </div>
+      <div className="fsrc">
+        {c.source_url ? (
+          <a href={c.source_url} target="_blank" rel="noopener noreferrer">
+            {hostOf(c.source_url)}
+          </a>
+        ) : (
+          t.news.dossier.noSource
+        )}
+        {reviewed && c.reviewed_at && (
+          <>
+            <br />
+            <time dateTime={c.reviewed_at.slice(0, 10)}>{t.news.dossier.checkedOn(reviewed)}</time>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** JSON-LD seguro para <script>: "<" escapado para um texto não fechar a tag. */
 const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') });
 
@@ -284,13 +186,48 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
   const t = getMessages(locale);
   const s = await getScheme(slug, locale);
   if (!s) notFound();
-  const { title, summary, details, connections } = s;
-  const reviewed = formatDate(details?.reviewedAt, locale);
+  const [index, related] = await Promise.all([loadSchemeIndex(locale), loadRelatedSchemes(s.id)]);
+  const { title, summary, details, connections, scheme } = s;
+  const d = t.news.dossier;
   const href = (path: string) => localePath(locale, path);
   const home = `https://${SITE_DOMAIN}${href('/')}`;
   const url = `https://${SITE_DOMAIN}${href(schemePath(s.id))}`;
+  const mapHref = `${href('/')}?e=${encodeURIComponent(s.id)}`;
   // Texto do dossiê exibido em português numa página de outro idioma (tradução pendente).
   const textLang = details?.translationPending ? LOCALE_INFO[DEFAULT_LOCALE].tag : undefined;
+  const groups = groupByEntity(connections);
+  const nEntities = groups.reduce((a, [, g]) => a + g.length, 0);
+  const per = period(scheme.timeline) ?? t.news.table.noDate;
+  const money = moneyHeadline(details?.impact, locale);
+
+  // Mais recente / mais antigo (mesma ordem do índice: início do esquema).
+  const ordered = (index?.nodes ?? [])
+    .slice()
+    .sort((a, b) => (b.timeline ? decimalYear(b.timeline.start.date) : -1) - (a.timeline ? decimalYear(a.timeline.start.date) : -1));
+  const pos = ordered.findIndex((n) => n.id === s.id);
+  const newer = pos > 0 ? ordered[pos - 1] : null;
+  const older = pos >= 0 && pos < ordered.length - 1 ? ordered[pos + 1] : null;
+  const titles = new Map((index?.nodes ?? []).map((n) => [n.id, n.label]));
+  const entityName = new Map(connections.map((c) => [c.entity.id, c.entity.type === 'party' && c.entity.party ? c.entity.party : c.entity.label]));
+  const relatedList = related.filter((r) => titles.has(r.id)).slice(0, 6);
+
+  const ego: EgoEntity[] = groups.flatMap(([, gs]) =>
+    gs.map((g) => ({ id: g.entity.id, label: g.entity.label, type: g.entity.type, party: g.entity.party, statuses: g.facts.map((f) => f.status) }))
+  );
+
+  const sections: RailSection[] = [
+    ...(details
+      ? [
+          { id: 'impacto', label: d.toc.impact },
+          { id: 'contexto', label: d.toc.context },
+          { id: 'funcionamento', label: d.toc.mechanism },
+        ]
+      : []),
+    { id: 'quem', label: d.toc.who(nEntities) },
+    ...(details?.legalStatus ? [{ id: 'situacao', label: d.toc.legal }] : []),
+    ...(details?.sources.length ? [{ id: 'fontes', label: d.toc.sources(details.sources.length) }] : []),
+  ];
+
   const structuredData = [
     {
       '@context': 'https://schema.org',
@@ -322,121 +259,195 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
     },
   ];
 
+  const tl = scheme.timeline;
   return (
-    <div className="h-[100dvh] w-full bg-surface-canvas text-slate-200 font-sans px-4 py-10 sm:px-8 xl:px-0 overflow-y-auto [scrollbar-gutter:stable_both-edges] select-text">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <div className="max-w-272 xl:max-w-none mx-auto xl:grid xl:grid-cols-[minmax(12rem,1fr)_minmax(0,68rem)_minmax(12rem,1fr)]">
-      <article className="min-w-0 xl:col-start-2 xl:row-start-1 space-y-8">
-        <PageNav locale={locale} path={schemePath(s.id)} links={[{ href: '/esquemas', label: t.dossier.allSchemes }]} />
+      <SectionChips sections={sections} />
+      <div className="dpage">
+        <DossierRail sections={sections} url={url} title={title} mapHref={mapHref} schemeId={s.id} />
 
-        <header className="space-y-3 border-b border-slate-800 pb-6">
-          <span
-            className="inline-block whitespace-nowrap text-[10px] font-mono font-bold tracking-widest uppercase px-2.5 py-1 rounded-sm border"
-            style={entityChipStyle('scheme')}
-          >
-            {t.nodeType.scheme.label}
-          </span>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white break-words">{title}</h1>
-          {summary && <p className="text-sm text-slate-300 leading-relaxed">{summary}</p>}
-          {reviewed && details && (
-            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-400">
-              <CalendarCheck size={16} className="w-4 h-4 shrink-0 text-cyan-400" aria-hidden="true" />
+        <article className="dos">
+          <div className="kick">{d.kicker(per, nEntities)}</div>
+          <h1>{title}</h1>
+          {summary && <p className="dek">{summary}</p>}
+          <div className="byline">
+            {details?.publishedAt && <span>{d.published(formatDate(details.publishedAt, locale) ?? details.publishedAt)}</span>}
+            {details && (
               <span>
-                {t.dossier.reviewedOn} <time dateTime={details.reviewedAt}>{reviewed}</time>.
+                <time dateTime={details.reviewedAt}>{d.reviewed(formatDate(details.reviewedAt, locale) ?? details.reviewedAt)}</time>
               </span>
-              <span>
-                {t.dossier.editedBy}{' '}
-                <Link href={href('/about')} className="text-cyan-400 hover:text-cyan-200 hover:underline">
-                  {EDITOR.name}
-                </Link>
-                .
-              </span>
-              <Link href={href('/correcoes')} className="text-cyan-400 hover:text-cyan-200 hover:underline">
+            )}
+            <span>
+              {d.editor}{' '}
+              <Link href={href('/about')} prefetch={false}>
+                {EDITOR.name}
+              </Link>
+            </span>
+            <span>
+              <Link href={href('/correcoes')} prefetch={false}>
                 {t.common.correctionsAndUpdates}
               </Link>
-            </p>
-          )}
-          <ShareButtons url={url} title={title} />
-        </header>
-
-        {details?.translationPending && (
-          <p className="flex items-start gap-2 p-3 rounded-lg bg-amber-950/40 border border-amber-800/50 text-xs text-amber-200 leading-relaxed">
-            <Languages size={16} className="w-4 h-4 shrink-0 mt-px" aria-hidden="true" />
-            <span>{t.dossier.translationPending}</span>
-          </p>
-        )}
-
-        {details?.impact && (
-          <div lang={textLang} className="flex items-start gap-2 p-4 rounded-lg bg-slate-900 border border-slate-800">
-            <Coins size={16} className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
-            <p className="text-sm leading-relaxed text-slate-300">
-              <span className="font-mono text-slate-400">{t.dossier.impact}</span>{' '}
-              <strong className="font-medium text-slate-100">{details.impact}</strong>
-            </p>
+            </span>
           </div>
-        )}
+          <ShareLine url={url} title={title} mapHref={mapHref} />
 
-        {details?.context && (
-          <Section title={t.dossier.context}>
-            <p lang={textLang} className="text-sm text-slate-300 leading-relaxed">{details.context}</p>
-          </Section>
-        )}
+          {details?.translationPending && <p className="notice">{t.dossier.translationPending}</p>}
 
-        {/* key: navegar entre dossiês recria o bloco e pede um anúncio novo. */}
-        <InArticleAd key={s.id} />
+          {details?.impact && (
+            <div className="pull" id="impacto">
+              <div className="lbl">{d.impact}</div>
+              {money && <div className="fig">{money}</div>}
+              <p lang={textLang}>{details.impact}</p>
+            </div>
+          )}
 
-        {details?.mechanism && (
-          <Section title={t.dossier.mechanism}>
-            <p lang={textLang} className="text-sm text-slate-300 leading-relaxed">{details.mechanism}</p>
-          </Section>
-        )}
+          {details?.context && (
+            <>
+              <h2 id="contexto">{t.dossier.context}</h2>
+              <p lang={textLang} className="body first">
+                {details.context}
+              </p>
+            </>
+          )}
 
-        {connections.length > 0 && (
-          <Section title={t.dossier.who}>
-            <p className="text-xs text-muted leading-relaxed">{t.dossier.whoNote}</p>
-            <ConnectionSections connections={connections} t={t} locale={locale} />
-          </Section>
-        )}
+          {/* key: navegar entre dossiês recria o bloco e pede um anúncio novo. */}
+          {details && (
+            <div className="inad">
+              <InArticleAd key={s.id} />
+            </div>
+          )}
 
-        {details?.legalStatus && (
-          <Section title={t.dossier.legal}>
-            <p lang={textLang} className="text-sm text-slate-300 leading-relaxed">{details.legalStatus}</p>
-          </Section>
-        )}
+          {details?.mechanism && (
+            <>
+              <h2 id="funcionamento">{t.dossier.mechanism}</h2>
+              <p lang={textLang} className="body">
+                {details.mechanism}
+              </p>
+            </>
+          )}
 
-        {details?.sources && details.sources.length > 0 && (
-          <Section title={t.dossier.sources}>
-            {t.dossier.sourcesInPortuguese && <p className="text-xs text-muted">{t.dossier.sourcesInPortuguese}</p>}
-            <ul lang={LOCALE_INFO[DEFAULT_LOCALE].tag} className="space-y-1.5">
-              {details.sources.map((src, i) => (
-                <li key={i}>
-                  <a
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-200 hover:underline"
-                  >
-                    <span>{src.title}</span>
-                    <ExternalLink size={16} className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
+          <h2 id="quem">{d.who}</h2>
+          <p className="note">{d.whoNote}</p>
+          <div className="who">
+            <div className="whead" aria-hidden="true">
+              <span>{d.whoHead.year}</span>
+              <span>{d.whoHead.role}</span>
+              <span>{d.whoHead.status}</span>
+            </div>
+            {groups.map(([type, gs]) => (
+              <section key={type} aria-label={t.nodeType[type]?.plural}>
+                <div className="grp">
+                  {t.nodeType[type]?.plural} · {gs.length}
+                </div>
+                {gs.map((g) => (
+                  <div className="ent" key={g.entity.id}>
+                    <h3>
+                      {g.entity.label}
+                      {g.entity.party && g.entity.type === 'politician' && <small>{g.entity.party}</small>}
+                      {g.facts.length > 1 && <small>{d.facts(g.facts.length)}</small>}
+                    </h3>
+                    {g.facts.map((c) => (
+                      <Fact key={c.key} c={c} t={t} locale={locale} />
+                    ))}
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+
+          {details?.legalStatus && (
+            <>
+              <h2 id="situacao">{d.legal}</h2>
+              <p lang={textLang} className="body">
+                {details.legalStatus}
+              </p>
+            </>
+          )}
+
+          {details?.sources && details.sources.length > 0 && (
+            <>
+              <h2 id="fontes">{d.sources}</h2>
+              {t.dossier.sourcesInPortuguese && <p className="note">{t.dossier.sourcesInPortuguese}</p>}
+              <ol className="sources" lang={LOCALE_INFO[DEFAULT_LOCALE].tag}>
+                {details.sources.map((src, i) => (
+                  <li key={i}>
+                    <a href={src.url} target="_blank" rel="noopener noreferrer">
+                      {src.title}
+                    </a>
+                    <small>{hostOf(src.url)}</small>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+
+          <nav className="pager" aria-label={t.news.nav.dossiers}>
+            {newer && (
+              <Link href={href(schemePath(newer.id))} prefetch={false}>
+                <small>{d.newer}</small>
+                <span>{newer.label}</span>
+              </Link>
+            )}
+            {older && (
+              <Link className="next" href={href(schemePath(older.id))} prefetch={false}>
+                <small>{d.older}</small>
+                <span>{older.label}</span>
+              </Link>
+            )}
+          </nav>
+        </article>
+
+        <aside className="side">
+          {ego.length > 0 && <EgoFigure entities={ego} t={t} />}
+          {tl && (
+            <>
+              <h3>{d.datesTitle}</h3>
+              <ul className="tl">
+                <li>
+                  <b>{fmtTimelineDate(tl.start.date, locale)}</b>
+                  <span>
+                    {d.start} · {t.news.basis[tl.start.basis]}
+                  </span>
                 </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-
-        <footer className="pt-6 border-t border-slate-800">
-          <Link
-            href={href('/')}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-400 hover:text-cyan-200 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800/50 px-3 py-2 rounded-lg"
-          >
-            <Network size={16} className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {t.dossier.explore}
-          </Link>
-        </footer>
-      </article>
-      <SideRailAd slotKey={s.id} />
+                {tl.exposed && (
+                  <li>
+                    <b>{fmtTimelineDate(tl.exposed.date, locale)}</b>
+                    <span>
+                      {d.exposed} · {t.news.basis[tl.exposed.basis]}
+                    </span>
+                  </li>
+                )}
+                <li>
+                  <b>{fmtTimelineDate(tl.end.date, locale)}</b>
+                  <span>
+                    {tl.end.basis === 'documented_end' ? d.end : d.firstAct} · {t.news.basis[tl.end.basis]}
+                  </span>
+                </li>
+              </ul>
+            </>
+          )}
+          {relatedList.length > 0 && (
+            <>
+              <h3>{d.relatedTitle}</h3>
+              <p className="hnote">{d.relatedNote}</p>
+              <ul className="rel">
+                {relatedList.map((r) => {
+                  const names = r.shared.map((e) => entityName.get(e)).filter((x): x is string => !!x);
+                  return (
+                    <li key={r.id}>
+                      <Link href={href(schemePath(r.id))} prefetch={false}>
+                        {titles.get(r.id)}
+                      </Link>
+                      <small>{d.inCommon(names.slice(0, 3).join(', '), names.length - 3)}</small>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </aside>
       </div>
-    </div>
+    </>
   );
 }

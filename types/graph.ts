@@ -5,7 +5,7 @@
  * Para adicionar um novo valor (ex.: um novo status jurídico):
  *   1. inclua-o no CHECK correspondente em `schema.sql`;
  *   2. inclua-o no tipo abaixo;
- *   3. dê a ele cor e rótulo em `lib/graphConfig.ts` (STATUS_STYLE / NODE_STYLE).
+ *   3. dê a ele cor em app/globals.css (--s-* / --n-*) e rótulo em messages/.
  * O TypeScript vai apontar qualquer lugar que precise ser atualizado.
  */
 

@@ -1,0 +1,959 @@
+'use client';
+
+/**
+ * ============================================================================
+ * MAPA DA PÁGINA INICIAL ("Fig. 1") + coluna ao lado
+ * ============================================================================
+ * Dados: /api/graph (lib/graphData.ts). Duas vistas:
+ *   - Rede: SVG desenhado à mão (sem canvas) com posições do d3-force,
+ *     calculadas uma vez no navegador (o resultado é sempre o mesmo para os
+ *     mesmos dados). Arrastar move, roda/pinça/botões aproximam, clicar
+ *     seleciona. Os elementos são criados uma vez e só têm as coordenadas
+ *     atualizadas a cada movimento (rápido mesmo no celular).
+ *   - Linha do tempo: uma barra por esquema, do início ao primeiro ato
+ *     oficial, dividida por status jurídico, sobre os mandatos presidenciais.
+ * Coluna ao lado: números, legenda de status (filtra as linhas), formas dos
+ * tipos e, com algo selecionado, a ficha da seleção. No celular a ficha sobe
+ * numa folha a partir da base da tela (.sheet).
+ *
+ * `?e=<id>` no endereço abre o mapa com essa entidade selecionada (usado pela
+ * busca da barra de abas e pelo "Ver na teia" dos dossiês).
+ * ============================================================================
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
+import { useI18n } from '@/components/I18nProvider';
+import { neighborhood, otherEnd, searchNodes, useModel, type Link as GLink, type Model } from '@/lib/graphData';
+import { STATUS_ORDER, decimalYear, fmtTimelineDate, period } from '@/lib/period';
+import { schemePath } from '@/lib/schemes';
+import { TYPE_ORDER, TypeIcon } from '@/components/site/NodeShape';
+import StatusBar from '@/components/site/StatusBar';
+import type { GraphNode, LinkStatus, NodeType } from '@/types/graph';
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const H_DESKTOP = 620;
+const H_MOBILE = 420;
+const MOBILE_QUERY = '(max-width: 760px)';
+
+/* ---------------- layout (d3-force, determinístico) ---------------- */
+type P = { x: number; y: number };
+function computeLayout(m: Model): Map<string, P> {
+  type N = SimulationNodeDatum & { id: string; type: NodeType };
+  const nodes: N[] = m.nodes.map((n) => ({ id: n.id, type: n.type }));
+  const links = m.links.map((l) => ({ source: l.source, target: l.target }));
+  const sim = forceSimulation(nodes)
+    .force(
+      'link',
+      forceLink<N, { source: string | N; target: string | N }>(links)
+        .id((d) => d.id)
+        .distance((l) => ((l.source as N).type === 'scheme' || (l.target as N).type === 'scheme' ? 38 : 60))
+        .strength(0.6)
+    )
+    .force('charge', forceManyBody<N>().strength((d) => (d.type === 'scheme' ? -420 : -40)))
+    .force('collide', forceCollide<N>((d) => (d.type === 'scheme' ? 14 : 5)))
+    .force('x', forceX(0).strength(0.09))
+    .force('y', forceY(0).strength(0.13))
+    .stop();
+  const ticks = Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay()));
+  for (let i = 0; i < ticks; i++) sim.tick();
+  return new Map(nodes.map((n) => [n.id, { x: n.x ?? 0, y: n.y ?? 0 }]));
+}
+
+/* ---------------- rótulos sem sobreposição ---------------- */
+type LabelItem = { id: string; x: number; y: number; r: number; text: string; scheme: boolean };
+function placeLabels(items: LabelItem[], fontPx: number, charW: number, bounds: [number, number, number, number]) {
+  const boxes: number[][] = [];
+  const out: (LabelItem & { lx: number; ly: number; anchor: string })[] = [];
+  for (const it of items) {
+    const w = it.text.length * charW;
+    const h = fontPx;
+    const cands: [number, number, string][] = [
+      [it.x + it.r + 4, it.y + h * 0.35, 'start'],
+      [it.x - it.r - 4, it.y + h * 0.35, 'end'],
+      [it.x, it.y - it.r - 5, 'middle'],
+      [it.x, it.y + it.r + h, 'middle'],
+    ];
+    for (const [x, y, a] of cands) {
+      const x0 = a === 'start' ? x : a === 'end' ? x - w : x - w / 2;
+      const b = [x0 - 2, y - h, x0 + w + 2, y + 3];
+      if (b[0] < bounds[0] || b[2] > bounds[2] || b[1] < bounds[1] || b[3] > bounds[3]) continue;
+      if (!boxes.some((o) => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]))) {
+        boxes.push(b);
+        out.push({ ...it, lx: x, ly: y, anchor: a });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+const shortName = (l: string) => l.split(' / ')[0].replace(/^Operação /, 'Op. ').replace(/^Operações /, 'Ops. ');
+const baseRadius = (t: NodeType) => (t === 'scheme' ? 7 : t === 'party' ? 4.5 : 3);
+
+/** Posiciona a forma de um tipo (círculo, quadrado ou losango) em (x, y). */
+function placeShape(el: SVGElement, type: NodeType, x: number, y: number, r: number) {
+  if (type === 'company') {
+    const s = r * 1.75;
+    el.setAttribute('x', String(x - s / 2));
+    el.setAttribute('y', String(y - s / 2));
+    el.setAttribute('width', String(s));
+    el.setAttribute('height', String(s));
+  } else if (type === 'operator') {
+    const d = r * 1.3;
+    el.setAttribute('d', `M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}Z`);
+  } else {
+    el.setAttribute('cx', String(x));
+    el.setAttribute('cy', String(y));
+    el.setAttribute('r', String(r));
+  }
+}
+
+function useIsMobile() {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY);
+    const up = () => setMobile(mq.matches);
+    up();
+    mq.addEventListener('change', up);
+    return () => mq.removeEventListener('change', up);
+  }, []);
+  return mobile;
+}
+
+/* ============================================================================ */
+
+export interface HomeMapProps {
+  totals: { schemes: number; entities: number; links: number; status: Partial<Record<LinkStatus, number>> };
+}
+
+export default function HomeMap({ totals }: HomeMapProps) {
+  const { t, locale, href } = useI18n();
+  const tm = t.news.map;
+  const state = useModel(locale);
+  const model = state.status === 'ready' ? state.model : null;
+  const mobile = useIsMobile();
+  const [mode, setMode] = useState<'net' | 'tl'>('net');
+  // ?e=<id> no endereço: seleção inicial (só no navegador; no servidor, nada).
+  const [selectedRaw, setSelected] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('e')
+  );
+  const selected = selectedRaw && model?.byId.has(selectedRaw) ? selectedRaw : null;
+  const [hidden, setHidden] = useState<Set<LinkStatus>>(new Set());
+  const [tip, setTip] = useState<{ x: number; y: number; html: React.ReactNode } | null>(null);
+  const figRef = useRef<HTMLElement>(null);
+
+  const typeCounts = useMemo(() => {
+    const c: Partial<Record<NodeType, number>> = {};
+    model?.nodes.forEach((n) => (c[n.type] = (c[n.type] ?? 0) + 1));
+    return c;
+  }, [model]);
+
+  const showTip = useCallback((clientX: number, clientY: number, html: React.ReactNode) => {
+    const r = figRef.current?.getBoundingClientRect();
+    if (!r) return;
+    setTip({ x: Math.min(clientX - r.left + 14, r.width - 290), y: clientY - r.top + 14, html });
+  }, []);
+  const hideTip = useCallback(() => setTip(null), []);
+
+  return (
+    <section className="lead">
+      <figure className="mapfig" ref={figRef}>
+        <div className="maptools" role="group" aria-label={tm.fig}>
+          <button type="button" aria-pressed={mode === 'net'} onClick={() => setMode('net')}>
+            {tm.network}
+          </button>
+          <button type="button" aria-pressed={mode === 'tl'} onClick={() => { setMode('tl'); hideTip(); }}>
+            {tm.timeline}
+          </button>
+          {mode === 'net' && (
+            <>
+              <button type="button" className="zoomtool" aria-label={tm.zoomIn} data-zoom="in">+</button>
+              <button type="button" className="zoomtool" aria-label={tm.zoomOut} data-zoom="out">−</button>
+              <button type="button" className="zoomtool" data-zoom="reset">{tm.recenter}</button>
+            </>
+          )}
+        </div>
+        {model && mode === 'net' && <MapSearch model={model} onPick={(id) => setSelected(id)} />}
+        <div className="mapstage">
+          {state.status === 'loading' && <div className="placeholder">{tm.loading}</div>}
+          {state.status === 'error' && <div className="placeholder">{tm.loadFailed}</div>}
+          {model && mode === 'net' && (
+            <Network
+              model={model}
+              height={mobile ? H_MOBILE : H_DESKTOP}
+              mobile={mobile}
+              selected={selected}
+              hidden={hidden}
+              onSelect={setSelected}
+              showTip={showTip}
+              hideTip={hideTip}
+              figRef={figRef}
+            />
+          )}
+          {model && mode === 'tl' && <Gantt model={model} mobile={mobile} showTip={showTip} hideTip={hideTip} />}
+        </div>
+        {tip && (
+          <div className="tip" style={{ left: tip.x, top: tip.y }}>
+            {tip.html}
+          </div>
+        )}
+        <figcaption className="mapcap">
+          <b>{tm.fig}</b>
+          {mode === 'net' ? tm.captionNet : tm.captionTimeline}
+        </figcaption>
+      </figure>
+
+      <aside className="mapaside">
+        {selected && model && mode === 'net' ? (
+          <SelectionCard model={model} id={selected} onClose={() => setSelected(null)} />
+        ) : (
+          <>
+            <h3>{tm.inNumbers}</h3>
+            <div className="nums">
+              <div>
+                {totals.schemes}
+                <small>{tm.wordSchemes}</small>
+              </div>
+              <div>
+                {totals.entities}
+                <small>{tm.wordEntities}</small>
+              </div>
+              <div>
+                {totals.links}
+                <small>{tm.wordLinks}</small>
+              </div>
+            </div>
+            <h3>{tm.statusTitle}</h3>
+            <StatusBar status={totals.status} labels={t.status} />
+            <ul className="leg">
+              {STATUS_ORDER.slice().reverse().map((k) => (
+                <li key={k}>
+                  <button
+                    type="button"
+                    aria-pressed={!hidden.has(k)}
+                    style={{ ['--c' as string]: `var(--s-${k})` }}
+                    onClick={() =>
+                      setHidden((h) => {
+                        const n = new Set(h);
+                        if (n.has(k)) n.delete(k);
+                        else n.add(k);
+                        return n;
+                      })
+                    }
+                  >
+                    <span>{t.status[k]}</span>
+                    <span>{totals.status[k] ?? 0}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="hint">
+              <span>{tm.filterHint}</span>
+              {hidden.size > 0 && (
+                <button type="button" onClick={() => setHidden(new Set())}>
+                  {tm.showAll}
+                </button>
+              )}
+            </p>
+            <h3>{tm.typesTitle}</h3>
+            <ul className="types">
+              {TYPE_ORDER.map((ty) => (
+                <li key={ty}>
+                  <TypeIcon type={ty} />
+                  {t.nodeType[ty].label}
+                  {typeCounts[ty] !== undefined && <span className="ct">{typeCounts[ty]}</span>}
+                </li>
+              ))}
+            </ul>
+            <h3>{tm.readTitle}</h3>
+            <p className="read">{tm.readShort}</p>
+            <Link className="more-link" href={href('/como-ler')}>
+              {tm.methodLink}
+            </Link>
+          </>
+        )}
+      </aside>
+
+      {/* Celular: a ficha sobe da base. */}
+      {mobile && selected && model && mode === 'net' && (
+        <>
+          <div className="scrim" onClick={() => setSelected(null)} />
+          <section className="sheet" role="dialog" aria-modal="true" aria-label={model.byId.get(selected)?.label}>
+            <div className="grab" />
+            <SelectionCard model={model} id={selected} onClose={() => setSelected(null)} />
+          </section>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- busca no mapa ---------------- */
+function MapSearch({ model, onPick }: { model: Model; onPick: (id: string) => void }) {
+  const { t } = useI18n();
+  const [q, setQ] = useState('');
+  const [idx, setIdx] = useState(-1);
+  const [open, setOpen] = useState(false);
+  const hits = open ? searchNodes(model, q) : [];
+  const pick = (id: string) => {
+    setQ('');
+    setOpen(false);
+    onPick(id);
+  };
+  return (
+    <div className="mapsearch">
+      <input
+        type="search"
+        value={q}
+        placeholder={t.news.map.searchPlaceholder}
+        aria-label={t.news.map.searchLabel}
+        autoComplete="off"
+        onChange={(e) => {
+          setQ(e.target.value);
+          setIdx(-1);
+          setOpen(true);
+        }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            setIdx((i) => Math.min(hits.length - 1, i + 1));
+            e.preventDefault();
+          } else if (e.key === 'ArrowUp') {
+            setIdx((i) => Math.max(0, i - 1));
+            e.preventDefault();
+          } else if (e.key === 'Enter' && hits.length) pick(hits[Math.max(0, idx)].id);
+          else if (e.key === 'Escape') setOpen(false);
+        }}
+      />
+      {hits.length > 0 && (
+        <ul className="results" role="listbox">
+          {hits.map((n, i) => (
+            <li key={n.id}>
+              <button type="button" role="option" aria-selected={i === idx} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(n.id)}>
+                <small>
+                  {t.nodeType[n.type].label}
+                  {n.party && n.type !== 'party' ? ` · ${n.party}` : ''}
+                </small>
+                <span>{n.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- ficha da seleção ---------------- */
+function SelectionCard({ model, id, onClose }: { model: Model; id: string; onClose: () => void }) {
+  const { t, locale, href } = useI18n();
+  const tm = t.news.map;
+  const n = model.byId.get(id);
+  if (!n) return null;
+  const ls = (model.adj.get(id) ?? []).slice().sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  const close = (
+    <button type="button" className="close" onClick={onClose}>
+      {tm.close} ×
+    </button>
+  );
+  if (n.type === 'scheme') {
+    const status: Partial<Record<LinkStatus, number>> = {};
+    ls.forEach((l) => (status[l.status] = (status[l.status] ?? 0) + 1));
+    const ents = new Set(ls.map((l) => otherEnd(l, id))).size;
+    const per = period(n.timeline) ?? '';
+    return (
+      <div className="selcard">
+        {close}
+        <div className="kick">{tm.schemeKick(per)}</div>
+        <h4>{n.label}</h4>
+        {n.summary && <p>{n.summary}</p>}
+        <div className="stats">
+          <div>
+            <b>{ents}</b>
+            <small>{tm.wordEntities}</small>
+          </div>
+          <div>
+            <b>{ls.length}</b>
+            <small>{tm.wordLink(ls.length)}</small>
+          </div>
+        </div>
+        <StatusBar status={status} labels={t.status} />
+        <ul className="leg">
+          {STATUS_ORDER.filter((k) => status[k]).map((k) => (
+            <li key={k}>
+              <span className="row" style={{ ['--c' as string]: `var(--s-${k})` }}>
+                <span>{t.status[k]}</span>
+                <span>{status[k]}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {n.timeline && (
+          <p className="datel">
+            {fmtTimelineDate(n.timeline.start.date, locale)} → {fmtTimelineDate(n.timeline.end.date, locale)}
+          </p>
+        )}
+        <Link className="cta" href={href(schemePath(id))}>
+          {tm.openDossier} <span>→</span>
+        </Link>
+      </div>
+    );
+  }
+  const schemesN = new Set(ls.map((l) => otherEnd(l, id))).size;
+  return (
+    <div className="selcard">
+      {close}
+      <div className="kick">
+        {t.nodeType[n.type].label}
+        {n.party && n.type !== 'party' ? ` · ${n.party}` : ''}
+      </div>
+      <h4>{n.label}</h4>
+      {n.summary && <p>{n.summary}</p>}
+      <div className="stats">
+        <div>
+          <b>{schemesN}</b>
+          <small>{tm.wordScheme(schemesN)}</small>
+        </div>
+        <div>
+          <b>{ls.length}</b>
+          <small>{tm.wordLink(ls.length)}</small>
+        </div>
+      </div>
+      <ul className="links">
+        {ls.map((l, i) => {
+          const o = otherEnd(l, id);
+          const on = model.byId.get(o)!;
+          return (
+            <li key={`${l.id ?? i}`}>
+              <div className="top">
+                {on.type === 'scheme' ? (
+                  <Link href={href(schemePath(o))}>{shortName(on.label)}</Link>
+                ) : (
+                  <span className="on">{on.label}</span>
+                )}
+                <span className="stamp" style={{ ['--c' as string]: `var(--s-${l.status})` }}>
+                  {t.status[l.status]}
+                </span>
+              </div>
+              <p>
+                {l.year ? <span className="datel">{l.year} · </span> : null}
+                {l.relation}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------------- rede ---------------- */
+function Network({
+  model,
+  height,
+  mobile,
+  selected,
+  hidden,
+  onSelect,
+  showTip,
+  hideTip,
+  figRef,
+}: {
+  model: Model;
+  height: number;
+  mobile: boolean;
+  selected: string | null;
+  hidden: Set<LinkStatus>;
+  onSelect: (id: string | null) => void;
+  showTip: (x: number, y: number, html: React.ReactNode) => void;
+  hideTip: () => void;
+  figRef: React.RefObject<HTMLElement | null>;
+}) {
+  const { t } = useI18n();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const layout = useMemo(() => computeLayout(model), [model]);
+  const view = useRef({ k: 1, tx: 0, ty: 0 });
+  const api = useRef<{ update: () => void; center: (id: string, k: number) => void; zoom: (f: number, cx?: number, cy?: number) => void; reset: () => void } | null>(null);
+  const selRef = useRef(selected);
+  const hiddenRef = useRef(hidden);
+  const cb = useRef({ onSelect, showTip, hideTip });
+  useEffect(() => {
+    cb.current = { onSelect, showTip, hideTip };
+  });
+
+  // Monta o SVG (uma vez por dados/tamanho).
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    svg.innerHTML = '';
+    const W = svg.clientWidth || 900;
+    const H = height;
+    const pts = [...layout.values()];
+    const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
+    const y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
+    const pad = mobile ? 16 : 46;
+    const top = mobile ? 16 : 52;
+    const k0 = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - top - pad) / (y1 - y0 || 1));
+    const ox = (W - (x1 - x0) * k0) / 2, oy = top + (H - top - pad - (y1 - y0) * k0) / 2;
+    const base = new Map<string, [number, number]>();
+    layout.forEach((p, id) => base.set(id, [ox + (p.x - x0) * k0, oy + (p.y - y0) * k0]));
+
+    const mk = (tag: string, attrs: Record<string, string>, parent: Element) => {
+      const e = document.createElementNS(SVGNS, tag);
+      for (const a in attrs) e.setAttribute(a, attrs[a]);
+      parent.appendChild(e);
+      return e as SVGElement;
+    };
+    const gL = mk('g', {}, svg), gN = mk('g', {}, svg), gT = mk('g', {}, svg);
+    const lines = model.links.map((l) => mk('line', { stroke: `var(--s-${l.status})` }, gL));
+    const shapes = new Map<string, SVGElement>();
+    // Esquemas por cima das demais formas.
+    const order = [...model.nodes].sort((a, b) => (a.type === 'scheme' ? 1 : 0) - (b.type === 'scheme' ? 1 : 0));
+    for (const n of order) {
+      const tag = n.type === 'company' ? 'rect' : n.type === 'operator' ? 'path' : 'circle';
+      const el = mk(tag, { class: `n n-${n.type}`, 'data-id': n.id }, gN);
+      if (n.type === 'scheme') {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', n.label);
+      }
+      shapes.set(n.id, el);
+    }
+    const scr = (id: string): [number, number] => {
+      const [x, y] = base.get(id)!;
+      const v = view.current;
+      return [x * v.k + v.tx, y * v.k + v.ty];
+    };
+
+    let raf = 0;
+    const drawLabels = () => {
+      gT.innerHTML = '';
+      const v = view.current;
+      const rs = Math.sqrt(Math.min(v.k, 3));
+      const sel = selRef.current;
+      const nb = sel ? neighborhood(model, sel) : null;
+      const schemes = model.nodes.filter((n) => n.type === 'scheme');
+      const deg = (id: string) => model.adj.get(id)?.length ?? 0;
+      let cands: { id: string; w: number }[] = schemes
+        .slice()
+        .sort((a, b) => deg(b.id) - deg(a.id))
+        .slice(0, mobile && v.k < 1.5 ? 10 : schemes.length)
+        .map((n) => ({ id: n.id, w: 1000 + deg(n.id) }));
+      if (v.k >= 1.8) model.nodes.filter((n) => n.type === 'party').forEach((n) => cands.push({ id: n.id, w: 500 + deg(n.id) }));
+      if (v.k >= 2.8) model.nodes.filter((n) => n.type !== 'scheme' && n.type !== 'party').forEach((n) => cands.push({ id: n.id, w: deg(n.id) }));
+      if (nb) {
+        cands = cands.filter((c) => nb.has(c.id));
+        nb.forEach((id) => {
+          if (!cands.find((c) => c.id === id)) cands.push({ id, w: 0 });
+        });
+        cands.forEach((c) => {
+          if (c.id === sel) c.w = 1e6;
+        });
+      }
+      cands.sort((a, b) => b.w - a.w);
+      const items: LabelItem[] = [];
+      for (const c of cands) {
+        const [x, y] = scr(c.id);
+        if (x < -20 || x > W + 20 || y < 0 || y > H + 20) continue;
+        const n = model.byId.get(c.id)!;
+        items.push({ id: c.id, x, y, r: baseRadius(n.type) * rs, text: n.type === 'scheme' ? shortName(n.label) : n.type === 'party' && n.party ? n.party : n.label, scheme: n.type === 'scheme' });
+      }
+      const fs = mobile ? 12 : 13;
+      for (const o of placeLabels(items, fs, mobile ? 7.4 : 7, [2, mobile ? 0 : 44, W - 2, H - 4])) {
+        const tx = mk('text', { x: String(o.lx), y: String(o.ly), 'text-anchor': o.anchor, class: o.scheme ? '' : 'ent' }, gT);
+        if (mobile) tx.setAttribute('style', 'font-size:12px');
+        tx.textContent = o.text;
+      }
+    };
+
+    const update = () => {
+      const rs = Math.sqrt(Math.min(view.current.k, 3)) * (mobile ? 0.8 : 1);
+      model.links.forEach((l, i) => {
+        const a = scr(l.source), b = scr(l.target), el = lines[i];
+        el.setAttribute('x1', String(a[0]));
+        el.setAttribute('y1', String(a[1]));
+        el.setAttribute('x2', String(b[0]));
+        el.setAttribute('y2', String(b[1]));
+        el.classList.toggle('off', hiddenRef.current.has(l.status));
+      });
+      model.nodes.forEach((n) => {
+        const [x, y] = scr(n.id);
+        placeShape(shapes.get(n.id)!, n.type, x, y, baseRadius(n.type) * rs);
+      });
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(drawLabels);
+    };
+    const zoom = (f: number, cx = W / 2, cy = H / 2) => {
+      const v = view.current;
+      const k = Math.max(0.6, Math.min(8, v.k * f));
+      const real = k / v.k;
+      v.tx = cx - (cx - v.tx) * real;
+      v.ty = cy - (cy - v.ty) * real;
+      v.k = k;
+      update();
+    };
+    const center = (id: string, k: number) => {
+      const v = view.current;
+      v.k = Math.max(v.k, k);
+      const [x, y] = base.get(id)!;
+      v.tx = W / 2 - x * v.k;
+      v.ty = H / 2 - y * v.k;
+      update();
+    };
+    const reset = () => {
+      view.current = { k: 1, tx: 0, ty: 0 };
+      update();
+    };
+    api.current = { update, center, zoom, reset };
+
+    /* foco (hover/seleção) */
+    const focus = (id: string | null) => {
+      svg.classList.toggle('focus', !!id);
+      const nb = id ? neighborhood(model, id) : new Set<string>();
+      shapes.forEach((el, nid) => {
+        el.classList.toggle('nb', nb.has(nid));
+        el.classList.toggle('sel', nid === selRef.current);
+      });
+      model.links.forEach((l, i) => lines[i].classList.toggle('nb', !!id && (l.source === id || l.target === id)));
+    };
+    (svg as SVGSVGElement & { __focus?: typeof focus; __labels?: () => void }).__focus = focus;
+    (svg as SVGSVGElement & { __labels?: () => void }).__labels = drawLabels;
+
+    /* gestos: arrastar, pinça, clique/toque, roda */
+    const pointers = new Map<number, [number, number]>();
+    let start: { n: number; cx: number; cy: number; d: number; k: number; tx: number; ty: number; moved: boolean } | null = null;
+    const snap = () => {
+      const v = [...pointers.values()];
+      const cx = v.reduce((a, p) => a + p[0], 0) / v.length;
+      const cy = v.reduce((a, p) => a + p[1], 0) / v.length;
+      const d = v.length === 2 ? Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) : 1;
+      return { n: v.length, cx, cy, d, ...view.current, moved: false };
+    };
+    const hit = (clientX: number, clientY: number): string | null => {
+      const r = svg.getBoundingClientRect();
+      const x = clientX - r.left, y = clientY - r.top;
+      let best: string | null = null;
+      let bd = mobile ? 22 : 9;
+      for (const n of model.nodes) {
+        const [sx, sy] = scr(n.id);
+        const d = Math.hypot(sx - x, sy - y) - (n.type === 'scheme' ? 6 : 0);
+        if (d < bd) {
+          bd = d;
+          best = n.id;
+        }
+      }
+      return best;
+    };
+    const onDown = (e: PointerEvent) => {
+      svg.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      start = snap();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!pointers.has(e.pointerId) || !start) {
+        // Passar o mouse: dica e destaque.
+        if (e.pointerType === 'mouse' && !pointers.size) {
+          const id = hit(e.clientX, e.clientY);
+          if (id) {
+            const n = model.byId.get(id)!;
+            const sub = n.type === 'scheme' ? `${t.news.map.schemeKick(period(n.timeline) ?? '')}` : `${t.nodeType[n.type].label}${n.party && n.type !== 'party' ? ` · ${n.party}` : ''}`;
+            cb.current.showTip(e.clientX, e.clientY, (
+              <>
+                <small>{sub}</small>
+                {n.label}
+                <br />
+                <span className="mono">{t.news.map.links(model.adj.get(id)?.length ?? 0)}</span>
+              </>
+            ));
+            focus(id);
+            svg.style.cursor = 'pointer';
+          } else {
+            cb.current.hideTip();
+            focus(selRef.current);
+            svg.style.cursor = '';
+          }
+        }
+        return;
+      }
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      const cur = snap();
+      const v = view.current;
+      if (pointers.size === 1 && start.n === 1) {
+        const dx = cur.cx - start.cx, dy = cur.cy - start.cy;
+        if (Math.abs(dx) + Math.abs(dy) > 5) {
+          start.moved = true;
+          svg.classList.add('dragging');
+          cb.current.hideTip();
+        }
+        if (start.moved) {
+          v.tx = start.tx + dx;
+          v.ty = start.ty + dy;
+          update();
+        }
+      } else if (pointers.size === 2 && start.n === 2) {
+        start.moved = true;
+        const r = svg.getBoundingClientRect();
+        const k = Math.max(0.6, Math.min(8, (start.k * cur.d) / start.d));
+        const mx = start.cx - r.left, my = start.cy - r.top;
+        v.tx = cur.cx - r.left - (mx - start.tx) * (k / start.k);
+        v.ty = cur.cy - r.top - (my - start.ty) * (k / start.k);
+        v.k = k;
+        update();
+      }
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (start && !start.moved && pointers.size === 0) cb.current.onSelect(hit(e.clientX, e.clientY));
+      svg.classList.remove('dragging');
+      start = pointers.size ? { ...snap(), moved: true } : null;
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = svg.getBoundingClientRect();
+      zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const id = (e.target as Element).getAttribute?.('data-id');
+      if (id && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        cb.current.onSelect(id);
+      }
+    };
+    const onLeave = () => {
+      cb.current.hideTip();
+      focus(selRef.current);
+    };
+    svg.addEventListener('pointerdown', onDown);
+    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointerup', onUp);
+    svg.addEventListener('pointercancel', onUp);
+    svg.addEventListener('pointerleave', onLeave);
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    svg.addEventListener('keydown', onKey);
+
+    // Botões de zoom (ficam fora do SVG, na barra da figura e no canto).
+    const fig = figRef.current;
+    const onZoomBtn = (e: Event) => {
+      const b = (e.target as Element).closest('[data-zoom]');
+      if (!b) return;
+      const z = b.getAttribute('data-zoom');
+      if (z === 'in') zoom(1.4);
+      else if (z === 'out') zoom(1 / 1.4);
+      else reset();
+    };
+    fig?.addEventListener('click', onZoomBtn);
+
+    update();
+    focus(selRef.current);
+    return () => {
+      cancelAnimationFrame(raf);
+      svg.removeEventListener('pointerdown', onDown);
+      svg.removeEventListener('pointermove', onMove);
+      svg.removeEventListener('pointerup', onUp);
+      svg.removeEventListener('pointercancel', onUp);
+      svg.removeEventListener('pointerleave', onLeave);
+      svg.removeEventListener('wheel', onWheel);
+      svg.removeEventListener('keydown', onKey);
+      fig?.removeEventListener('click', onZoomBtn);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model, layout, height, mobile]);
+
+  // Seleção: destaque, rótulos e centralização.
+  useEffect(() => {
+    selRef.current = selected;
+    const svg = svgRef.current as (SVGSVGElement & { __focus?: (id: string | null) => void; __labels?: () => void }) | null;
+    svg?.__focus?.(selected);
+    if (selected) api.current?.center(selected, 2.2);
+    else svg?.__labels?.();
+  }, [selected]);
+
+  // Filtro de status.
+  useEffect(() => {
+    hiddenRef.current = hidden;
+    api.current?.update();
+  }, [hidden]);
+
+  // Redimensionar a janela: remonta com a nova largura.
+  const [, force] = useState(0);
+  useEffect(() => {
+    let tmo: ReturnType<typeof setTimeout>;
+    let w = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      clearTimeout(tmo);
+      tmo = setTimeout(() => force((x) => x + 1), 200);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return (
+    <>
+      <svg ref={svgRef} className="net" style={{ height }} role="img" aria-label={t.news.map.netAria(model.nodes.length, model.links.length)} />
+      <div className="zoombtns">
+        <button type="button" data-zoom="in" aria-label={t.news.map.zoomIn}>+</button>
+        <button type="button" data-zoom="out" aria-label={t.news.map.zoomOut}>−</button>
+        <button type="button" data-zoom="reset" aria-label={t.news.map.recenter} style={{ fontSize: 13 }}>⤢</button>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- linha do tempo ---------------- */
+function Gantt({
+  model,
+  mobile,
+  showTip,
+  hideTip,
+}: {
+  model: Model;
+  mobile: boolean;
+  showTip: (x: number, y: number, html: React.ReactNode) => void;
+  hideTip: () => void;
+}) {
+  const { t, locale, href } = useI18n();
+  const router = useRouter();
+  const wrap = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(0);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+
+  const rows = useMemo(() => {
+    const list = model.nodes
+      .filter((n) => n.type === 'scheme' && n.timeline)
+      .map((n) => {
+        const status: Partial<Record<LinkStatus, number>> = {};
+        const ls = model.adj.get(n.id) ?? [];
+        ls.forEach((l: GLink) => (status[l.status] = (status[l.status] ?? 0) + 1));
+        return { n, status, links: ls.length, ents: new Set(ls.map((l) => otherEnd(l, n.id))).size };
+      })
+      .sort((a, b) => decimalYear(a.n.timeline!.start.date) - decimalYear(b.n.timeline!.start.date));
+    return mobile ? list.reverse() : list;
+  }, [model, mobile]);
+  const missing = model.nodes.filter((n) => n.type === 'scheme' && !n.timeline).length;
+  const go = (n: GraphNode) => router.push(href(schemePath(n.id)));
+
+  if (!W) return <div ref={wrap} style={{ height: mobile ? 400 : H_DESKTOP }} />;
+
+  const today = new Date();
+  const nowY = today.getFullYear() + today.getMonth() / 12;
+  const x0 = 1985, x1 = Math.max(2027.5, nowY + 1);
+  const L = mobile ? 10 : Math.min(240, W * 0.3);
+  const R = W - (mobile ? 26 : 40);
+  const X = (y: number) => L + ((y - x0) / (x1 - x0)) * (R - L);
+  const Y0 = mobile ? 40 : 70;
+  const rh = mobile ? 38 : (H_DESKTOP - 30 - Y0) / Math.max(rows.length, 1);
+  const H = mobile ? Y0 + rows.length * rh + 10 : H_DESKTOP;
+  const B = mobile ? H : H_DESKTOP - 30;
+  const ticks = mobile ? [1990, 2000, 2010, 2020] : [1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
+
+  return (
+    <div ref={wrap}>
+      <svg className="gantt" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.news.map.timelineAria} style={mobile ? { marginTop: 8 } : undefined}>
+        {(model.presidents ?? []).map((p, i) => {
+          const a = X(decimalYear(p.start)), b = X(p.end ? decimalYear(p.end) : nowY);
+          const w = b - a;
+          return (
+            <g key={p.id}>
+              <rect x={a} y={Y0 - 8} width={w} height={B - Y0 + 8} fill={i % 2 ? 'var(--fig)' : 'var(--band)'} />
+              {!mobile && w > 34 && (
+                <text className="ax" x={(a + b) / 2} y={Y0 - 14} textAnchor="middle">
+                  {w > 100 ? `${p.name} · ${p.party}` : p.name}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {ticks.map((y) => (
+          <g key={y}>
+            <line x1={X(y)} x2={X(y)} y1={Y0 - 8} y2={B} stroke="var(--dot)" strokeDasharray="2 3" />
+            <text className="ax" x={X(y)} y={mobile ? 18 : B + 16} textAnchor="middle">
+              {y}
+            </text>
+          </g>
+        ))}
+        {rows.map(({ n, status, links, ents }, i) => {
+          const y = Y0 + i * rh;
+          const tl = n.timeline!;
+          const a = X(decimalYear(tl.start.date));
+          const b = Math.max(X(decimalYear(tl.end.date)), a + 5);
+          const bh = mobile ? 8 : Math.max(5, rh * 0.55);
+          const by = mobile ? y + 21 : y + (rh - bh) / 2;
+          let cx = a;
+          const segs = STATUS_ORDER.filter((k) => status[k]).map((k) => {
+            const w = ((b - a) * status[k]!) / links;
+            const r = <rect key={k} x={cx} y={by} width={Math.max(w, 0.5)} height={bh} fill={`var(--s-${k})`} />;
+            cx += w;
+            return r;
+          });
+          const name = shortName(n.label);
+          const maxCh = mobile ? Math.floor((W - L - 70) / 6.6) : Math.floor(L / 6.4);
+          const label = name.length > maxCh ? `${name.slice(0, maxCh - 1)}…` : name;
+          return (
+            <g
+              key={n.id}
+              className="row"
+              tabIndex={0}
+              role="link"
+              aria-label={`${n.label}, ${period(tl)}`}
+              onClick={() => go(n)}
+              onKeyDown={(e) => e.key === 'Enter' && go(n)}
+              onPointerEnter={(e) =>
+                !mobile &&
+                showTip(e.clientX, e.clientY, (
+                  <>
+                    <small>
+                      {fmtTimelineDate(tl.start.date, locale)} → {fmtTimelineDate(tl.end.date, locale)}
+                    </small>
+                    {n.label}
+                    <br />
+                    <span className="mono">
+                      {t.news.map.entities(ents)} · {t.news.map.links(links)}
+                    </span>
+                  </>
+                ))
+              }
+              onPointerLeave={hideTip}
+            >
+              <rect className="hit" x={0} y={y} width={W} height={rh} fill="transparent" />
+              {mobile ? (
+                <text x={L} y={y + 15} style={{ fill: 'var(--ink)', fontSize: 13 }}>
+                  {label}
+                  <tspan className="ax" dx={6}>
+                    {period(tl)}
+                  </tspan>
+                </text>
+              ) : (
+                <text x={L - 10} y={y + rh * 0.72} textAnchor="end" fontSize={Math.min(12, rh * 0.78)}>
+                  {label}
+                </text>
+              )}
+              {segs}
+              {!mobile && (
+                <text className="ax" x={b + 6} y={y + rh * 0.72} fontSize={10}>
+                  {ents}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {missing > 0 && !mobile && (
+          <text className="ax" x={12} y={B + 16}>
+            {t.news.map.noDates(missing)}
+          </text>
+        )}
+      </svg>
+    </div>
+  );
+}

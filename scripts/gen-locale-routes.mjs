@@ -60,9 +60,10 @@ export default function Page() {
 
 /** arquivo (relativo à pasta do idioma) → conteúdo, dado o idioma. */
 const ROUTES = {
-  'layout.tsx': (l) => `${HEADER}import LocaleLayout, { layoutMetadata } from '@/views/layout';
+  'layout.tsx': (l) => `${HEADER}import LocaleLayout, { layoutMetadata, layoutViewport } from '@/views/layout';
 
 export const metadata = layoutMetadata('${l}');
+export const viewport = layoutViewport;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <LocaleLayout locale="${l}">{children}</LocaleLayout>;
@@ -70,6 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 `,
   'page.tsx': dynamicPage('home', 'homeMetadata', 'HomeView'),
   'about/page.tsx': staticPage('about', 'aboutMetadata', 'AboutView'),
+  'como-ler/page.tsx': dynamicPage('how-to-read', 'howToReadMetadata', 'HowToReadView'),
   'terms/page.tsx': staticPage('terms', 'termsMetadata', 'TermsView'),
   'privacy/page.tsx': staticPage('privacy', 'privacyMetadata', 'PrivacyView'),
   'correcoes/page.tsx': dynamicPage('corrections', 'correctionsMetadata', 'CorrectionsView'),
