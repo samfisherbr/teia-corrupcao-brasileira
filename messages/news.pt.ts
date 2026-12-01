@@ -108,7 +108,8 @@ export const newsPt = {
     kicker: (period: string, n: number) => `Dossiê · ${period} · ${plural(n, 'entidade', 'entidades')}`,
     published: (date: string) => `Publicado em ${date}`,
     reviewed: (date: string) => `Revisado em ${date}`,
-    editor: 'Edição:',
+    researcher: 'Pesquisa:',
+    editor: 'Revisão:',
     impact: 'Impacto',
     tocLabel: 'Seções do dossiê',
     toc: {

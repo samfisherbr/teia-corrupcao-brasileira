@@ -70,7 +70,7 @@ No topo do relatório: versão destas instruções e da consulta_tribunais lidas
 
 Casos nunca se misturam numa mesma consulta. O caso 31 conta como dois itens: uma rodada de consultas para Banco Master e outra para Operação Sem Desconto.
 
-Fontes aceitas: G1, Folha, Estadão, Poder360, UOL, CNN Brasil, BBC Brasil, Agência Brasil, Congresso em Foco, Conjur, Migalhas e sites oficiais (MPF, PGR, STF, STJ, TRFs, TJs, TSE, TCU, CGU, PF, CNJ, Câmara, Senado, Diário Oficial). Para status de culpa, a fonte é decisão ou documento oficial; veículo só complementa. Nunca: Wikipédia, blogs, agregadores, fóruns, redes sociais.
+Fontes aceitas: Brasil de Fato, Nexo Jornal, O Globo, Correio Braziliense, Valor Econômico, G1, Folha, Estadão, Poder360, UOL, CNN Brasil, BBC Brasil, Agência Brasil, Congresso em Foco, Conjur, Migalhas e sites oficiais (MPF, PGR, STF, STJ, TRFs, TJs, TSE, TCU, CGU, PF, CNJ, Câmara, Senado, Diário Oficial). Para status de culpa, a fonte é decisão ou documento oficial; veículo só complementa. Nunca: Wikipédia, blogs, agregadores, fóruns, redes sociais.
 
 0) Tribunais primeiro (todos os perfis, antes das buscas em veículos): monte o pedido de consulta da consulta_tribunais (seção 2) com o caso, os vínculos não confirmed do D1 e as linhas do caso em claude/processos.md, no modo da seção 1, e execute. O relatório de consulta entra no seu relatório (seção 6, "Processos"). Processo com mudança: leia a decisão (modo ler) antes de concluir qualquer coisa; andamento sozinho não muda status. Decisão de tribunal lida é a fonte preferida para o source_url de status. Depois, siga para a). Se a etapa falhar (host fora do alcance, DataJud indisponível), registre e siga só com veículos.
 

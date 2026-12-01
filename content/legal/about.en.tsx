@@ -36,9 +36,10 @@ export default function AboutEn() {
           Who runs it
         </h2>
         <p>
-          <strong>{SITE_NAME}</strong> is created and edited by <strong>{EDITOR.name}</strong>, who is responsible for
-          the site&rsquo;s content: choosing the cases, checking them against public sources, writing and reviewing
-          the dossiers, and assessing requests for corrections and right of reply.
+          <strong>{SITE_NAME}</strong> is created by <strong>{EDITOR.name}</strong>, who is responsible for the
+          site&rsquo;s content: choosing the cases, reviewing each dossier against its sources, and assessing requests
+          for corrections and right of reply. Research and first drafts of the dossiers are produced with the help of
+          Claude, an artificial intelligence assistant from Anthropic.
         </p>
       </section>
 
@@ -50,6 +51,15 @@ export default function AboutEn() {
         <p>
           Impartiality and factual accuracy are the foundation of our data collection. Every entity and every connection
           in the graph follows strict rules on public sourcing:
+        </p>
+        <p>
+          Claude is used to research and organise information from public sources. It can make mistakes or misread a
+          document, so nothing is published on its word alone: {EDITOR.name} reviews every dossier against the primary
+          source and is ultimately responsible for the content. If you find an error, write to{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-cyan-400 underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -71,8 +81,9 @@ export default function AboutEn() {
               <span>Established news media</span>
             </div>
             <p className="text-xs text-slate-400">
-              Reporting by major news outlets (G1, Folha de S.Paulo, Estadão, UOL, CNN Brasil, BBC Brasil, Agência
-              Brasil), with no partisan blogs and no unverified claims from online forums.
+              Reporting by established and specialised news outlets (G1, Folha de S.Paulo, O Globo, Estadão, Valor
+              Econômico, Correio Braziliense, Nexo Jornal, Brasil de Fato, BBC Brasil, Agência Brasil, among others),
+              with no partisan blogs and no unverified claims from online forums.
             </p>
           </div>
         </div>

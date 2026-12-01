@@ -36,9 +36,10 @@ export default function AboutEs() {
           Quién está detrás
         </h2>
         <p>
-          <strong>{SITE_NAME}</strong> está creada y editada por <strong>{EDITOR.name}</strong>, responsable del
-          contenido del sitio: la selección de los casos, la verificación en fuentes públicas, la redacción y la
-          revisión de los dosieres y el análisis de las solicitudes de corrección y de derecho de réplica.
+          <strong>{SITE_NAME}</strong> está creada por <strong>{EDITOR.name}</strong>, responsable del contenido
+          del sitio: la selección de los casos, la revisión de cada dosier frente a las fuentes y el análisis de las
+          solicitudes de corrección y de derecho de réplica. La investigación y el borrador de los dosieres se hacen con
+          el apoyo de Claude, asistente de inteligencia artificial de Anthropic.
         </p>
       </section>
 
@@ -50,6 +51,15 @@ export default function AboutEs() {
         <p>
           La imparcialidad y la precisión de los hechos son la base de la recogida de datos. Cada entidad y cada
           conexión del grafo sigue reglas estrictas de fuente pública:
+        </p>
+        <p>
+          Claude se usa para investigar y organizar información de fuentes públicas. Puede equivocarse o interpretar mal
+          un documento, por eso nada se publica solo con base en él: {EDITOR.name} revisa cada dosier frente a la
+          fuente primaria y es el responsable final del contenido. Si encuentras un error, escribe a{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-cyan-400 underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -72,8 +82,9 @@ export default function AboutEs() {
               <span>Prensa de referencia</span>
             </div>
             <p className="text-xs text-slate-400">
-              Reportajes de medios de gran difusión (G1, Folha de S.Paulo, Estadão, UOL, CNN Brasil, BBC Brasil, Agência
-              Brasil), sin blogs partidistas ni afirmaciones no verificadas de foros.
+              Reportajes de medios periodísticos de referencia y especializados (G1, Folha de S.Paulo, O Globo,
+              Estadão, Valor Econômico, Correio Braziliense, Nexo Jornal, Brasil de Fato, BBC Brasil, Agência Brasil,
+              entre otros), sin blogs partidistas ni afirmaciones no verificadas de foros.
             </p>
           </div>
         </div>

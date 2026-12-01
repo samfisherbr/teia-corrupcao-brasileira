@@ -78,7 +78,8 @@ export const newsEs: NewsMessages = {
     kicker: (period, n) => `Dosier · ${period} · ${plural(n, 'entidad', 'entidades')}`,
     published: (date) => `Publicado el ${date}`,
     reviewed: (date) => `Revisado el ${date}`,
-    editor: 'Edición:',
+    researcher: 'Investigación:',
+    editor: 'Revisión:',
     impact: 'Impacto',
     tocLabel: 'Secciones del dosier',
     toc: {

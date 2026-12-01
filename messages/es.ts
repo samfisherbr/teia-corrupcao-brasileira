@@ -73,7 +73,7 @@ export const es: Messages = {
     breadcrumbSchemes: 'Tramas',
     allSchemes: 'Todas las tramas',
     reviewedOn: 'Revisado el',
-    editedBy: 'Edición:',
+    editedBy: 'Revisión:',
     impact: 'Impacto:',
     context: 'Contexto histórico y origen',
     mechanism: 'Funcionamiento de la trama',

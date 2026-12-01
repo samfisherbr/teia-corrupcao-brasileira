@@ -37,9 +37,10 @@ export default function AboutPt() {
           Quem faz
         </h2>
         <p>
-          A <strong>{SITE_NAME}</strong> é criada e editada por <strong>{EDITOR.name}</strong>, responsável pelo
-          conteúdo do site: a escolha dos casos, a apuração em fontes públicas, a redação e a revisão dos dossiês e a
-          análise dos pedidos de correção e de direito de resposta.
+          A <strong>{SITE_NAME}</strong> é criada por <strong>{EDITOR.name}</strong>, responsável pelo conteúdo
+          do site: a escolha dos casos, a revisão de cada dossiê contra as fontes e a análise dos pedidos de correção e
+          de direito de resposta. A pesquisa e o rascunho dos dossiês são feitos com o apoio do Claude, assistente de
+          inteligência artificial da Anthropic.
         </p>
       </section>
 
@@ -51,6 +52,15 @@ export default function AboutPt() {
         <p>
           Imparcialidade e precisão factual são a base da coleta de dados. Cada entidade e cada conexão do grafo segue
           regras estritas de fonte pública:
+        </p>
+        <p>
+          O Claude é usado para pesquisar e organizar informações de fontes públicas. Ele pode errar ou interpretar mal
+          um documento, por isso nada é publicado só com base nele: {EDITOR.name} revisa cada dossiê contra a fonte
+          primária e é o responsável final pelo conteúdo. Se você encontrar um erro, escreva para{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-cyan-400 underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -71,8 +81,9 @@ export default function AboutPt() {
               <span>Imprensa de referência</span>
             </div>
             <p className="text-xs text-slate-400">
-              Reportagens de veículos de grande circulação (G1, Folha de S.Paulo, Estadão, UOL, CNN Brasil, BBC Brasil,
-              Agência Brasil), sem blogs partidários nem alegações de fóruns não verificadas.
+              Reportagens de veículos jornalísticos de referência e especializados (G1, Folha de S.Paulo, O Globo,
+              Estadão, Valor Econômico, Correio Braziliense, Nexo Jornal, Brasil de Fato, BBC Brasil, Agência Brasil,
+              entre outros), sem blogs partidários nem alegações de fóruns não verificadas.
             </p>
           </div>
         </div>
