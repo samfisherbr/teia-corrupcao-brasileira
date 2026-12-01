@@ -82,8 +82,9 @@ export default function AboutEs() {
               <span>Prensa de referencia</span>
             </div>
             <p className="text-xs text-slate-400">
-              Reportajes de medios de gran difusión (G1, Folha de S.Paulo, Estadão, UOL, CNN Brasil, BBC Brasil, Agência
-              Brasil), sin blogs partidistas ni afirmaciones no verificadas de foros.
+              Reportajes de medios periodísticos de referencia y especializados (G1, Folha de S.Paulo, O Globo,
+              Estadão, Valor Econômico, Correio Braziliense, Nexo Jornal, Brasil de Fato, BBC Brasil, Agência Brasil,
+              entre otros), sin blogs partidistas ni afirmaciones no verificadas de foros.
             </p>
           </div>
         </div>

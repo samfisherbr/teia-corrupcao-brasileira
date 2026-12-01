@@ -81,8 +81,9 @@ export default function AboutPt() {
               <span>Imprensa de referência</span>
             </div>
             <p className="text-xs text-slate-400">
-              Reportagens de veículos de grande circulação (G1, Folha de S.Paulo, Estadão, UOL, CNN Brasil, BBC Brasil,
-              Agência Brasil), sem blogs partidários nem alegações de fóruns não verificadas.
+              Reportagens de veículos jornalísticos de referência e especializados (G1, Folha de S.Paulo, O Globo,
+              Estadão, Valor Econômico, Correio Braziliense, Nexo Jornal, Brasil de Fato, BBC Brasil, Agência Brasil,
+              entre outros), sem blogs partidários nem alegações de fóruns não verificadas.
             </p>
           </div>
         </div>

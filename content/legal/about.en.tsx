@@ -81,8 +81,9 @@ export default function AboutEn() {
               <span>Established news media</span>
             </div>
             <p className="text-xs text-slate-400">
-              Reporting by major news outlets (G1, Folha de S.Paulo, Estadão, UOL, CNN Brasil, BBC Brasil, Agência
-              Brasil), with no partisan blogs and no unverified claims from online forums.
+              Reporting by established and specialised news outlets (G1, Folha de S.Paulo, O Globo, Estadão, Valor
+              Econômico, Correio Braziliense, Nexo Jornal, Brasil de Fato, BBC Brasil, Agência Brasil, among others),
+              with no partisan blogs and no unverified claims from online forums.
             </p>
           </div>
         </div>
