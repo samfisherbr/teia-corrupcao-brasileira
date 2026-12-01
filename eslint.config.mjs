@@ -17,10 +17,7 @@ const config = defineConfig([
   ...nextTs,
   {
     rules: {
-      // O desenho do grafo (components/NetworkGraph.tsx, lib/layout.ts) usa
-      // `any` onde o react-force-graph e o d3 acrescentam campos aos objetos
-      // em tempo de execução (x, y, vx, fx…). Fica como aviso, para seguir
-      // visível e ser tipado aos poucos, sem travar o CI.
+      // `any` fica como aviso (visível, sem travar o CI).
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },

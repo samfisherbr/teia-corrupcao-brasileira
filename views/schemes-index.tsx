@@ -1,24 +1,20 @@
 /**
- * Índice dos dossiês (/esquemas, /en/esquemas, /es/esquemas): lista de todos
- * os esquemas, cada um com link para a sua página. Renderizado no servidor
- * (Worker do Cloudflare, lê o D1) — é a porta de entrada dos robôs de busca para os
- * dossiês.
- *
- * Lista e contagem = esquemas do BANCO, lidos a cada visita: um caso novo
- * no D1 aparece (e soma na contagem) sem mudar o código. Os textos dos
- * dossiês (para a busca) também vêm do D1. Banco fora do ar → erro (500).
- * Busca no navegador: components/SchemeSearchList.tsx.
+ * Índice de esquemas (/esquemas, /en/esquemas, /es/esquemas): todos os
+ * esquemas do banco, do mais recente ao mais antigo, com período, número de
+ * entidades e a barra de situação jurídica dos vínculos. O filtro e a ordem
+ * rodam no navegador (components/site/SchemeIndexList.tsx) sobre as linhas
+ * que já chegam no HTML.
  */
 import React from 'react';
 import type { Metadata } from 'next';
-import { BookOpen } from 'lucide-react';
 import { loadDossierCatalog, loadSchemeIndex } from '@/lib/db';
-import { compareByYearDesc, schemePath } from '@/lib/schemes';
-import SchemeSearchList, { type SchemeListItem } from '@/components/SchemeSearchList';
-import PageNav from '@/components/PageNav';
+import { decimalYear, period } from '@/lib/period';
+import { schemePath } from '@/lib/schemes';
+import { normalizeText } from '@/lib/graphConfig';
 import { SITE_NAME } from '@/lib/site';
-import { LOCALE_INFO, alternatesFor, localePath, type Locale } from '@/lib/i18n';
+import { alternatesFor, localePath, type Locale } from '@/lib/i18n';
 import { getMessages } from '@/messages';
+import SchemeIndexList, { type IndexItem } from '@/components/site/SchemeIndexList';
 
 export function schemesIndexMetadata(locale: Locale): Metadata {
   const t = getMessages(locale);
@@ -31,52 +27,37 @@ export function schemesIndexMetadata(locale: Locale): Metadata {
 
 export default async function SchemesIndexView({ locale }: { locale: Locale }) {
   const t = getMessages(locale);
-  // Lista ordenada pelo ano do caso, do mais recente ao mais antigo, com os
-  // anos lidos do banco a cada visita.
   const [index, catalog] = await Promise.all([loadSchemeIndex(locale), loadDossierCatalog(locale)]);
   // Banco fora do ar: erro (500), não uma lista vazia que os robôs guardariam.
   if (!index || !catalog) throw new Error('[schemes-index] D1 indisponível');
-  const { nodes, years } = index;
-  const items: SchemeListItem[] = nodes
-    .map((node) => {
-      const id = node.id;
-      const d = catalog.dossiers[id];
-      const title = node.label;
-      const summary = node.summary ?? d?.context.split('. ')[0] ?? null;
+  const items: IndexItem[] = index.nodes
+    .slice()
+    .sort((a, b) => (b.timeline ? decimalYear(b.timeline.start.date) : -1) - (a.timeline ? decimalYear(a.timeline.start.date) : -1))
+    .map((n, order) => {
+      const d = catalog.dossiers[n.id];
+      const st = index.stats.get(n.id);
       return {
-        id,
-        href: localePath(locale, schemePath(id)),
-        title,
-        summary,
-        year: years.get(id) ?? null,
-        // Mesmos campos da busca do Glossário.
-        terms: [title, summary, d?.impact, d?.context, d?.mechanism, d?.legalStatus, ...(index.entityTerms.get(id) ?? [])]
-          .filter(Boolean)
-          .join(' '),
+        id: n.id,
+        href: localePath(locale, schemePath(n.id)),
+        title: n.label,
+        period: period(n.timeline),
+        entities: st?.entities ?? 0,
+        status: st?.status ?? {},
+        order,
+        reviewedAt: d?.reviewedAt ?? null,
+        terms: normalizeText([n.label, n.summary, d?.impact, d?.context, d?.mechanism, d?.legalStatus, ...(index.entityTerms.get(n.id) ?? [])].filter(Boolean).join(' ')),
       };
-    })
-    .sort((a, b) => compareByYearDesc(a, b, LOCALE_INFO[locale].tag));
+    });
 
   return (
-    // O espaçamento vertical fica no bloco de dentro, não no contêiner que rola:
-    // um elemento "sticky" para na borda interna do padding do contêiner, e
-    // com py-10 ali a barra de busca parava 40px abaixo do topo, deixando a
-    // lista aparecer por cima dela (como no Glossário, ela agora encosta no topo).
-    <div className="h-dvh w-full bg-surface-canvas text-slate-200 font-sans px-4 sm:px-8 overflow-y-auto [scrollbar-gutter:stable_both-edges] select-text">
-      <div className="max-w-272 mx-auto space-y-8 py-10">
-        <PageNav locale={locale} path="/esquemas" />
-
-        <header>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-            <BookOpen className="w-8 h-8 shrink-0 text-cyan-400" aria-hidden="true" />
-            {t.schemesIndex.title}
-          </h1>
-          {/* Apresentação logo abaixo do título (mesmo espaçamento do Glossário e dos Infográficos). */}
-          <p className="mt-6 text-sm text-slate-400 leading-relaxed">{t.schemesIndex.intro(items.length)}</p>
-        </header>
-
-        <SchemeSearchList items={items} />
+    <>
+      <div className="pagehead">
+        <div>
+          <h1>{t.news.index.title(items.length)}</h1>
+          <p>{t.news.index.intro}</p>
+        </div>
       </div>
-    </div>
+      <SchemeIndexList items={items} />
+    </>
   );
 }

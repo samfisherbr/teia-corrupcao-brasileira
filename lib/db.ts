@@ -129,44 +129,72 @@ export function getDB(): D1Database | null {
  */
 const PAGE_CACHE = { freshSeconds: 600, maxAgeSeconds: 3600 } as const;
 
+/** Números de um esquema no índice. */
+export interface SchemeStats {
+  /** Entidades distintas ligadas ao esquema. */
+  entities: number;
+  /** Vínculos diretos do esquema. */
+  links: number;
+  /** Vínculos por status jurídico. */
+  status: Partial<Record<LinkStatus, number>>;
+}
+
 /** Formato guardado no cache (JSON: sem Map). */
 interface SchemeIndexData {
   nodes: GraphNode[];
   years: [string, number][];
   entityTerms: [string, string[]][];
+  stats: [string, SchemeStats][];
+  timelines: [string, SchemeTimeline][];
+  totals: { nodes: number; links: number; status: Partial<Record<LinkStatus, number>> };
 }
 
-/**
- * Índice de dossiês: nós do tipo esquema + ano de início de cada um (ano do
- * vínculo datado mais antigo — mesma regra de computeSchemeStartYears em
- * lib/schemes.ts) + nomes e partidos das entidades ligadas (para a busca).
- * Uma ida ao banco com duas leituras simples (todos os nós; origem, destino e
- * ano de todos os vínculos) e o resto calculado aqui — antes, duas junções
- * com OR liam ~7.400 linhas por visita; agora ~1.000, e só quando o cache vence.
- * Null se o banco não responder.
- */
-export async function loadSchemeIndex(locale: Locale): Promise<{
+export interface SchemeIndex {
+  /** Nós do tipo esquema (com `timeline` quando há registro). */
   nodes: GraphNode[];
   years: Map<string, number>;
   /** Nomes e partidos das entidades ligadas a cada esquema (para a busca). */
   entityTerms: Map<string, string[]>;
-} | null> {
+  stats: Map<string, SchemeStats>;
+  /** Totais do banco inteiro: nós, vínculos e vínculos por status. */
+  totals: SchemeIndexData['totals'];
+}
+
+/**
+ * Índice de esquemas: nós do tipo esquema com a linha do tempo, o ano do
+ * vínculo datado mais antigo (mesma regra de computeSchemeStartYears em
+ * lib/schemes.ts), os números de cada um (entidades, vínculos por status), os
+ * nomes das entidades ligadas (para a busca) e os totais do banco. Uma ida ao
+ * banco com leituras simples e o resto calculado aqui, guardado no cache de
+ * borda. Null se o banco não responder.
+ */
+export async function loadSchemeIndex(locale: Locale): Promise<SchemeIndex | null> {
   const db = getDB();
   if (!db) return null;
   try {
     const data = await edgeCachedJson<SchemeIndexData>(
-      `scheme-index/${locale}`,
+      `scheme-index-v2/${locale}`,
       async () => {
         const [nodesRes, linksRes] = await withLang(locale, (lang) =>
-          db.batch<Row>([db.prepare(nodeSelect(lang)), db.prepare('SELECT source, target, year FROM links')])
+          db.batch<Row>([db.prepare(nodeSelect(lang)), db.prepare('SELECT source, target, year, status FROM links')])
         );
+        // Linha do tempo (migração 0010) à parte: banco sem a tabela não derruba o índice.
+        let tlRows: Row[] = [];
+        try {
+          [{ results: tlRows }] = await db.batch<Row>([db.prepare('SELECT * FROM scheme_timelines')]);
+        } catch (e) {
+          if (!isMissingTimelineTable(e)) throw e;
+        }
         const byId = new Map(nodesRes.results.map((r) => [String(r.id), r]));
         const isScheme = (id: string) => byId.get(id)?.type === 'scheme';
         const years = new Map<string, number>();
         const terms = new Map<string, string[]>();
+        const ents = new Map<string, Set<string>>();
+        const stats = new Map<string, SchemeStats>();
+        const totals: SchemeIndexData['totals'] = { nodes: nodesRes.results.length, links: 0, status: {} };
 
         // Cada vínculo conta para o(s) esquema(s) nas suas pontas.
-        const visit = (schemeId: string, otherId: string, rawYear: unknown) => {
+        const visit = (schemeId: string, otherId: string, rawYear: unknown, status: LinkStatus) => {
           const y = Math.trunc(Number(clean(rawYear)));
           if (Number.isFinite(y) && y > 0) years.set(schemeId, Math.min(years.get(schemeId) ?? y, y));
           const other = byId.get(otherId);
@@ -174,26 +202,110 @@ export async function loadSchemeIndex(locale: Locale): Promise<{
           if (!terms.has(schemeId)) terms.set(schemeId, []);
           // Busca: o nome em português sempre entra; no outro idioma, o traduzido também.
           for (const v of [other.label, clean(other._tr_label), clean(other.party)]) if (v) terms.get(schemeId)!.push(String(v));
+          if (!ents.has(schemeId)) ents.set(schemeId, new Set());
+          ents.get(schemeId)!.add(otherId);
+          const st = stats.get(schemeId) ?? { entities: 0, links: 0, status: {} };
+          st.links += 1;
+          st.status[status] = (st.status[status] ?? 0) + 1;
+          stats.set(schemeId, st);
         };
         for (const l of linksRes.results) {
           const source = String(l.source);
           const target = String(l.target);
-          if (isScheme(source)) visit(source, target, l.year);
-          if (isScheme(target) && target !== source) visit(target, source, l.year);
+          if (!byId.has(source) || !byId.has(target)) continue;
+          const status = l.status as LinkStatus;
+          totals.links += 1;
+          totals.status[status] = (totals.status[status] ?? 0) + 1;
+          if (isScheme(source)) visit(source, target, l.year, status);
+          if (isScheme(target) && target !== source) visit(target, source, l.year, status);
+        }
+        for (const [id, set] of ents) stats.get(id)!.entities = set.size;
+        const timelines: [string, SchemeTimeline][] = [];
+        for (const r of tlRows) {
+          const tl = timelineFromRow(r);
+          if (tl) timelines.push([String(r.scheme_id), tl]);
         }
 
         return {
           nodes: nodesRes.results.filter((r) => r.type === 'scheme').map(toNode),
           years: [...years],
           entityTerms: [...terms],
+          stats: [...stats],
+          timelines,
+          totals,
         };
       },
       PAGE_CACHE
     );
-    return { nodes: data.nodes, years: new Map(data.years), entityTerms: new Map(data.entityTerms) };
+    const tl = new Map(data.timelines);
+    return {
+      nodes: data.nodes.map((n) => ({ ...n, timeline: tl.get(n.id) ?? null })),
+      years: new Map(data.years),
+      entityTerms: new Map(data.entityTerms),
+      stats: new Map(data.stats),
+      totals: data.totals,
+    };
   } catch (e) {
     console.error('[lib/db] loadSchemeIndex:', e);
     return null;
+  }
+}
+
+/** Outro esquema com envolvidos em comum com um dossiê. */
+export interface RelatedScheme {
+  id: string;
+  /** Ids das entidades que aparecem nos dois esquemas. */
+  shared: string[];
+}
+
+/**
+ * Esquemas que têm ao menos uma entidade (pessoa, empresa, partido) em comum
+ * com `id`, do que mais compartilha ao que menos. Uma consulta (as entidades
+ * do esquema e todos os vínculos delas), no cache de borda. Lista vazia se o
+ * banco falhar: a seção é complementar e não derruba o dossiê.
+ */
+export async function loadRelatedSchemes(id: string): Promise<RelatedScheme[]> {
+  const db = getDB();
+  if (!db) return [];
+  try {
+    return await edgeCachedJson(
+      `related/${encodeURIComponent(id)}`,
+      async () => {
+        const [res] = await db.batch<Row>([
+          db
+            .prepare(
+              `WITH ents AS (SELECT target AS e FROM links WHERE source = ?1 UNION SELECT source FROM links WHERE target = ?1)
+               SELECT l.source, l.target, ns.type AS stype, nt.type AS ttype
+                 FROM links l
+                 JOIN nodes ns ON ns.id = l.source
+                 JOIN nodes nt ON nt.id = l.target
+                WHERE l.source IN (SELECT e FROM ents) OR l.target IN (SELECT e FROM ents)`
+            )
+            .bind(id),
+        ]);
+        const mine = new Set<string>();
+        const shared = new Map<string, Set<string>>();
+        for (const r of res.results) {
+          const [s, t] = [String(r.source), String(r.target)];
+          // Pares (entidade do caso → outro esquema).
+          for (const [ent, other, otherType] of [[s, t, r.ttype], [t, s, r.stype]] as const) {
+            if (other === id && otherType === 'scheme') mine.add(ent);
+            if (other !== id && otherType === 'scheme') {
+              if (!shared.has(other)) shared.set(other, new Set());
+              shared.get(other)!.add(ent);
+            }
+          }
+        }
+        return [...shared]
+          .map(([sid, set]) => ({ id: sid, shared: [...set].filter((e) => mine.has(e) && e !== sid) }))
+          .filter((r) => r.shared.length > 0)
+          .sort((a, b) => b.shared.length - a.shared.length || a.id.localeCompare(b.id));
+      },
+      PAGE_CACHE
+    );
+  } catch (e) {
+    console.error('[lib/db] loadRelatedSchemes:', e);
+    return [];
   }
 }
 

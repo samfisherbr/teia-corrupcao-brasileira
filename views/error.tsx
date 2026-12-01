@@ -16,20 +16,16 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <div className="h-dvh w-full bg-surface-canvas text-slate-200 font-sans flex flex-col items-center justify-center gap-4 p-6 text-center">
-      <span className="text-red-400 font-mono text-sm">{t.error.title}</span>
-      <p className="text-sm text-slate-400 max-w-md leading-relaxed">{t.error.body}</p>
-      {error.digest && <code className="text-[11px] text-muted">ref.: {error.digest}</code>}
-      <div className="flex flex-wrap justify-center gap-3 text-sm font-semibold">
-        <button
-          type="button"
-          onClick={reset}
-          className="px-4 py-2 rounded-lg bg-cyan-950/60 border border-cyan-800/50 text-cyan-400 hover:text-cyan-200"
-        >
+    <div className="centerpage">
+      <h1>{t.error.title}</h1>
+      <p>{t.error.body}</p>
+      {error.digest && <code className="datel">ref.: {error.digest}</code>}
+      <div className="acts">
+        <button type="button" onClick={reset} className="cta" style={{ border: 0 }}>
           {t.common.tryAgain}
         </button>
         {/* <a> comum (recarrega tudo): o roteador do Next pode estar no estado que causou o erro. */}
-        <a href={href('/esquemas')} className="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700">
+        <a href={href('/esquemas')} className="cta">
           {t.error.seeSchemes}
         </a>
       </div>

@@ -6,7 +6,7 @@
  * de qualquer componente 'use client':
  *
  *   const { t, locale, href } = useI18n();
- *   t.sidebar.title            → texto no idioma da página (messages/)
+ *   t.news.nav.map             → texto no idioma da página (messages/)
  *   href('/esquemas')          → "/esquemas", "/en/esquemas" ou "/es/esquemas"
  *
  * Componentes de servidor não usam isto: chamam getMessages(locale) e

@@ -1,8 +1,6 @@
 /**
  * Configuração do Next.js.
  *  - reactStrictMode: roda efeitos 2x em desenvolvimento para achar bugs.
- *  - transpilePackages: força o Next a compilar o react-force-graph-2d
- *    (distribuído só como ESM moderno).
  *  - experimental.inlineCss: o CSS (Tailwind, ~12 KB) vai num <style> dentro do
  *    HTML em vez de um <link> que bloqueava a primeira pintura (PageSpeed:
  *    ~470 ms no celular). Custo: o CSS não fica em cache separado do HTML.
@@ -54,7 +52,6 @@ const nextConfig = {
   reactStrictMode: true,
   // Não anuncia "X-Powered-By: Next.js" em cada resposta.
   poweredByHeader: false,
-  transpilePackages: ['react-force-graph-2d'],
   experimental: {
     inlineCss: true,
   },

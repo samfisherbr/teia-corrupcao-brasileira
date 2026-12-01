@@ -1,220 +1,131 @@
 /*
- * Estilos globais. A maior parte do visual vem das classes Tailwind nos
- * componentes; aqui ficam só variáveis e classes reutilizadas. As cores e a fonte
- * próprias do site são definidas UMA vez, no bloco @theme abaixo (Tailwind 4:
- * a configuração fica no CSS; não há mais tailwind.config.js).
- *   --bg-color      fundo geral (= surface.canvas = BG_COLOR em NetworkGraph.tsx)
- *   --panel-bg      fundo translúcido dos painéis "vidro" (.glass-panel)
- *   --border-color  borda sutil dos painéis
+ * Estilos globais.
+ *
+ * O visual do site (layout de jornal, mapa, dossiês) fica em app/site.css, em
+ * CSS próprio. Este arquivo define:
+ *   1. os TOKENS de cor e fonte, nos dois temas (claro = papel de jornal,
+ *      escuro = grafite com verde-limão);
+ *   2. a ponte com o Tailwind: as páginas antigas (Sobre, Termos, Privacidade,
+ *      Correções, content/legal/*) ainda usam classes como text-slate-300 e
+ *      text-cyan-400. As variáveis dessas cores são redefinidas abaixo a partir
+ *      dos tokens, então essas páginas seguem o tema sem reescrever o JSX.
+ *
+ * TEMA: o atributo data-theme no <html> ("light" | "dark") vem da escolha do
+ * visitante (botão no topo, guardado em localStorage pelo script inline de
+ * views/layout.tsx). Sem escolha ("automático"), o atributo não existe e vale
+ * prefers-color-scheme do sistema. Os blocos abaixo cobrem os três casos.
+ *
+ * Cores do GRAFO e dos status: também aqui (--s-*, --n-*), usadas pelo SVG do
+ * mapa e pelas legendas; o canvas antigo não existe mais.
  */
 @import 'tailwindcss';
-/* animate-in / fade-in / slide-in-from-right usados no JSX (substitui o tailwindcss-animate). */
-@import 'tw-animate-css';
+@import './site.css';
 
-/* Tema escuro ativado pela classe `dark` no <html> (como no darkMode: 'class' do v3). */
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *));
 
-/*
- * Tokens de interface — FONTE ÚNICA. Use-os pelas classes (`bg-surface-field`,
- * `text-muted`, `font-sans`), nunca com hex solto (`bg-[#0e1726]`). No CSS,
- * pelas variáveis (`var(--color-surface-field)`).
- * As cores do GRAFO (tipos de entidade, status jurídico, categoria do vínculo)
- * ficam em lib/graphConfig.ts, porque o canvas e os estilos inline as usam em
- * JavaScript.
- */
 @theme {
-  /* Superfícies, da mais funda à mais alta. Aceitam opacidade: `bg-surface-field/95`. */
-  --color-surface-canvas: #080d16; /* fundo da página e do grafo (= BG_COLOR em NetworkGraph.tsx) */
-  --color-surface-sidebar: #090f1b; /* barra lateral e faixa da linha do tempo */
-  --color-surface-drawer: #0c1322; /* painel de detalhes (InspectorDrawer), a 95% */
-  --color-surface-field: #0e1726; /* campos, painéis flutuantes do mapa, menus */
+  --font-sans: var(--font-body), 'Iowan Old Style', Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
 
-  /*
-   * Texto secundário de baixa ênfase: placeholders, contagens, notas, marcas
-   * de ano. Contraste ≥ 4,5:1 (WCAG AA) em todas as superfícies acima e em
-   * slate-800/900. Substitui text-slate-500 (4,1:1) e o text-slate-600 usado
-   * em texto. slate-600 fica só para desabilitado.
-   */
-  --color-muted: #8090a6;
+/* ---------- Tokens: tema claro (padrão) ---------- */
+:root {
+  --bg: #f4efe6;          /* papel */
+  --fig: #fbf8f2;         /* fundo de figuras e campos */
+  --band: #ebe4d7;        /* faixas, cabeçalhos de grupo */
+  --ink: #1b1915;         /* texto principal e fios */
+  --ink2: #4a453c;        /* texto secundário */
+  --muted: #6e665a;       /* notas, datas (≥ 4,5:1 sobre --bg) */
+  --rule: #1b1915;        /* fios de seção */
+  --dot: #b9b0a1;         /* fios pontilhados */
+  --accent: #b3122e;      /* vermelho de manchete */
+  --on-accent: #fbf8f2;
+  --hover: #b3122e14;
+  --scrim: rgba(27, 25, 21, .28);
+  --shadow: 0 -8px 30px rgba(27, 25, 21, .18);
 
-  /* Inter, carregada por next/font em views/layout.tsx (variável --font-inter). */
-  --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  /* Status jurídico do vínculo (linhas do mapa, barras, carimbos). Amarelo e
+     laranja bem separados em matiz e claridade (antes eram difíceis de distinguir). */
+  --s-confirmed: #5a6b7d;
+  --s-under_investigation: #e0b100;
+  --s-convicted_appealing: #d9531a;
+  --s-convicted_final: #b3122e;
+  --s-annulled: #7a4fb5;
+  --s-acquitted: #2f8a57;
+
+  /* Tipos de entidade no mapa: forma + preenchimento. */
+  --n-scheme: #b3122e;
+  --n-party: #1b1915;
+  --n-politician-fill: #c7d5e4;   /* círculo azul-acinzentado */
+  --n-politician-ring: #2b4a6b;
+  --n-company-fill: #e3dccd;      /* quadrado com hachura */
+  --n-company-ring: #4a453c;
+  --n-operator-fill: #ead7a8;     /* losango cor de areia */
+  --n-operator-ring: #6b4f1d;
+
+  color-scheme: light;
+}
+
+/* ---------- Tokens: tema escuro ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111214; --fig: #18191c; --band: #202125; --ink: #e8e6e1; --ink2: #cfcdc7; --muted: #8b8a86;
+    --rule: #4a4b52; --dot: #2e2f35; --accent: #c6f432; --on-accent: #111214; --hover: #c6f43214;
+    --scrim: rgba(0, 0, 0, .5); --shadow: 0 -8px 30px rgba(0, 0, 0, .55);
+    --s-confirmed: #7c8ca3; --s-under_investigation: #f7dc5b; --s-convicted_appealing: #f2762e;
+    --s-convicted_final: #ef4b55; --s-annulled: #a78bfa; --s-acquitted: #3fb68b;
+    --n-scheme: #c6f432; --n-party: #e8e6e1;
+    --n-politician-fill: #2a3d52; --n-politician-ring: #8fb8e0;
+    --n-company-fill: #2a2b30; --n-company-ring: #b9b6ae;
+    --n-operator-fill: #4d4128; --n-operator-ring: #e3c27a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111214; --fig: #18191c; --band: #202125; --ink: #e8e6e1; --ink2: #cfcdc7; --muted: #8b8a86;
+  --rule: #4a4b52; --dot: #2e2f35; --accent: #c6f432; --on-accent: #111214; --hover: #c6f43214;
+  --scrim: rgba(0, 0, 0, .5); --shadow: 0 -8px 30px rgba(0, 0, 0, .55);
+  --s-confirmed: #7c8ca3; --s-under_investigation: #f7dc5b; --s-convicted_appealing: #f2762e;
+  --s-convicted_final: #ef4b55; --s-annulled: #a78bfa; --s-acquitted: #3fb68b;
+  --n-scheme: #c6f432; --n-party: #e8e6e1;
+  --n-politician-fill: #2a3d52; --n-politician-ring: #8fb8e0;
+  --n-company-fill: #2a2b30; --n-company-ring: #b9b6ae;
+  --n-operator-fill: #4d4128; --n-operator-ring: #e3c27a;
+  color-scheme: dark;
 }
 
 /*
- * Compatibilidade com o visual do Tailwind 3 (mudanças de padrão do v4):
- *  - borda sem cor explícita: era gray-200; no v4 seria currentColor;
- *  - botões: voltam a mostrar a "mãozinha" (no v4 o cursor padrão é a seta).
+ * Ponte com o Tailwind (páginas antigas). Texto claro do tema escuro antigo
+ * (slate-100…300) vira tinta; cinzas médios viram texto secundário; fundos
+ * escuros (slate-800…950) viram faixa/figura; ciano (links e destaques) vira o
+ * acento do tema. Regra sem @layer: vence as variáveis do @theme.
  */
+:root, :root[data-theme] {
+  --color-white: var(--ink);
+  --color-slate-50: var(--ink); --color-slate-100: var(--ink); --color-slate-200: var(--ink);
+  --color-slate-300: var(--ink2); --color-slate-400: var(--ink2);
+  --color-slate-500: var(--muted); --color-slate-600: var(--muted);
+  --color-slate-700: var(--dot); --color-slate-800: var(--dot);
+  --color-slate-900: var(--band); --color-slate-950: var(--fig);
+  --color-cyan-200: var(--accent); --color-cyan-300: var(--accent); --color-cyan-400: var(--accent); --color-cyan-500: var(--accent);
+  --color-cyan-800: var(--dot); --color-cyan-900: var(--band); --color-cyan-950: var(--band);
+  --color-muted: var(--muted);
+  --color-surface-canvas: var(--bg); --color-surface-sidebar: var(--bg); --color-surface-drawer: var(--fig); --color-surface-field: var(--fig);
+}
+
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-
-  button:not(:disabled),
-  [role='button']:not(:disabled) {
-    cursor: pointer;
-  }
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--dot); }
+  button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
 }
 
-:root {
-  --bg-color: var(--color-surface-canvas);
-  --panel-bg: color-mix(in oklab, var(--color-surface-field) 85%, transparent);
-  --border-color: rgba(255, 255, 255, 0.08);
-}
-
-html, body {
-  background-color: var(--bg-color);
-  color: var(--color-slate-200);
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
-  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.45;
   margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
+  -webkit-font-smoothing: antialiased;
 }
-
-
-.glass-panel {
-  background: var(--panel-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-color);
-  /* Sem box-shadow: no cabeçalho (único uso) ela projetava uma faixa escura
-     por toda a largura, por cima do grafo. */
-}
-
-.glow-cyan {
-  box-shadow: 0 0 10px #00f0ff;
-}
-
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: color-mix(in oklab, var(--color-surface-canvas) 80%, transparent);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.4);
-}
-/* ---------------------------------------------------------------------------
-   Slider da linha do tempo no celular (components/MobileTimeline.tsx).
-   Trilha e seletor desenhados à mão (o seletor nativo não aceita brilho).
-   A parte preenchida usa a variável --pct (0%–100%), que o componente define.
-   O seletor "pulsa" um brilho ciano: o brilho é um <span> próprio
-   (.timeline-glow) atrás do seletor, e só a OPACIDADE e a ESCALA dele animam
-   (timeline-hum) — animar box-shadow redesenha a cada quadro na thread
-   principal; opacidade e transform rodam no compositor. Com "reduzir movimento" ativado
-   no aparelho, o brilho fica fixo.
-   Ajustes: cor → --timeline-cyan; ritmo → duração da animation (2.4s);
-   intensidade → box-shadow de .timeline-glow e opacidade/escala de @keyframes timeline-hum.
-   --------------------------------------------------------------------------- */
-.timeline-range {
-  --timeline-cyan: 34, 211, 238; /* #22d3ee (cyan-400) em RGB */
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-.timeline-range:focus {
-  outline: none;
-}
-
-/* Trilha */
-.timeline-range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    to right,
-    rgb(var(--timeline-cyan)) var(--pct, 0%),
-    var(--color-slate-700) var(--pct, 0%)
-  );
-}
-.timeline-range::-moz-range-track {
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--color-slate-700);
-}
-.timeline-range::-moz-range-progress {
-  height: 6px;
-  border-radius: 9999px;
-  background: rgb(var(--timeline-cyan));
-}
-
-/* Seletor */
-.timeline-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px; /* centraliza na trilha de 6px: (6 − 18) / 2 */
-  border-radius: 9999px;
-  background: rgb(var(--timeline-cyan));
-  border: 2px solid var(--color-cyan-50);
-}
-.timeline-range::-moz-range-thumb {
-  width: 14px; /* + 2px de borda de cada lado = 18px */
-  height: 14px;
-  border-radius: 9999px;
-  background: rgb(var(--timeline-cyan));
-  border: 2px solid var(--color-cyan-50);
-}
-
-/* Contorno de foco para teclado, sem apagar o brilho */
-.timeline-range:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--color-cyan-50);
-  outline-offset: 3px;
-}
-.timeline-range:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--color-cyan-50);
-  outline-offset: 3px;
-}
-
-/* Brilho do seletor: centro acompanha --pct. O centro do seletor (18px) vai
-   de 9px a (largura − 9px) da trilha. */
-.timeline-glow {
-  --timeline-cyan: 34, 211, 238; /* o mesmo de .timeline-range (irmão, não herda) */
-  position: absolute;
-  top: 50%;
-  left: calc(9px + (100% - 18px) * var(--pct-n, 0));
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border-radius: 9999px;
-  pointer-events: none;
-  box-shadow: 0 0 12px 5px rgba(var(--timeline-cyan), 0.8);
-  animation: timeline-hum 2.4s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-@keyframes timeline-hum {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.6);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timeline-glow {
-    animation: none;
-    opacity: 0.7;
-    transform: scale(0.8);
-  }
-}
+::selection { background: var(--accent); color: var(--on-accent); }

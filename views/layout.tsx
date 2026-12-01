@@ -17,22 +17,44 @@
  *    grafo não tem anúncio (ver ADSENSE_SLOTS).
  */
 import React from 'react';
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Fraunces, IBM_Plex_Mono, Newsreader } from 'next/font/google';
 import '@/app/globals.css';
-import { ADSENSE_CLIENT, SITE_DOMAIN, SITE_NAME } from '@/lib/site';
 import { LOCALE_INFO, type Locale } from '@/lib/i18n';
 import { getMessages } from '@/messages';
 import { I18nProvider } from '@/components/I18nProvider';
 import AdSenseLoader from '@/components/AdSenseLoader';
+import SiteHeader from '@/components/site/SiteHeader';
+import SiteFooter from '@/components/site/SiteFooter';
+import TabBar from '@/components/site/TabBar';
+import SvgDefs from '@/components/site/SvgDefs';
+import { ADSENSE_CLIENT, SITE_DOMAIN, SITE_NAME, THEME_KEY } from '@/lib/site';
 
 /**
- * Fonte Inter, servida pelo próprio site (next/font baixa os arquivos no build;
- * o navegador não acessa o Google). Expõe a variável --font-inter, que
- * `font-sans` (@theme em app/globals.css) e app/globals.css usam. `latin` cobre os
- * acentos do português e do espanhol.
+ * Fontes servidas pelo próprio site (next/font baixa os arquivos no build):
+ *   Fraunces ......... títulos e números (--font-display)
+ *   Newsreader ....... texto corrido (--font-body)
+ *   IBM Plex Mono .... rótulos, datas e dados (--font-plex-mono)
+ * Os nomes de variável são lidos em app/globals.css e app/site.css.
  */
-const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
+const display = Fraunces({ subsets: ['latin'], display: 'swap', axes: ['opsz'], variable: '--font-display' });
+const body = Newsreader({ subsets: ['latin'], display: 'swap', axes: ['opsz'], style: ['normal', 'italic'], variable: '--font-body' });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], display: 'swap', weight: ['400', '500', '600'], variable: '--font-plex-mono' });
+
+/**
+ * Aplica o tema escolhido (claro/escuro) ANTES da primeira pintura, para a
+ * página não piscar no tema errado. Sem escolha, vale o tema do sistema
+ * (prefers-color-scheme, tratado no CSS). Ver components/site/ThemeToggle.tsx.
+ */
+const THEME_SCRIPT = `(function(){try{var v=localStorage.getItem('${THEME_KEY}');if(v==='light'||v==='dark')document.documentElement.setAttribute('data-theme',v)}catch(e){}})()`;
+
+export const layoutViewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4efe6' },
+    { media: '(prefers-color-scheme: dark)', color: '#111214' },
+  ],
+};
 
 export function layoutMetadata(locale: Locale): Metadata {
   const t = getMessages(locale);
@@ -63,9 +85,20 @@ export function layoutMetadata(locale: Locale): Metadata {
 
 export default function LocaleLayout({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
-    <html lang={LOCALE_INFO[locale].tag} className={`dark h-full w-full ${inter.variable}`}>
-      <body className="bg-surface-canvas text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-black h-full w-full overflow-hidden">
-        <I18nProvider locale={locale}>{children}</I18nProvider>
+    // suppressHydrationWarning: o script de tema muda data-theme antes do React hidratar.
+    <html lang={LOCALE_INFO[locale].tag} className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      {/* eslint-disable-next-line @next/next/no-head-element -- App Router: <head> no layout raiz é o lugar certo do script de tema. */}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <I18nProvider locale={locale}>
+          <SvgDefs />
+          <SiteHeader />
+          <main className="wrap">{children}</main>
+          <SiteFooter locale={locale} />
+          <TabBar />
+        </I18nProvider>
         {/* Script do AdSense: depois da página e, no EEE/Reino Unido/Suíça, anúncios só após consentimento. */}
         <AdSenseLoader />
       </body>

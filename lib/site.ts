@@ -33,15 +33,6 @@ export const CONTACT_EMAIL = 'teiadacorrupcao@gmail.com';
 export const LEGAL_LAST_UPDATED = '2026-11-19';
 
 /**
- * id da seção de texto da página inicial, logo abaixo do grafo (views/home.tsx).
- * Alvo do botão "Como ler o mapa" (GraphApp) e do item do menu do grafo.
- */
-export const HOME_TEXT_ID = 'sobre-o-mapa';
-
-/** id do grafo na página inicial; alvo do link "Voltar ao mapa" no texto abaixo dele. */
-export const HOME_MAP_ID = 'mapa';
-
-/**
  * ID de editor do Google AdSense (público: aparece no HTML de toda página).
  * Usado no script (components/AdSenseLoader.tsx), na meta tag de verificação (views/layout.tsx) e nos blocos
  * de anúncio. NEXT_PUBLIC_ADSENSE_CLIENT, se definida, tem prioridade.
@@ -54,17 +45,25 @@ export const ADSENSE_CLIENT =
  * IDs dos blocos de anúncio criados no AdSense (Anúncios → Por bloco).
  *  - inArticle: anúncio no artigo (fluido) dos dossiês, em
  *    components/InArticleAd.tsx.
- * A página do grafo NÃO tem anúncio: é um <canvas>, quase sem texto legível,
- * e a política do AdSense veta anúncio em tela sem conteúdo do editor
- * ("Inventory value"). O bloco "Network graph" (2182726962) do AdSense
- * ficou sem uso.
+ * A página inicial (mapa) NÃO tem anúncio: o mapa é um desenho, e a política
+ * do AdSense veta anúncio em tela sem conteúdo do editor ("Inventory value").
  */
 export const ADSENSE_SLOTS = {
   inArticle: '1991155274',
   /**
-   * Vertical fixo 160×600 (Wide Skyscraper), lateral direita de Infográficos,
-   * Glossário e dossiês (components/SideRailAd.tsx). Bloco "Side rail 160x600" do AdSense.
-   * NEXT_PUBLIC_ADSENSE_SLOT_SIDE_RAIL, se definida, tem prioridade.
+   * Bloco de display na coluna esquerda dos dossiês, abaixo de "Copiar link
+   * do dossiê" (components/site/AdUnit.tsx). Crie no AdSense um bloco de
+   * DISPLAY RESPONSIVO e ponha o ID em NEXT_PUBLIC_ADSENSE_SLOT_DOSSIER_RAIL
+   * (variável de build). Vazio = sem anúncio.
    */
-  sideRail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDE_RAIL?.trim() || '4177567972',
+  dossierRail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_DOSSIER_RAIL?.trim() || '',
+  /**
+   * Bloco de display da página Como ler: na coluna esquerda (telas largas) ou
+   * depois da primeira seção (celular). Também DISPLAY RESPONSIVO, em
+   * NEXT_PUBLIC_ADSENSE_SLOT_HOW_TO_READ. Vazio = sem anúncio.
+   */
+  howToRead: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOW_TO_READ?.trim() || '',
 } as const;
+
+/** Chave do localStorage com o tema escolhido ("light" | "dark"; ausente = automático). */
+export const THEME_KEY = 'teia-theme';
