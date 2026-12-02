@@ -272,26 +272,31 @@ export default async function DossierView({ locale, slug }: { locale: Locale; sl
           <h1>{title}</h1>
           {summary && <p className="dek">{summary}</p>}
           <div className="byline">
-            {details?.publishedAt && <span>{d.published(formatDate(details.publishedAt, locale) ?? details.publishedAt)}</span>}
-            {details && (
-              <span>
-                <time dateTime={details.reviewedAt}>{d.reviewed(formatDate(details.reviewedAt, locale) ?? details.reviewedAt)}</time>
-              </span>
+            {(details?.publishedAt || details) && (
+              <div className="row">
+                {details?.publishedAt && <span>{d.published(formatDate(details.publishedAt, locale) ?? details.publishedAt)}</span>}
+                {details && (
+                  <span>
+                    <time dateTime={details.reviewedAt}>{d.reviewed(formatDate(details.reviewedAt, locale) ?? details.reviewedAt)}</time>
+                  </span>
+                )}
+              </div>
             )}
-            <span>
-              {d.researcher} Claude
-            </span>
-            <span>
-              {d.editor}{' '}
-              <Link href={href('/about')} prefetch={false}>
-                {EDITOR.name}
-              </Link>
-            </span>
-            <span>
+            <div className="row">
+              <span>{d.researcher} Claude</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {d.editor}{' '}
+                <Link href={href('/about')} prefetch={false}>
+                  {EDITOR.name}
+                </Link>
+              </span>
+            </div>
+            <div className="row">
               <Link href={href('/correcoes')} prefetch={false}>
-                {t.common.correctionsAndUpdates}
+                {t.common.correctionsAndUpdates} →
               </Link>
-            </span>
+            </div>
           </div>
           <ShareLine url={url} title={title} mapHref={mapHref} />
 
