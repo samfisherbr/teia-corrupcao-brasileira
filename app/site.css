@@ -420,3 +420,26 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 /* Faixa acima da barra fixa (área do relógio/entalhe no celular): pintada com o fundo, para o texto não aparecer ali. */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
 @media (max-width: 900px) { .side .egofig { max-width: 420px; } }
+
+/* Índice de Percepção da Corrupção (components/site/CpiSection.tsx) */
+.cpi-grid { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 28px; margin-block: 16px; }
+.cpi-panel { display: flex; flex-direction: column; gap: 12px; border-right: 1px solid var(--rule); padding-right: 24px; min-width: 0; }
+.cpi-panel input { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font: 16px var(--font-sans); }
+.cpi-stats { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; }
+.cpi-stats div { display: flex; flex-direction: column-reverse; flex: 1 1 80px; border-top: 2px solid var(--ink); }
+.cpi-stats dt { font: 11px var(--font-mono); color: var(--muted); }
+.cpi-stats dd { margin: 0; font-size: 34px; }
+.cpi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cpi-chips button { min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); background: none; color: var(--ink); font: 500 12px var(--font-mono); cursor: pointer; }
+.cpi-chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.cpi-grid svg[role="img"] { display: block; width: 100%; height: auto; }
+.cpi-grid svg text { font: 12px var(--font-mono); fill: var(--muted); }
+.cpi-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; list-style: none; font: 12px var(--font-mono); }
+.cpi-legend li { display: flex; align-items: center; gap: 6px; }
+.cpi table { border-collapse: collapse; font: 12px var(--font-mono); }
+.cpi th, .cpi td { padding: 4px 10px; border-bottom: 1px solid var(--rule); text-align: right; }
+@media (max-width: 760px) {
+  .cpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .cpi-panel { border-right: 0; padding-right: 0; }
+  .cpi-grid svg text { font-size: 22px; }
+}
