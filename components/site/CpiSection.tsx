@@ -52,6 +52,8 @@ export default function CpiSection({ locale }: { locale: Locale }) {
   const [mode, setMode] = useState<'countries' | 'regions'>('countries');
   const [picked, setPicked] = useState({ countries: ['ARG', 'CHL'], regions: ['AME', 'TOTAL'] });
   const [recent, setRecent] = useState<string[]>(['ARG', 'CHL', 'URY']);
+  // Cada série mantém o mesmo estilo de linha (vaga 0..MAX-1) até ser desmarcada.
+  const [slots, setSlots] = useState<Record<string, number>>({ ARG: 0, CHL: 1, AME: 0, TOTAL: 1 });
   const [q, setQ] = useState('');
 
   useEffect(() => {
@@ -90,7 +92,25 @@ export default function CpiSection({ locale }: { locale: Locale }) {
 
   const toggle = (code: string) => {
     const has = picked[mode].includes(code);
-    setPicked({ ...picked, [mode]: has ? picked[mode].filter((c) => c !== code) : [...picked[mode], code].slice(-MAX) });
+    const nextSlots = { ...slots };
+    let list: string[];
+    if (has) {
+      list = picked[mode].filter((c) => c !== code);
+      delete nextSlots[code];
+    } else {
+      list = [...picked[mode], code];
+      if (list.length > MAX) {
+        const evicted = list[0];
+        list = list.slice(1);
+        nextSlots[code] = nextSlots[evicted];
+        delete nextSlots[evicted];
+      } else {
+        const used = new Set(picked[mode].map((c) => nextSlots[c]));
+        nextSlots[code] = [0, 1, 2, 3].find((n) => !used.has(n)) ?? 0;
+      }
+    }
+    setSlots(nextSlots);
+    setPicked({ ...picked, [mode]: list });
     setQ('');
     if (isCountries && !has) {
       const next = [code, ...recent.filter((c) => c !== code)].slice(0, 6);
@@ -116,9 +136,9 @@ export default function CpiSection({ locale }: { locale: Locale }) {
   const y = (v: number) => 10 + ((100 - v) * (H - 38)) / 100;
   const lines = [{ ...brazil, name: t.brazil } as CpiSeries, ...selected].map((s, k) => ({
     ...s,
-    color: k === 0 ? 'var(--accent)' : k % 2 ? 'var(--ink)' : 'var(--muted)',
+    color: k === 0 ? 'var(--accent)' : (slots[s.code] ?? 0) % 2 ? 'var(--muted)' : 'var(--ink)',
     width: k === 0 ? 4 : 2,
-    dash: k === 0 ? undefined : DASHES[(k - 1) % DASHES.length],
+    dash: k === 0 ? undefined : DASHES[(slots[s.code] ?? 0) % DASHES.length],
     points: s.scores.flatMap((v, i) => (v == null ? [] : [`${x(i)},${y(v)}`])).join(' '),
   }));
 
