@@ -45,7 +45,7 @@ export default function PrivacyEn() {
         </h2>
         <p>
           {SITE_NAME} may use cookies and the browser&apos;s local storage (localStorage) to store browsing
-          preferences — for example, whether the graph&apos;s 2.5D view is switched on or off — and cookies to display
+          preferences — for example, whether the graph&apos;s 2.5D view is switched on or off, or which countries you last compared in the Corruption Perceptions Index — and cookies to display
           advertisements. These preferences stay on your device only: they are not sent to any server or used to
           identify you. Advertising cookies are set by third parties, as described below.
         </p>

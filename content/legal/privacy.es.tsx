@@ -46,7 +46,7 @@ export default function PrivacyEs() {
         </h2>
         <p>
           {SITE_NAME} puede utilizar cookies y el almacenamiento local del navegador (localStorage) para guardar
-          preferencias de navegación — por ejemplo, si la vista 2.5D del grafo está activada o desactivada — y cookies
+          preferencias de navegación — por ejemplo, si la vista 2.5D del grafo está activada o desactivada, o qué países comparó por última vez en el Índice de Percepción de la Corrupción — y cookies
           para mostrar anuncios. Estas preferencias permanecen solo en su dispositivo: no se envían a ningún servidor ni
           se utilizan para identificarle. Las cookies de publicidad las establecen terceros, como se indica a
           continuación.
