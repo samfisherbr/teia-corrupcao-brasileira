@@ -43,6 +43,8 @@
   "overrides": {
     "@opennextjs/cloudflare": {
       "glob": "^14.0.6"
-    }
+    },
+    "ws": "^8.23.1",
+    "terser": "^5.51.4"
   }
 }
