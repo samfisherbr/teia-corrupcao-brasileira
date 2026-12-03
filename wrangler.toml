@@ -54,6 +54,13 @@ binding = "DB"
 database_name = "corruption_graph_db"
 database_id = "8ef78bfa-f668-40d9-8c30-d2db9dda631a"
 
+# Banco D1 do Índice de Percepção da Corrupção (env.CPI_DB), separado do
+# grafo. Schema em schema_cpi.sql.
+[[d1_databases]]
+binding = "CPI_DB"
+database_name = "cpi_db"
+database_id = "45a7bfb9-c7b2-4d23-9a6a-9eb2cfc952fd"
+
 # Logs persistentes (console.error de /api/graph etc.) em Workers → Logs.
 [observability]
 enabled = true

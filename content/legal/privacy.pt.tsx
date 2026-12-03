@@ -38,7 +38,7 @@ export default function PrivacyPt() {
         </h2>
         <p>
           A {SITE_NAME} pode usar cookies e o armazenamento local do navegador (localStorage) para guardar
-          preferências de navegação — por exemplo, se a visão 2.5D do grafo fica ligada ou desligada — e cookies para
+          preferências de navegação — por exemplo, se a visão 2.5D do grafo fica ligada ou desligada, ou quais países você comparou por último no Índice de Percepção da Corrupção — e cookies para
           exibir anúncios. Essas preferências ficam somente no seu aparelho: não são enviadas a nenhum servidor nem
           usadas para identificar você. Os cookies de publicidade são definidos por terceiros, conforme abaixo.
         </p>
