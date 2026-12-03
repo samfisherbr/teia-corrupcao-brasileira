@@ -12,6 +12,8 @@
 .mono { font-family: var(--font-mono); }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Nós do mapa: a seleção já é marcada pelo traço (.sel); sem o retângulo de foco do navegador. */
+svg.net .n:focus, svg.net .n:focus-visible { outline: none; }
 
 .wrap {
   max-width: 1280px;
@@ -124,7 +126,8 @@ svg.gantt .row:focus { outline: none; }
   .mapaside .selcard > * { flex: none; }
   .mapaside .selcard > .links { flex: 1 1 auto; }
 }
-.mapaside h2, .sec h2.sh { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.mapaside h2 { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.sec h2.sh { font: 700 28px/1.15 var(--font-display); margin: 0 0 12px; text-wrap: balance; }
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 26px; font-variant-numeric: tabular-nums; }
 .nums div { font: 800 44px/1 var(--font-display); }
 .nums small { display: block; font: italic 400 13px var(--font-sans); color: var(--ink2); margin-top: 4px; }
@@ -345,6 +348,8 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .mast .mdate { display: block; font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
   .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule);
     padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  /* Barra elevada: fundo mais claro que a página, sombra e fio de destaque. */
+  .tabbar { background: var(--fig); border-top: 2px solid var(--accent); box-shadow: 0 -6px 18px rgba(27, 25, 21, .16); }
   .tabbar a, .tabbar button { position: relative; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
     font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: none; border: 0; }
   .tabbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -380,6 +385,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .dek { font-size: 19px; }
   .pull .fig { font-size: 48px; }
   .dos h2 { font-size: 25px; margin-top: 32px; }
+  .sec h2.sh { font-size: 25px; }
   p.body { font-size: 18px; }
   p.body.first::first-letter { font-size: 58px; }
   .pager { grid-template-columns: 1fr; }
@@ -415,6 +421,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .shareline { display: flex; }
 }
 @media (max-width: 760px) {
+  .tocchips { background: var(--fig); border-bottom: 2px solid var(--accent); box-shadow: 0 6px 16px rgba(27, 25, 21, .14); }
   .dos h2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
 }
 /* Faixa acima da barra fixa (área do relógio/entalhe no celular): pintada com o fundo, para o texto não aparecer ali. */
