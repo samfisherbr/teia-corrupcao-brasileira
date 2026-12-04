@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useI18n } from '@/components/I18nProvider';
 import AdUnit from '@/components/site/AdUnit';
 import { ADSENSE_SLOTS } from '@/lib/site';
+import { useGlassLens } from '@/components/site/useGlassLens';
 
 export interface RailSection {
   id: string;
@@ -108,11 +109,13 @@ export function SectionChips({ sections }: { sections: RailSection[] }) {
   const { t } = useI18n();
   const cur = useCurrentSection(sections);
   const bar = useRef<HTMLElement>(null);
+  useGlassLens(bar, [cur]);
   useEffect(() => {
     bar.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [cur]);
   return (
     <nav className="tocchips" ref={bar} aria-label={t.news.dossier.tocLabel}>
+      <span className="lens" aria-hidden="true" />
       {sections.map((s) => (
         <button key={s.id} type="button" aria-current={cur === s.id} onClick={() => go(s.id)}>
           {s.label}

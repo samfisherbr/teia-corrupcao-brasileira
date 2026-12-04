@@ -8,6 +8,7 @@
  * ela selecionada (/?e=<id>).
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { useGlassLens } from './useGlassLens';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/components/I18nProvider';
@@ -106,9 +107,12 @@ export default function TabBar() {
   const section = sectionOf(path);
   const [searching, setSearching] = useState(false);
   const n = t.news.nav;
+  const bar = useRef<HTMLElement>(null);
+  useGlassLens(bar, [section, searching, path]);
   return (
     <>
-      <nav className="tabbar" aria-label={n.label}>
+      <nav className="tabbar" ref={bar} aria-label={n.label}>
+        <span className="lens" aria-hidden="true" />
         <Link href={href('/')} aria-current={section === 'home' && !searching ? 'page' : undefined}>
           {ICONS.map}
           {n.mapShort}
