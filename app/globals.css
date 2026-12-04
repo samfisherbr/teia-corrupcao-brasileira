@@ -45,6 +45,8 @@
   --shadow: 0 -8px 30px rgba(27, 25, 21, .18);
   --pill: #1b1915;        /* barras flutuantes do celular */
   --pill-ink: #a8a399;
+  --lens-h: 350;          /* matiz da lente de vidro: vermelho no tema claro */
+  --lens-ink: #fff1f2;
 
   /* Status jurídico do vínculo (linhas do mapa, barras, carimbos). Amarelo e
      laranja bem separados em matiz e claridade (antes eram difíceis de distinguir). */
@@ -74,7 +76,7 @@
     --bg: #111214; --fig: #18191c; --band: #202125; --ink: #e8e6e1; --ink2: #cfcdc7; --muted: #8b8a86;
     --rule: #4a4b52; --dot: #2e2f35; --accent: #c6f432; --on-accent: #111214; --hover: #c6f43214;
     --scrim: rgba(0, 0, 0, .5); --shadow: 0 -8px 30px rgba(0, 0, 0, .55);
-    --pill: #2a2c31; --pill-ink: #9a9893;
+    --pill: #2a2c31; --pill-ink: #9a9893; --lens-h: 90; --lens-ink: #f7fee7;
     --s-confirmed: #7c8ca3; --s-under_investigation: #f7dc5b; --s-convicted_appealing: #f2762e;
     --s-convicted_final: #ef4b55; --s-annulled: #a78bfa; --s-acquitted: #3fb68b;
     --n-scheme: #c6f432; --n-party: #e8e6e1;
@@ -88,7 +90,7 @@
   --bg: #111214; --fig: #18191c; --band: #202125; --ink: #e8e6e1; --ink2: #cfcdc7; --muted: #8b8a86;
   --rule: #4a4b52; --dot: #2e2f35; --accent: #c6f432; --on-accent: #111214; --hover: #c6f43214;
   --scrim: rgba(0, 0, 0, .5); --shadow: 0 -8px 30px rgba(0, 0, 0, .55);
-    --pill: #2a2c31; --pill-ink: #9a9893;
+    --pill: #2a2c31; --pill-ink: #9a9893; --lens-h: 90; --lens-ink: #f7fee7;
   --s-confirmed: #7c8ca3; --s-under_investigation: #f7dc5b; --s-convicted_appealing: #f2762e;
   --s-convicted_final: #ef4b55; --s-annulled: #a78bfa; --s-acquitted: #3fb68b;
   --n-scheme: #c6f432; --n-party: #e8e6e1;

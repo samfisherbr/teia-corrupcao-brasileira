@@ -355,7 +355,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .tabbar a, .tabbar button { position: relative; z-index: 3; height: 50px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
     font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: #bfbfbf; background: none; border: 0; }
   .tabbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-  .tabbar [aria-current="page"] { color: #f7fee7; }
+  .tabbar [aria-current="page"] { color: var(--lens-ink); }
   .tabbar .lens { height: 50px; top: 0; }
 
   .lead { padding-block: 16px; gap: 20px; }
@@ -427,7 +427,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
     background: rgba(26, 27, 30, 0.1); --glass: blur(3px) saturate(145%) brightness(0.3); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
     border: 1px solid rgba(255, 255, 255, 0.15); }
   .tocchips button { position: relative; z-index: 3; height: 36px; min-height: 0; padding: 0 10px; font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: #bfbfbf; border-radius: 999px; }
-  .tocchips button[aria-current="true"] { color: #f7fee7; box-shadow: none; }
+  .tocchips button[aria-current="true"] { color: var(--lens-ink); box-shadow: none; }
   .tocchips .lens { height: 36px; top: 0; }
   .dos h2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
 }
@@ -435,9 +435,9 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 .tabbar .lens, .tocchips .lens { position: absolute; left: 0; z-index: 2; pointer-events: none; width: var(--lens-w, 0); opacity: var(--lens-o, 0); transform: translateX(var(--lens-x, 0)); border-radius: 999px;
   background:
     radial-gradient(ellipse 88% 45% at 46% 5%, rgba(255, 255, 255, 0.2), transparent 74%),
-    radial-gradient(ellipse 80% 50% at 52% 96%, hsla(90, 92%, 76%, 0.30), transparent 74%),
-    linear-gradient(180deg, hsla(90, 86%, 68%, 0.34) 0%, hsla(90, 84%, 56%, 0.15) 50%, hsla(90, 82%, 48%, 0.24) 100%);
-  border: 1px solid hsla(90, 88%, 70%, 0.40); --glass: blur(5px) saturate(145%); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
+    radial-gradient(ellipse 80% 50% at 52% 96%, hsla(var(--lens-h), 92%, 76%, 0.30), transparent 74%),
+    linear-gradient(180deg, hsla(var(--lens-h), 86%, 68%, 0.34) 0%, hsla(var(--lens-h), 84%, 56%, 0.15) 50%, hsla(var(--lens-h), 82%, 48%, 0.24) 100%);
+  border: 1px solid hsla(var(--lens-h), 88%, 70%, 0.40); --glass: blur(5px) saturate(145%); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
 .tabbar.lens-ready .lens, .tocchips.lens-ready .lens { transition: transform .5s cubic-bezier(0.34, 1.46, 0.64, 1), width .5s cubic-bezier(0.34, 1.46, 0.64, 1), opacity .2s; }
 @media (prefers-reduced-motion: reduce) { .tabbar .lens, .tocchips .lens { transition: none !important; } }
 /* Faixa acima da barra fixa (área do relógio/entalhe no celular): pintada com o fundo, para o texto não aparecer ali. */
