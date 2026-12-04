@@ -350,10 +350,10 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
     padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   /* Vidro esfumaçado + lente deslizante (ajustado no tuner). */
   .tabbar { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 0; border-radius: 999px; overflow: hidden;
-    background: rgba(26, 27, 30, 0.1); --glass: blur(3px) saturate(145%) brightness(0.3); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
-    border: 1px solid rgba(255, 255, 255, 0.15); }
+    background: var(--dock-bg); --glass: var(--dock-filter); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+    border: 1px solid var(--dock-edge); }
   .tabbar a, .tabbar button { position: relative; z-index: 3; height: 50px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
-    font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: #bfbfbf; background: none; border: 0; }
+    font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: var(--dock-ink); background: none; border: 0; }
   .tabbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
   .tabbar [aria-current="page"] { color: var(--lens-ink); }
   .tabbar .lens { height: 50px; top: 0; }
@@ -424,9 +424,9 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 }
 @media (max-width: 760px) {
   .tocchips { top: calc(env(safe-area-inset-top, 0px) + 8px); margin-block: 8px; padding: 0; gap: 0; border-radius: 999px;
-    background: rgba(26, 27, 30, 0.1); --glass: blur(3px) saturate(145%) brightness(0.3); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
-    border: 1px solid rgba(255, 255, 255, 0.15); }
-  .tocchips button { position: relative; z-index: 3; height: 36px; min-height: 0; padding: 0 10px; font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: #bfbfbf; border-radius: 999px; }
+    background: var(--dock-bg); --glass: var(--dock-filter); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+    border: 1px solid var(--dock-edge); }
+  .tocchips button { position: relative; z-index: 3; height: 36px; min-height: 0; padding: 0 10px; font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0; color: var(--dock-ink); border-radius: 999px; }
   .tocchips button[aria-current="true"] { color: var(--lens-ink); box-shadow: none; }
   .tocchips .lens { height: 36px; top: 0; }
   .dos h2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
