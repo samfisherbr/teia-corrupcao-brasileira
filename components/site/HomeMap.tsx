@@ -331,7 +331,7 @@ export default function HomeMap({ totals }: HomeMapProps) {
                 </li>
               ))}
             </ul>
-            <h2>{tm.readTitle}</h2>
+            <h2 className="sh">{tm.readTitle}</h2>
             <p className="read">{tm.readShort}</p>
             <Link className="more-link" href={href('/como-ler')}>
               {tm.methodLink}

@@ -127,7 +127,7 @@ svg.gantt .row:focus { outline: none; }
   .mapaside .selcard > .links { flex: 1 1 auto; }
 }
 .mapaside h2 { font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--ink); }
-.sec h2.sh { font: 700 28px/1.15 var(--font-display); margin: 0 0 12px; text-wrap: balance; }
+.sec h2.sh, .mapaside h2.sh { font: 700 28px/1.15 var(--font-display); text-transform: none; letter-spacing: normal; border: 0; padding: 0; margin: 0 0 12px; text-wrap: balance; }
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 26px; font-variant-numeric: tabular-nums; }
 .nums div { font: 800 44px/1 var(--font-display); }
 .nums small { display: block; font: italic 400 13px var(--font-sans); color: var(--ink2); margin-top: 4px; }
@@ -384,7 +384,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .dek { font-size: 19px; }
   .pull .fig { font-size: 48px; }
   .dos h2 { font-size: 25px; margin-top: 32px; }
-  .sec h2.sh { font-size: 25px; }
+  .sec h2.sh, .mapaside h2.sh { font-size: 25px; }
   p.body { font-size: 18px; }
   p.body.first::first-letter { font-size: 58px; }
   .pager { grid-template-columns: 1fr; }
