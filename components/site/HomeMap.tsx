@@ -940,7 +940,11 @@ function Network({
       <div className="zoombtns">
         <button type="button" data-zoom="in" aria-label={t.news.map.zoomIn}>+</button>
         <button type="button" data-zoom="out" aria-label={t.news.map.zoomOut}>−</button>
-        <button type="button" data-zoom="reset" aria-label={t.news.map.recenter} style={{ fontSize: 13 }}>⤢</button>
+        <button type="button" data-zoom="reset" aria-label={t.news.map.recenter}>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" aria-hidden="true" focusable="false" style={{ display: 'block', margin: '0 auto' }}>
+            <path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4" />
+          </svg>
+        </button>
       </div>
     </>
   );
