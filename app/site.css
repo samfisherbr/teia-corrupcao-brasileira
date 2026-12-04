@@ -350,11 +350,11 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
     padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   /* Pílula flutuante de alto contraste; a aba ativa é uma cápsula de destaque. */
   /* PREVIEW: vidro esfumaçado + lente lima (Pill.css). */
-  .tabbar { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 0; background: rgba(26, 27, 30, 0.15); backdrop-filter: blur(7px) saturate(150%) brightness(0.50); -webkit-backdrop-filter: blur(7px) saturate(150%) brightness(0.50); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; color: #BFBFBF; }
+  .tabbar { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 0; background: rgba(26, 27, 30, 0.43); backdrop-filter: blur(8px) saturate(145%) brightness(0.50); -webkit-backdrop-filter: blur(8px) saturate(145%) brightness(0.50); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; color: #BFBFBF; }
   .tabbar a, .tabbar button { position: relative; height: 50px; margin: 4px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
     font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--pill-ink); background: none; border: 0; }
   .tabbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-  .tabbar [aria-current="page"] { background: radial-gradient(ellipse 88% 45% at 46% 5%, rgba(255, 255, 255, 0.35), transparent 74%), radial-gradient(ellipse 80% 50% at 52% 96%, hsla(90, 92%, 76%, 0.30), transparent 74%), linear-gradient(180deg, hsla(90, 86%, 68%, 0.34) 0%, hsla(90, 84%, 56%, 0.22) 50%, hsla(90, 82%, 48%, 0.35) 100%); border: 1px solid hsla(90, 88%, 70%, 0.40); color: #f7fee7; box-shadow: none; }
+  .tabbar [aria-current="page"] { background: radial-gradient(ellipse 88% 45% at 46% 5%, rgba(255, 255, 255, 0.35), transparent 74%), radial-gradient(ellipse 80% 50% at 52% 96%, hsla(90, 92%, 76%, 0.30), transparent 74%), linear-gradient(180deg, hsla(90, 86%, 68%, 0.34) 0%, hsla(90, 84%, 56%, 0.22) 50%, hsla(90, 82%, 48%, 0.35) 100%); border: 1px solid hsla(90, 88%, 70%, 0.40); backdrop-filter: blur(0px) saturate(145%); color: #f7fee7; box-shadow: none; }
   .tabbar a, .tabbar button { color: #BFBFBF; font-weight: 600; transition: background .5s cubic-bezier(0.34, 1.46, 0.64, 1); }
 
   .lead { padding-block: 16px; gap: 20px; }
@@ -422,9 +422,9 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .shareline { display: flex; }
 }
 @media (max-width: 760px) {
-  .tocchips { top: calc(env(safe-area-inset-top, 0px) + 8px); margin-block: 8px; padding: 4px; background: rgba(26, 27, 30, 0.15); backdrop-filter: blur(7px) saturate(150%) brightness(0.50); -webkit-backdrop-filter: blur(7px) saturate(150%) brightness(0.50); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; }
+  .tocchips { top: calc(env(safe-area-inset-top, 0px) + 8px); margin-block: 8px; padding: 4px; background: rgba(26, 27, 30, 0.43); backdrop-filter: blur(8px) saturate(145%) brightness(0.50); -webkit-backdrop-filter: blur(8px) saturate(145%) brightness(0.50); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; }
   .tocchips button { color: #BFBFBF; font-weight: 600; border-radius: 999px; }
-  .tocchips button[aria-current="true"] { background: radial-gradient(ellipse 88% 45% at 46% 5%, rgba(255, 255, 255, 0.35), transparent 74%), radial-gradient(ellipse 80% 50% at 52% 96%, hsla(90, 92%, 76%, 0.30), transparent 74%), linear-gradient(180deg, hsla(90, 86%, 68%, 0.34) 0%, hsla(90, 84%, 56%, 0.22) 50%, hsla(90, 82%, 48%, 0.35) 100%); border: 1px solid hsla(90, 88%, 70%, 0.40); color: #f7fee7; box-shadow: none; }
+  .tocchips button[aria-current="true"] { background: radial-gradient(ellipse 88% 45% at 46% 5%, rgba(255, 255, 255, 0.35), transparent 74%), radial-gradient(ellipse 80% 50% at 52% 96%, hsla(90, 92%, 76%, 0.30), transparent 74%), linear-gradient(180deg, hsla(90, 86%, 68%, 0.34) 0%, hsla(90, 84%, 56%, 0.22) 50%, hsla(90, 82%, 48%, 0.35) 100%); border: 1px solid hsla(90, 88%, 70%, 0.40); backdrop-filter: blur(0px) saturate(145%); color: #f7fee7; box-shadow: none; }
   .dos h2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 60px); }
 }
 /* Faixa acima da barra fixa (área do relógio/entalhe no celular): pintada com o fundo, para o texto não aparecer ali. */
