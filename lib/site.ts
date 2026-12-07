@@ -63,6 +63,12 @@ export const ADSENSE_SLOTS = {
    * NEXT_PUBLIC_ADSENSE_SLOT_HOW_TO_READ. Vazio = sem anúncio.
    */
   howToRead: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOW_TO_READ?.trim() || '',
+  /**
+   * Bloco de display da página Infográficos: coluna esquerda (telas largas) ou
+   * depois da primeira figura (celular). DISPLAY RESPONSIVO, em
+   * NEXT_PUBLIC_ADSENSE_SLOT_INFOGRAPHICS. Vazio = sem anúncio.
+   */
+  infographics: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFOGRAPHICS?.trim() || '',
 } as const;
 
 /** Chave do localStorage com o tema escolhido ("light" | "dark"; ausente = automático). */

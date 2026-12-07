@@ -4,7 +4,7 @@ import type { NewsMessages } from './news.pt';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const newsEs: NewsMessages = {
-  nav: { label: 'Secciones', map: 'El mapa', mapShort: 'Mapa', dossiers: 'Dosieres', howToRead: 'Cómo leer', search: 'Buscar' },
+  nav: { label: 'Secciones', map: 'El mapa', mapShort: 'Mapa', dossiers: 'Dosieres', infographics: 'Infografías', infographicsShort: 'Gráficos', howToRead: 'Cómo leer', search: 'Buscar' },
   edition: (date) => `Edición del ${date}`,
   theme: { label: 'Tema', auto: 'automático', light: 'claro', dark: 'oscuro' },
   mastSub: 'Un archivo público de las tramas de corrupción en Brasil, de 1989 a hoy, con la situación judicial de cada vínculo.',
@@ -14,8 +14,6 @@ export const newsEs: NewsMessages = {
   },
   map: {
     fig: 'Fig. 1',
-    network: 'Red',
-    timeline: 'Línea de tiempo',
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     zoomLevel: 'Nivel de zoom',
@@ -26,11 +24,7 @@ export const newsEs: NewsMessages = {
     loadFailed: 'No se pudo cargar el mapa. Recarga la página en unos instantes.',
     captionNet:
       'Los círculos destacados son las tramas; a su alrededor están las personas, empresas y partidos documentados en cada una. La forma indica el tipo y el color de la línea, la fase judicial del vínculo. Arrastra para mover, usa la rueda (o pellizca) para acercar y haz clic en un elemento para ver sus vínculos.',
-    captionTimeline:
-      'Cada barra va del inicio documentado de la trama al primer acto oficial público (o al fin documentado) y se divide según la situación judicial de los vínculos. Al fondo, los mandatos presidenciales. Haz clic en una barra para abrir el dosier.',
     netAria: (n, l) => `Red con ${n} entidades y ${l} vínculos`,
-    timelineAria: 'Línea de tiempo de las tramas',
-    noDates: (n) => plural(n, 'trama sin fechas', 'tramas sin fechas'),
     touchHint: 'Arrastra, pellizca o toca un elemento',
     links: (n) => plural(n, 'vínculo', 'vínculos'),
     entities: (n) => plural(n, 'entidad', 'entidades'),
@@ -155,10 +149,140 @@ export const newsEs: NewsMessages = {
       'El inicio es cuando la trama empezó a operar, según la documentación. El fin es cuando la actividad se detuvo o, sin esa fecha, el primer acto oficial público: operación, detención, comisión de investigación, resolución judicial o informe de un órgano de control. Un reportaje por sí solo no cuenta.',
     useTitle: 'Cómo usar el mapa',
     useBody:
-      'Haz clic (o toca) un elemento para destacar sus vínculos y leer, al lado, el papel de cada implicado, la situación judicial y el año. La leyenda de situación filtra las líneas; la búsqueda lleva directamente a una persona, empresa, partido o trama; y la pestaña Línea de tiempo muestra las tramas en orden cronológico sobre los mandatos presidenciales.',
+      'Haz clic (o toca) un elemento para destacar sus vínculos y leer, al lado, el papel de cada implicado, la situación judicial y el año. La leyenda de situación filtra las líneas; la búsqueda lleva directamente a una persona, empresa, partido o trama. La página Infografías muestra las tramas en orden cronológico sobre los mandatos presidenciales, junto con otras lecturas de los mismos datos.',
     figCaption: 'Las formas usadas en el mapa y en las figuras de los dosieres.',
     backToMap: '← Volver al mapa',
   },
+  infographics: {
+    metaTitle: 'Infografías',
+    metaDescription:
+      'Las tramas de corrupción de Brasil en gráficos: partidos, tipos de vínculo, montos, quién está en cada caso, del nombre a la condena, quién une los casos y cuánto tiempo operó cada trama.',
+    title: 'Infografías',
+    dek: 'Los mismos datos del mapa, contados de otras formas: del panorama general al detalle de cada caso. Las cifras se recalculan con cada actualización de la base.',
+    tocLabel: 'Infografías de esta página',
+    loading: 'Cargando los datos…',
+    loadFailed: 'No se pudieron cargar los datos. Recarga la página en unos instantes.',
+    open: 'Abrir dosier',
+    close: 'Cerrar',
+    sortLabel: 'Ordenar',
+    sortStart: 'Inicio',
+    sortName: 'A–Z',
+    filterLabel: 'Tipos mostrados',
+    fig: (n) => `Fig. ${n}`,
+    overview: {
+      title: 'Visión general y ranking de partidos',
+      intro:
+        'El tamaño del archivo y las siglas que más aparecen en él. La barra suma los vínculos del partido y de sus políticos; al lado, cuántas tramas alcanza la sigla.',
+      volume: 'monto registrado',
+      volumeNote: 'Suma de los montos en reales citados en los vínculos (o, sin ellos, en el dosier). Los montos en dólares van aparte.',
+      schemes: 'tramas',
+      entities: 'entidades',
+      links: 'vínculos',
+      politicians: (n) => plural(n, 'político', 'políticos'),
+      inSchemes: (n) => plural(n, 'trama', 'tramas'),
+      linksCount: (n) => plural(n, 'vínculo', 'vínculos'),
+      empty: 'Ningún partido con vínculos registrados.',
+      caption:
+        'Más vínculos no significa más culpa: los partidos grandes tienen más afiliados citados. Consulta la situación judicial de cada vínculo en los dosieres.',
+    },
+    flow: {
+      title: 'Los tipos de vínculo y su situación judicial',
+      intro:
+        'Cada vínculo del mapa es una transacción (soborno, transferencia), un contrato o licitación, o un proceso o investigación. La barra muestra en qué etapa judicial está cada grupo.',
+      types: {
+        transaction: 'Transacciones y sobornos',
+        contract: 'Contratos y licitaciones',
+        process: 'Procesos e investigaciones',
+      },
+      untyped: (n) => plural(n, 'vínculo sin tipo registrado', 'vínculos sin tipo registrado'),
+    },
+    money: {
+      title: 'Cuánto dinero movió cada trama',
+      intro:
+        'Cada caja es una trama; el área es proporcional a la raíz del monto (así las pequeñas no desaparecen junto a una de miles de millones). Haz clic en una caja para abrir el dosier.',
+      total: 'Total en reales',
+      empty: 'Ninguna trama con monto registrado.',
+      other: 'Montos en dólares',
+      pending: 'Monto por determinar',
+    },
+    who: {
+      title: 'Quién está en cada trama',
+      intro: 'Personas, empresas y partidos vinculados directamente a cada trama, por tipo. Haz clic en una barra para ver los nombres.',
+      sortSize: 'Tamaño',
+      viewLabel: 'Escala',
+      absolute: 'N.º de entidades',
+      normalized: '100%',
+      none: 'Ninguna entidad vinculada.',
+    },
+    funnel: {
+      title: 'Del nombre a la condena',
+      intro:
+        'Cada unidad es una persona o empresa en un caso. La situación actual es la del registro fechado más reciente. Haz clic en una etapa para ver quién está en ella.',
+      unit: (total, distinct) => `${total} participaciones · ${distinct} personas y empresas distintas`,
+      stages: {
+        named: 'Citados en un caso',
+        investigated: 'Investigados, acusados o juzgados',
+        convicted: 'Condenados en algún momento',
+        standing: 'Condena aún vigente',
+        final: 'Condena firme (sin recurso)',
+      },
+      restTitle: 'Dónde está el resto hoy',
+      rest: {
+        under_investigation: 'Aún bajo investigación',
+        acquitted: 'Terminaron en absolución',
+        annulled: 'Condena anulada',
+      },
+      ofNamed: (pct) => `${pct}% de los citados`,
+      who: (n) => plural(n, 'participación', 'participaciones'),
+      footnote: 'Empresas incluye organismos públicos (bancos, ministerios) registrados como canal o víctima. Los partidos quedan fuera.',
+    },
+    bridges: {
+      title: 'Quién une los casos',
+      intro:
+        'Personas, empresas y partidos que aparecen en dos o más tramas, de los que unen más casos a los que unen menos. Cada etiqueta es una trama, en orden cronológico; el color del borde es la situación judicial del vínculo en ese caso.',
+      cases: (n) => plural(n, 'caso', 'casos'),
+      more: (n) => `Mostrar ${n} más`,
+      less: 'Mostrar menos',
+      empty: 'Ninguna entidad aparece en más de una trama con los filtros elegidos.',
+    },
+    matrix: {
+      title: 'Casos con implicados en común',
+      intro:
+        'Cada fila y cada columna es una trama; cuanto más oscura la casilla, más implicados comparten los dos casos. Las tramas están ordenadas para que los grupos de casos conectados queden juntos, cerca de la diagonal. Pasa el ratón (o toca) una casilla para ver los nombres.',
+      withParties: 'Contar partidos',
+      shared: (n) => plural(n, 'implicado en común', 'implicados en común'),
+      hint: 'Toca una casilla para ver qué tienen en común los dos casos.',
+      scale: 'Implicados en común',
+      aria: (n) => `Matriz con ${n} tramas y los implicados que tienen en común`,
+      andMore: (n) => `y ${n} más`,
+    },
+    timeline: {
+      title: 'Cuánto tiempo operó cada trama',
+      intro:
+        'Barra = años de operación, dividida por la situación judicial de los vínculos · discontinua = intervalo entre el fin de la actividad y su descubrimiento · marcador = lo que detuvo o destapó la trama. Al fondo, los mandatos presidenciales. Haz clic en una fila para ver las fechas y quién era presidente.',
+      presidents: 'Presidente',
+      sortDuration: 'Duración',
+      zoomIn: 'Ampliar',
+      zoomOut: 'Reducir',
+      years: (n) => (n < 1 ? '< 1 año' : `${Math.round(n)} ${Math.round(n) === 1 ? 'año' : 'años'}`),
+      legendHatched: 'Inicio rayado: acto que hizo posible la trama (primer acto sin fecha)',
+      legendGap: 'Hasta el descubrimiento',
+      markers: {
+        documented_end: 'Fin documentado',
+        police_investigation: 'Policía / Fiscalía',
+        parliamentary_inquiry: 'Comisión de investigación (CPI)',
+        oversight: 'Órgano de control',
+        court_ruling: 'Decisión judicial',
+      },
+      started: 'Inicio',
+      ended: 'Fin',
+      exposed: 'Descubierta',
+      inOffice: 'Presidente al inicio',
+      noDates: (n) => plural(n, 'trama aún sin fechas', 'tramas aún sin fechas'),
+      aria: 'Línea de tiempo de las tramas',
+    },
+  },
+
   search: {
     title: 'Buscar',
     intro: 'Tramas, políticos, partidos, empresas y operadores.',

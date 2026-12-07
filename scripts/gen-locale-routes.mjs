@@ -72,6 +72,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   'page.tsx': dynamicPage('home', 'homeMetadata', 'HomeView'),
   'about/page.tsx': staticPage('about', 'aboutMetadata', 'AboutView'),
   'como-ler/page.tsx': dynamicPage('how-to-read', 'howToReadMetadata', 'HowToReadView'),
+  'infograficos/page.tsx': dynamicPage('infographics', 'infographicsMetadata', 'InfographicsView'),
   'terms/page.tsx': staticPage('terms', 'termsMetadata', 'TermsView'),
   'privacy/page.tsx': staticPage('privacy', 'privacyMetadata', 'PrivacyView'),
   'correcoes/page.tsx': dynamicPage('corrections', 'correctionsMetadata', 'CorrectionsView'),
