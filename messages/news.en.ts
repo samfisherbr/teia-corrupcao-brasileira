@@ -4,7 +4,7 @@ import type { NewsMessages } from './news.pt';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const newsEn: NewsMessages = {
-  nav: { label: 'Sections', map: 'The map', mapShort: 'Map', dossiers: 'Dossiers', howToRead: 'How to read', search: 'Search' },
+  nav: { label: 'Sections', map: 'The map', mapShort: 'Map', dossiers: 'Dossiers', infographics: 'Infographics', infographicsShort: 'Charts', howToRead: 'How to read', search: 'Search' },
   edition: (date) => `Edition of ${date}`,
   theme: { label: 'Theme', auto: 'auto', light: 'light', dark: 'dark' },
   mastSub: 'A public archive of corruption schemes in Brazil, from 1989 to today, with the legal status of every link.',
@@ -14,8 +14,6 @@ export const newsEn: NewsMessages = {
   },
   map: {
     fig: 'Fig. 1',
-    network: 'Network',
-    timeline: 'Timeline',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     zoomLevel: 'Zoom level',
@@ -26,11 +24,7 @@ export const newsEn: NewsMessages = {
     loadFailed: 'The map could not be loaded. Reload the page in a moment.',
     captionNet:
       'The highlighted circles are the schemes; around them are the people, companies and parties documented in each one. The shape shows the type and the line colour the legal stage of the link. Drag to move, use the wheel (or pinch) to zoom and click an element to see its links.',
-    captionTimeline:
-      'Each bar runs from the documented start of the scheme to the first public official act (or the documented end) and is split by the legal status of its links. Presidential terms are shaded behind. Click a bar to open the dossier.',
     netAria: (n, l) => `Network with ${n} entities and ${l} links`,
-    timelineAria: 'Timeline of the schemes',
-    noDates: (n) => plural(n, 'scheme without dates', 'schemes without dates'),
     touchHint: 'Drag, pinch or tap an element',
     links: (n) => plural(n, 'link', 'links'),
     entities: (n) => plural(n, 'entity', 'entities'),
@@ -155,10 +149,140 @@ export const newsEn: NewsMessages = {
       'The start is when the scheme began operating, according to the documentation. The end is when the activity stopped or, without that date, the first public official act: a police operation, an arrest, a congressional inquiry, a court ruling or an oversight report. A news report alone does not count.',
     useTitle: 'Using the map',
     useBody:
-      'Click (or tap) an element to highlight its links and read, alongside, the role of each person involved, the legal status and the year. The status legend filters the lines; search jumps straight to a person, company, party or scheme; and the Timeline tab shows the schemes in chronological order over the presidential terms.',
+      'Click (or tap) an element to highlight its links and read, alongside, the role of each person involved, the legal status and the year. The status legend filters the lines; search jumps straight to a person, company, party or scheme. The Infographics page shows the schemes in chronological order over the presidential terms, along with other views of the same data.',
     figCaption: 'The shapes used on the map and in the dossier figures.',
     backToMap: '← Back to the map',
   },
+  infographics: {
+    metaTitle: 'Infographics',
+    metaDescription:
+      "Brazil's corruption schemes in charts: parties, types of link, amounts, who is in each case, from being named to being convicted, who links the cases and how long each scheme ran.",
+    title: 'Infographics',
+    dek: 'The same data as the map, told in other ways: from the overall picture to the detail of each case. The figures are recalculated whenever the database is updated.',
+    tocLabel: 'Infographics on this page',
+    loading: 'Loading the data…',
+    loadFailed: 'The data could not be loaded. Reload the page in a moment.',
+    open: 'Open dossier',
+    close: 'Close',
+    sortLabel: 'Sort',
+    sortStart: 'Start',
+    sortName: 'A–Z',
+    filterLabel: 'Types shown',
+    fig: (n) => `Fig. ${n}`,
+    overview: {
+      title: 'Overview and party ranking',
+      intro:
+        'The size of the archive and the parties that appear in it most. The bar adds up the links of the party and of its politicians; alongside, how many schemes the party reaches.',
+      volume: 'amount mapped',
+      volumeNote: 'Sum of the amounts in reais cited in the links (or, without them, in the dossier). Dollar amounts are kept separate.',
+      schemes: 'schemes',
+      entities: 'entities',
+      links: 'links',
+      politicians: (n) => plural(n, 'politician', 'politicians'),
+      inSchemes: (n) => plural(n, 'scheme', 'schemes'),
+      linksCount: (n) => plural(n, 'link', 'links'),
+      empty: 'No party with links on record.',
+      caption:
+        'More links does not mean more guilt: large parties have more members named. See the legal status of each link in the dossiers.',
+    },
+    flow: {
+      title: 'Types of link and their legal status',
+      intro:
+        'Every link on the map is a transaction (a bribe, a transfer), a contract or tender, or a proceeding or investigation. The bar shows what legal stage each group has reached.',
+      types: {
+        transaction: 'Transactions and bribes',
+        contract: 'Contracts and tenders',
+        process: 'Proceedings and investigations',
+      },
+      untyped: (n) => plural(n, 'link with no type recorded', 'links with no type recorded'),
+    },
+    money: {
+      title: 'How much money each scheme moved',
+      intro:
+        "Each box is a scheme; its area is proportional to the square root of the amount (so the small ones don't vanish beside one worth billions). Click a box to open the dossier.",
+      total: 'Total in reais',
+      empty: 'No scheme with an amount on record.',
+      other: 'Amounts in dollars',
+      pending: 'Amount still being established',
+    },
+    who: {
+      title: 'Who is in each scheme',
+      intro: 'People, companies and parties linked directly to each scheme, by type. Click a bar to see the names.',
+      sortSize: 'Size',
+      viewLabel: 'Scale',
+      absolute: 'No. of entities',
+      normalized: '100%',
+      none: 'No linked entities.',
+    },
+    funnel: {
+      title: 'From being named to being convicted',
+      intro:
+        'Each unit is one person or company in one case. Current status is that of the latest dated record. Click a stage to see who is in it.',
+      unit: (total, distinct) => `${total} involvements · ${distinct} distinct people and companies`,
+      stages: {
+        named: 'Named in a case',
+        investigated: 'Investigated, charged or tried',
+        convicted: 'Convicted at some point',
+        standing: 'Conviction still standing',
+        final: 'Final conviction (no appeal left)',
+      },
+      restTitle: 'Where the rest stand today',
+      rest: {
+        under_investigation: 'Still under investigation',
+        acquitted: 'Ended in acquittal',
+        annulled: 'Conviction annulled',
+      },
+      ofNamed: (pct) => `${pct}% of those named`,
+      who: (n) => plural(n, 'involvement', 'involvements'),
+      footnote: 'Companies includes state bodies (banks, ministries) recorded as the channel or the victim. Parties are left out.',
+    },
+    bridges: {
+      title: 'Who links the cases',
+      intro:
+        'People, companies and parties that appear in two or more schemes, from those that link the most cases to those that link the fewest. Each tag is a scheme, in chronological order; the border colour is the legal status of the link in that case.',
+      cases: (n) => plural(n, 'case', 'cases'),
+      more: (n) => `Show ${n} more`,
+      less: 'Show fewer',
+      empty: 'No entity appears in more than one scheme with the filters chosen.',
+    },
+    matrix: {
+      title: 'Cases with people in common',
+      intro:
+        'Each row and each column is a scheme; the darker the cell, the more people and companies the two cases share. Schemes are ordered so that groups of connected cases sit together, near the diagonal. Hover over (or tap) a cell to see the names.',
+      withParties: 'Count parties',
+      shared: (n) => plural(n, 'shared entity', 'shared entities'),
+      hint: 'Tap a cell to see what the two cases have in common.',
+      scale: 'Shared entities',
+      aria: (n) => `Matrix of ${n} schemes and the entities they have in common`,
+      andMore: (n) => `and ${n} more`,
+    },
+    timeline: {
+      title: 'How long each scheme ran',
+      intro:
+        'Bar = years of operation, split by the legal status of the links · dashed = gap between the end of activity and its exposure · marker = what stopped or exposed the scheme. In the background, the presidential terms. Click a row to see the dates and who was president.',
+      presidents: 'President',
+      sortDuration: 'Duration',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      years: (n) => (n < 1 ? '< 1 yr' : `${Math.round(n)} ${Math.round(n) === 1 ? 'yr' : 'yrs'}`),
+      legendHatched: 'Hatched start: the act that made the scheme possible (first act not dated)',
+      legendGap: 'Until exposure',
+      markers: {
+        documented_end: 'Documented end',
+        police_investigation: 'Police / prosecutors',
+        parliamentary_inquiry: 'Congressional inquiry (CPI)',
+        oversight: 'Oversight body',
+        court_ruling: 'Court ruling',
+      },
+      started: 'Start',
+      ended: 'End',
+      exposed: 'Exposed',
+      inOffice: 'President at the start',
+      noDates: (n) => plural(n, 'scheme not yet dated', 'schemes not yet dated'),
+      aria: 'Timeline of the schemes',
+    },
+  },
+
   search: {
     title: 'Search',
     intro: 'Schemes, politicians, parties, companies and operators.',

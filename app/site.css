@@ -16,7 +16,7 @@ a { color: inherit; }
 svg.net .n:focus, svg.net .n:focus-visible { outline: none; }
 
 .wrap {
-  max-width: 1280px;
+  max-width: 1440px;
   margin-inline: auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -346,7 +346,7 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
   .mast h1 { font-size: 44px; }
   .mast p { font-size: 16px; }
   .mast .mdate { display: block; font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
-  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule);
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule);
     padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   /* Vidro esfumaçado + lente deslizante (ajustado no tuner). */
   .tabbar { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 0; border-radius: 999px; overflow: hidden;
@@ -465,4 +465,182 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .cpi-grid { grid-template-columns: minmax(0, 1fr); }
   .cpi-panel { border-right: 0; padding-right: 0; }
   .cpi-grid svg text { font-size: 22px; }
+}
+
+/* ============================ Infográficos (/infograficos) ============================
+ * views/infographics.tsx + components/infographics/*. Mesma página de "Como ler"
+ * (.dpage com o menu à esquerda), sem a coluna da direita (.dpage.wide).
+ * Tons de "calor" (treemap, matriz): mistura da cor de destaque com o fundo da
+ * figura, na proporção --heat (definida em cada elemento).
+ */
+.dpage.wide { grid-template-columns: 190px minmax(0, 1fr); }
+.infog > section { margin-bottom: 44px; }
+.infog > section > h2 { margin-top: 0; }
+.infog .dek { max-width: 760px; }
+.infog p.body { max-width: 760px; }
+.igfig { margin: 6px 0 0; border: 1px solid var(--rule); background: var(--fig); position: relative; min-width: 0; }
+.igbody { padding: 18px 18px 16px; min-width: 0; }
+.ig-ph { min-height: 160px; display: grid; place-items: center; font-style: italic; color: var(--muted); margin: 0; }
+.iglab { font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-right: 6px; }
+.igh3 { font: 700 20px/1.2 var(--font-display); margin: 26px 0 10px; }
+.igtools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-bottom: 16px; }
+.igseg { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.igseg button { font: 500 11px var(--font-mono); border: 1px solid var(--ink); padding: 5px 9px; background: var(--bg); color: var(--ink); min-height: 30px; min-width: 30px; }
+.igseg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.igseg button:hover:not([aria-pressed="true"]):not(:disabled) { background: var(--band); }
+.igseg button:disabled { opacity: .35; }
+.igtypes { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.igtypes button { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--font-sans); border: 1px solid var(--dot); background: var(--bg); color: var(--ink); padding: 4px 9px; min-height: 30px; }
+.igtypes button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.igtypes svg, .members svg { width: 14px; height: 14px; flex: none; vertical-align: -2px; }
+.igcheck { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+.igcheck input { accent-color: var(--accent); width: 16px; height: 16px; }
+.members { background: var(--band); padding: 12px 14px; margin: 6px 0 10px; font-size: 15px; line-height: 1.45; list-style: none; }
+.members p { margin: 0 0 8px; }
+.members > .iglab { display: block; margin-bottom: 4px; }
+.members button.more-link { background: none; border: 0; padding: 0; cursor: pointer; }
+.igcardtitle { display: block; font: 700 19px var(--font-display); margin-bottom: 6px; }
+.igpicked { margin: 14px 0 0; }
+
+/* Segmentos por tipo de entidade (mesmas cores e hachura das formas do mapa). */
+.stack { display: flex; height: 100%; min-width: 2px; transition: width .4s; }
+.tseg { flex-basis: 0; min-width: 3px; display: flex; align-items: center; justify-content: center; font: 600 10px var(--font-mono); font-style: normal; overflow: hidden; color: var(--ink); border-right: 1px solid var(--fig); }
+.tseg:last-child { border-right: 0; }
+.t-party { background: var(--n-party); color: var(--bg); }
+.t-politician { background: var(--n-politician-fill); box-shadow: inset 0 0 0 1px var(--n-politician-ring); }
+.t-company { background: repeating-linear-gradient(45deg, var(--n-company-fill) 0 3px, color-mix(in srgb, var(--n-company-ring) 45%, var(--n-company-fill)) 3px 4px); box-shadow: inset 0 0 0 1px var(--n-company-ring); }
+.t-operator { background: var(--n-operator-fill); box-shadow: inset 0 0 0 1px var(--n-operator-ring); }
+@media (prefers-reduced-motion: reduce) { .stack { transition: none; } }
+
+/* Fig. 1 — números e ranking de partidos */
+.ignums { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--dot); }
+.ignums div { font-size: clamp(28px, 3.4vw, 44px); }
+.igbars, .igflow, .igwho, .igfunnel, .igbridges { list-style: none; margin: 0; padding: 0; }
+.igbars li { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) 44px; gap: 12px; align-items: center; padding: 5px 0; border-bottom: 1px dotted var(--dot); }
+.igbars .lab b { font: 700 15px var(--font-mono); }
+.igbars .lab small, .igflow .lab small, .igbridges small { display: block; font: italic 13px var(--font-sans); color: var(--ink2); }
+.igbars .track { height: 14px; }
+.igbars .track i { display: block; height: 100%; background: var(--n-party); }
+.igbars .val, .igwho .val { font: 500 13px var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Fig. 2 — tipos de vínculo */
+.igflow li { display: grid; grid-template-columns: minmax(170px, 240px) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dotted var(--dot); }
+.igflow .lab b { font: 600 17px var(--font-display); }
+.igflow .track > span { display: block; }
+.igsbar { display: flex; height: 22px; border: 1px solid var(--ink); }
+.igsbar i { display: block; }
+.igleg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; margin-top: 16px; }
+.igleg.inline { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 14px; }
+.igleg.inline .row { border: 0; padding: 0; width: auto; }
+
+/* Fig. 3 — treemap de valores */
+.igtree { position: relative; width: 100%; }
+.igtree a { position: absolute; box-sizing: border-box; padding: 6px 7px; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; overflow: hidden; text-decoration: none; color: var(--ink);
+  background: color-mix(in srgb, var(--accent) var(--heat, 20%), var(--fig)); border: 1px solid var(--fig); text-shadow: 0 0 3px var(--fig), 0 0 2px var(--fig); }
+.igtree a:hover, .igtree a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 1; }
+.igtree span { font: 600 12px/1.2 var(--font-display); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.igtree b { font: 600 11px var(--font-mono); white-space: nowrap; }
+.igtree a.big span { font-size: 16px; }
+.igtree a.big b { font-size: 14px; }
+.igtags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font-size: 14px; }
+.igtags a { border: 1px dotted var(--ink2); padding: 2px 8px; text-decoration: none; }
+.igtags a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Fig. 4 — quem está em cada esquema */
+.igwho li { border-bottom: 1px dotted var(--dot); }
+.igwho li > button { width: 100%; display: grid; grid-template-columns: minmax(170px, 300px) minmax(0, 1fr) 36px; gap: 12px; align-items: center; padding: 4px 0; background: none; border: 0; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.igwho li > button:hover, .igwho li.open > button { background: var(--hover); }
+.igwho .lab { font: 600 14px var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.igwho .track { height: 20px; }
+
+/* Fig. 5 — funil */
+.igfunnel > li:not(.members) > button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; background: none; border: 0; border-bottom: 1px dotted var(--dot); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.igfunnel > li > button:hover, .igfunnel > li.open > button { background: var(--hover); }
+.igfunnel .lab { font: 600 16px var(--font-display); display: flex; align-items: center; gap: 8px; }
+.igfunnel .lab .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.igfunnel .val { font: 400 12px var(--font-mono); color: var(--ink2); align-self: center; }
+.igfunnel .val b { font: 700 16px var(--font-mono); color: var(--ink); }
+.igfunnel .track { grid-column: 1 / -1; height: 30px; display: flex; justify-content: flex-start; }
+.igfunnel .track.c { justify-content: center; }
+.igwholist { list-style: none; margin: 4px 0 10px; padding: 0; max-height: 260px; overflow: auto; columns: 2 260px; column-gap: 24px; font-size: 14px; }
+.igwholist li { break-inside: avoid; padding: 2px 0 2px 8px; border-left: 3px solid var(--c); margin-bottom: 3px; }
+.igwholist a { color: var(--ink2); font-style: italic; }
+
+/* Fig. 6 — quem liga os casos */
+.igbridges li { display: grid; grid-template-columns: minmax(200px, 280px) 110px minmax(0, 1fr); gap: 8px 16px; align-items: start; padding: 9px 0; border-bottom: 1px dotted var(--dot); }
+.igbridges .ent { display: flex; gap: 8px; align-items: flex-start; }
+.igbridges .ent svg { width: 14px; height: 14px; flex: none; margin-top: 4px; }
+.igbridges .ent a { font: 600 16px/1.2 var(--font-display); text-decoration: none; }
+.igbridges .ent a:hover { color: var(--accent); }
+.igbridges .count { position: relative; padding-top: 2px; }
+.igbridges .count i { display: block; height: 6px; background: var(--ink); margin-bottom: 4px; }
+.igbridges .count b { font: 500 12px var(--font-mono); }
+.igbridges .cases { display: flex; flex-wrap: wrap; gap: 4px; }
+.igbridges .cases a { font: 13px/1.25 var(--font-sans); border: 1px solid var(--dot); border-left: 4px solid var(--c); padding: 2px 7px; text-decoration: none; background: var(--bg); }
+.igbridges .cases a:hover { border-color: var(--ink); border-left-color: var(--c); }
+.igmore { margin-top: 14px; }
+
+/* Fig. 7 — matriz */
+.igscroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.igmatrix { display: block; }
+.igmatrix text.rl { font: 11.5px var(--font-sans); fill: var(--ink2); }
+.igmatrix text.rl.on { fill: var(--accent); font-weight: 700; }
+.igmatrix rect.frame { fill: none; stroke: var(--dot); }
+.igmatrix rect.diag { fill: var(--band); }
+.igmatrix rect.c { fill: color-mix(in srgb, var(--accent) var(--heat, 20%), var(--fig)); cursor: pointer; }
+.igmatrix rect.c:hover, .igmatrix rect.c:focus-visible { stroke: var(--ink); stroke-width: 1.5; outline: none; }
+.igmatrix rect.c.sel { stroke: var(--ink); stroke-width: 2.5; }
+.igscale { display: inline-flex; align-items: center; gap: 10px; font: 500 11px var(--font-mono); }
+.igscale > span:not(.iglab) { display: inline-flex; align-items: center; gap: 4px; }
+.igscale i { width: 14px; height: 14px; background: color-mix(in srgb, var(--accent) var(--heat), var(--fig)); border: 1px solid var(--dot); }
+
+/* Fig. 8 — linha do tempo */
+.igkey { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; padding: 0; font-size: 13px; color: var(--ink2); }
+.igkey li { display: inline-flex; align-items: center; gap: 6px; }
+.igkey i.gap { width: 20px; border-top: 2px dashed var(--muted); }
+.igkey i.hatch { width: 20px; height: 10px; background: repeating-linear-gradient(45deg, var(--ink2) 0 2px, transparent 2px 5px); border: 1px solid var(--ink2); }
+.igmark { fill: var(--ink); stroke: var(--fig); stroke-width: 1.2; flex: none; }
+.igtl { border-top: 1px solid var(--dot); }
+.igtl > div { position: relative; }
+.igtl .tlrow { display: flex; width: 100%; padding: 0; margin: 0; background: none; border: 0; color: var(--ink); text-align: left; font: inherit; }
+.igtl .tlbody { position: relative; }
+.igtl .tlbody .tlrow { position: absolute; left: 0; cursor: pointer; }
+.igtl .tlbody .tlrow:hover, .igtl .tlbody .tlrow:focus-visible { background: var(--hover); outline: none; }
+.igtl .tlbody .tlrow:focus-visible .tlname { color: var(--accent); }
+.igtl .tlrow.dim .tlplot { opacity: .3; }
+.igtl .tlname { position: sticky; left: 0; z-index: 2; flex: none; box-sizing: border-box; padding: 0 10px 0 2px; background: var(--fig); border-right: 1px solid var(--dot);
+  font: 13px/30px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.igtl .tlrow.sel .tlname { color: var(--accent); font-weight: 700; }
+.igtl .head .tlname { font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); display: flex; align-items: flex-end; padding-bottom: 5px; }
+.igtl .tlplot { position: relative; flex: none; height: 100%; }
+.igtl .tick { position: absolute; top: 2px; transform: translateX(-50%); font: 10.5px var(--font-mono); color: var(--muted); }
+.igtl .pres { position: absolute; top: 18px; height: 24px; box-sizing: border-box; background: var(--band); border-inline: 1px solid var(--fig); font: 600 11px/24px var(--font-sans); text-align: center; white-space: nowrap; overflow: hidden; color: var(--ink2); }
+.igtl .pres.alt { background: color-mix(in srgb, var(--band) 45%, var(--fig)); }
+.igtl .pres small { font: 500 10px var(--font-mono); color: var(--muted); }
+.igtl .pres.on { box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+.igtl .tlbg { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.igtl .pband { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--band) 55%, transparent); }
+.igtl .grid { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--dot); }
+.igtl .now { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--accent); opacity: .6; }
+.igtl .bar { position: absolute; top: 9px; height: 12px; display: flex; overflow: hidden; outline: 1px solid var(--ink); outline-offset: 0; }
+.igtl .bar i { flex-basis: 0; min-width: .5px; display: block; }
+.igtl .bar .hatch { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, var(--fig) 0 2px, transparent 2px 5px); }
+.igtl .gap { position: absolute; top: 14px; border-top: 2px dashed var(--muted); }
+.igtl .mk { position: absolute; top: 15px; transform: translate(-50%, -50%); line-height: 0; }
+.igtl .dur { position: absolute; top: 0; font: 10.5px/30px var(--font-mono); color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .dpage.wide { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .igbody { padding: 14px 12px; }
+  .ignums { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .igbars li { grid-template-columns: 110px minmax(0, 1fr) 36px; gap: 8px; }
+  .igflow li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .igleg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .igwho li > button { grid-template-columns: minmax(0, 1fr) 36px; row-gap: 3px; }
+  .igwho .track { grid-column: 1 / -1; grid-row: 2; height: 16px; }
+  .igbridges li { grid-template-columns: minmax(0, 1fr) 86px; }
+  .igbridges .cases { grid-column: 1 / -1; }
+  .igtools { gap: 10px 16px; }
 }

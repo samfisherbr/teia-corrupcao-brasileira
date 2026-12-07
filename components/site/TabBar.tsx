@@ -2,7 +2,7 @@
 
 /**
  * Barra de abas do celular (< 760px; escondida por CSS nas telas maiores):
- * Mapa · Dossiês · Buscar · Como ler. "Buscar" abre a busca em tela cheia
+ * Mapa · Dossiês · Gráficos · Buscar · Como ler. "Buscar" abre a busca em tela cheia
  * sobre a página atual (SearchPanel), que procura em todas as entidades do
  * mapa: esquema → abre o dossiê; pessoa, empresa ou partido → abre o mapa com
  * ela selecionada (/?e=<id>).
@@ -38,6 +38,11 @@ const ICONS = {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="10.5" cy="10.5" r="6.5" />
       <path d="m15.5 15.5 5 5" />
+    </svg>
+  ),
+  charts: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 21h18M6 21V12M11 21V5M16 21v-6M21 21V9" />
     </svg>
   ),
   howto: (
@@ -120,6 +125,10 @@ export default function TabBar() {
         <Link href={href('/esquemas')} aria-current={section === 'dossiers' && !searching ? 'page' : undefined}>
           {ICONS.dossiers}
           {n.dossiers}
+        </Link>
+        <Link href={href('/infograficos')} aria-current={section === 'infographics' && !searching ? 'page' : undefined}>
+          {ICONS.charts}
+          {n.infographicsShort}
         </Link>
         <button type="button" onClick={() => setSearching(true)} aria-current={searching ? 'page' : undefined}>
           {ICONS.search}

@@ -4,14 +4,13 @@
  * ============================================================================
  * MAPA DA PÁGINA INICIAL ("Fig. 1") + coluna ao lado
  * ============================================================================
- * Dados: /api/graph (lib/graphData.ts). Duas vistas:
- *   - Rede: SVG desenhado à mão (sem canvas) com posições do d3-force,
- *     calculadas uma vez no navegador (o resultado é sempre o mesmo para os
- *     mesmos dados). Arrastar move, roda/pinça/botões aproximam, clicar
- *     seleciona. Os elementos são criados uma vez e só têm as coordenadas
- *     atualizadas a cada movimento (rápido mesmo no celular).
- *   - Linha do tempo: uma barra por esquema, do início ao primeiro ato
- *     oficial, dividida por status jurídico, sobre os mandatos presidenciais.
+ * Dados: /api/graph (lib/graphData.ts). A rede é um SVG desenhado à mão (sem
+ * canvas) com posições do d3-force, calculadas uma vez no navegador (o
+ * resultado é sempre o mesmo para os mesmos dados). Arrastar move,
+ * roda/pinça/botões aproximam, clicar seleciona. Os elementos são criados uma
+ * vez e só têm as coordenadas atualizadas a cada movimento (rápido mesmo no
+ * celular). A linha do tempo dos esquemas fica na página Infográficos
+ * (components/infographics/Timeline.tsx).
  * Coluna ao lado: números, legenda de status (filtra as linhas), formas dos
  * tipos e, com algo selecionado, a ficha da seleção. No celular a ficha sobe
  * numa folha a partir da base da tela (.sheet).
@@ -22,11 +21,10 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
 import { useI18n } from '@/components/I18nProvider';
-import { neighborhood, otherEnd, searchNodes, useModel, type Link as GLink, type Model } from '@/lib/graphData';
-import { STATUS_ORDER, decimalYear, fmtTimelineDate, period } from '@/lib/period';
+import { neighborhood, otherEnd, searchNodes, useModel, type Model } from '@/lib/graphData';
+import { STATUS_ORDER, fmtTimelineDate, period } from '@/lib/period';
 import { schemePath } from '@/lib/schemes';
 import { LOCALE_INFO } from '@/lib/i18n';
 import { TYPE_ORDER, TypeIcon } from '@/components/site/NodeShape';
@@ -196,7 +194,6 @@ export default function HomeMap({ totals }: HomeMapProps) {
   const state = useModel(locale);
   const model = state.status === 'ready' ? state.model : null;
   const mobile = useIsMobile();
-  const [mode, setMode] = useState<'net' | 'tl'>('net');
   // ?e=<id> no endereço: seleção inicial (só no navegador; no servidor, nada).
   const [selectedRaw, setSelected] = useState<string | null>(() =>
     typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('e')
@@ -223,25 +220,15 @@ export default function HomeMap({ totals }: HomeMapProps) {
     <section className="lead">
       <figure className="mapfig" ref={figRef}>
         <div className="maptools" role="group" aria-label={tm.fig}>
-          <button type="button" aria-pressed={mode === 'net'} onClick={() => setMode('net')}>
-            {tm.network}
-          </button>
-          <button type="button" aria-pressed={mode === 'tl'} onClick={() => { setMode('tl'); hideTip(); }}>
-            {tm.timeline}
-          </button>
-          {mode === 'net' && (
-            <>
-              <button type="button" className="zoomtool" aria-label={tm.zoomIn} data-zoom="in">+</button>
-              <button type="button" className="zoomtool" aria-label={tm.zoomOut} data-zoom="out">−</button>
-              <button type="button" className="zoomtool" data-zoom="reset">{tm.recenter}</button>
-            </>
-          )}
+          <button type="button" className="zoomtool" aria-label={tm.zoomIn} data-zoom="in">+</button>
+          <button type="button" className="zoomtool" aria-label={tm.zoomOut} data-zoom="out">−</button>
+          <button type="button" className="zoomtool" data-zoom="reset">{tm.recenter}</button>
         </div>
-        {model && mode === 'net' && <MapSearch model={model} onPick={(id) => setSelected(id)} />}
+        {model && <MapSearch model={model} onPick={(id) => setSelected(id)} />}
         <div className="mapstage">
           {state.status === 'loading' && <div className="placeholder">{tm.loading}</div>}
           {state.status === 'error' && <div className="placeholder">{tm.loadFailed}</div>}
-          {model && mode === 'net' && (
+          {model && (
             <Network
               model={model}
               height={mobile ? H_MOBILE : H_DESKTOP}
@@ -254,7 +241,6 @@ export default function HomeMap({ totals }: HomeMapProps) {
               figRef={figRef}
             />
           )}
-          {model && mode === 'tl' && <Gantt model={model} mobile={mobile} showTip={showTip} hideTip={hideTip} />}
         </div>
         {tip && (
           <div className="tip" style={{ left: tip.x, top: tip.y }}>
@@ -263,12 +249,12 @@ export default function HomeMap({ totals }: HomeMapProps) {
         )}
         <figcaption className="mapcap">
           <b>{tm.fig}</b>
-          {mode === 'net' ? tm.captionNet : tm.captionTimeline}
+          {tm.captionNet}
         </figcaption>
       </figure>
 
       <aside className="mapaside">
-        {selected && model && mode === 'net' ? (
+        {selected && model ? (
           <SelectionCard model={model} id={selected} onClose={() => setSelected(null)} />
         ) : (
           <>
@@ -341,7 +327,7 @@ export default function HomeMap({ totals }: HomeMapProps) {
       </aside>
 
       {/* Celular: a ficha sobe da base. */}
-      {mobile && selected && model && mode === 'net' && (
+      {mobile && selected && model && (
         <>
           <div className="scrim" onClick={() => setSelected(null)} />
           <section className="sheet" role="dialog" aria-modal="true" aria-label={model.byId.get(selected)?.label}>
@@ -947,159 +933,5 @@ function Network({
         </button>
       </div>
     </>
-  );
-}
-
-/* ---------------- linha do tempo ---------------- */
-function Gantt({
-  model,
-  mobile,
-  showTip,
-  hideTip,
-}: {
-  model: Model;
-  mobile: boolean;
-  showTip: (x: number, y: number, html: React.ReactNode) => void;
-  hideTip: () => void;
-}) {
-  const { t, locale, href } = useI18n();
-  const router = useRouter();
-  const wrap = useRef<HTMLDivElement>(null);
-  const [W, setW] = useState(0);
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
-    setW(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-
-  const rows = useMemo(() => {
-    const list = model.nodes
-      .filter((n) => n.type === 'scheme' && n.timeline)
-      .map((n) => {
-        const status: Partial<Record<LinkStatus, number>> = {};
-        const ls = model.adj.get(n.id) ?? [];
-        ls.forEach((l: GLink) => (status[l.status] = (status[l.status] ?? 0) + 1));
-        return { n, status, links: ls.length, ents: new Set(ls.map((l) => otherEnd(l, n.id))).size };
-      })
-      .sort((a, b) => decimalYear(a.n.timeline!.start.date) - decimalYear(b.n.timeline!.start.date));
-    return mobile ? list.reverse() : list;
-  }, [model, mobile]);
-  const missing = model.nodes.filter((n) => n.type === 'scheme' && !n.timeline).length;
-  const go = (n: GraphNode) => router.push(href(schemePath(n.id)));
-
-  if (!W) return <div ref={wrap} style={{ height: mobile ? 400 : H_DESKTOP }} />;
-
-  const today = new Date();
-  const nowY = today.getFullYear() + today.getMonth() / 12;
-  const x0 = 1985, x1 = Math.max(2027.5, nowY + 1);
-  const L = mobile ? 10 : Math.min(240, W * 0.3);
-  const R = W - (mobile ? 26 : 40);
-  const X = (y: number) => L + ((y - x0) / (x1 - x0)) * (R - L);
-  const Y0 = mobile ? 40 : 70;
-  const rh = mobile ? 38 : (H_DESKTOP - 30 - Y0) / Math.max(rows.length, 1);
-  const H = mobile ? Y0 + rows.length * rh + 10 : H_DESKTOP;
-  const B = mobile ? H : H_DESKTOP - 30;
-  const ticks = mobile ? [1990, 2000, 2010, 2020] : [1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
-
-  return (
-    <div ref={wrap}>
-      <svg className="gantt" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.news.map.timelineAria} style={mobile ? { marginTop: 8 } : undefined}>
-        {(model.presidents ?? []).map((p, i) => {
-          const a = X(decimalYear(p.start)), b = X(p.end ? decimalYear(p.end) : nowY);
-          const w = b - a;
-          return (
-            <g key={p.id}>
-              <rect x={a} y={Y0 - 8} width={w} height={B - Y0 + 8} fill={i % 2 ? 'var(--fig)' : 'var(--band)'} />
-              {!mobile && w > 34 && (
-                <text className="ax" x={(a + b) / 2} y={Y0 - 14} textAnchor="middle">
-                  {w > 100 ? `${p.name} · ${p.party}` : p.name}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {ticks.map((y) => (
-          <g key={y}>
-            <line x1={X(y)} x2={X(y)} y1={Y0 - 8} y2={B} stroke="var(--dot)" strokeDasharray="2 3" />
-            <text className="ax" x={X(y)} y={mobile ? 18 : B + 16} textAnchor="middle">
-              {y}
-            </text>
-          </g>
-        ))}
-        {rows.map(({ n, status, links, ents }, i) => {
-          const y = Y0 + i * rh;
-          const tl = n.timeline!;
-          const a = X(decimalYear(tl.start.date));
-          const b = Math.max(X(decimalYear(tl.end.date)), a + 5);
-          const bh = mobile ? 8 : Math.max(5, rh * 0.55);
-          const by = mobile ? y + 21 : y + (rh - bh) / 2;
-          let cx = a;
-          const segs = STATUS_ORDER.filter((k) => status[k]).map((k) => {
-            const w = ((b - a) * status[k]!) / links;
-            const r = <rect key={k} x={cx} y={by} width={Math.max(w, 0.5)} height={bh} fill={`var(--s-${k})`} />;
-            cx += w;
-            return r;
-          });
-          const name = shortName(n.label);
-          const maxCh = mobile ? Math.floor((W - L - 70) / 6.6) : Math.floor(L / 6.4);
-          const label = name.length > maxCh ? `${name.slice(0, maxCh - 1)}…` : name;
-          return (
-            <g
-              key={n.id}
-              className="row"
-              tabIndex={0}
-              role="link"
-              aria-label={`${n.label}, ${period(tl)}`}
-              onClick={() => go(n)}
-              onKeyDown={(e) => e.key === 'Enter' && go(n)}
-              onPointerEnter={(e) =>
-                !mobile &&
-                showTip(e.clientX, e.clientY, (
-                  <>
-                    <small>
-                      {fmtTimelineDate(tl.start.date, locale)} → {fmtTimelineDate(tl.end.date, locale)}
-                    </small>
-                    {n.label}
-                    <br />
-                    <span className="mono">
-                      {t.news.map.entities(ents)} · {t.news.map.links(links)}
-                    </span>
-                  </>
-                ))
-              }
-              onPointerLeave={hideTip}
-            >
-              <rect className="hit" x={0} y={y} width={W} height={rh} fill="transparent" />
-              {mobile ? (
-                <text x={L} y={y + 15} style={{ fill: 'var(--ink)', fontSize: 13 }}>
-                  {label}
-                  <tspan className="ax" dx={6}>
-                    {period(tl)}
-                  </tspan>
-                </text>
-              ) : (
-                <text x={L - 10} y={y + rh * 0.72} textAnchor="end" fontSize={Math.min(12, rh * 0.78)}>
-                  {label}
-                </text>
-              )}
-              {segs}
-              {!mobile && (
-                <text className="ax" x={b + 6} y={y + rh * 0.72} fontSize={10}>
-                  {ents}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {missing > 0 && !mobile && (
-          <text className="ax" x={12} y={B + 16}>
-            {t.news.map.noDates(missing)}
-          </text>
-        )}
-      </svg>
-    </div>
   );
 }

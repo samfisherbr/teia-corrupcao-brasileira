@@ -17,9 +17,10 @@ import { LOCALES, LOCALE_INFO, localePath, splitLocale } from '@/lib/i18n';
 import { SITE_NAME } from '@/lib/site';
 
 /** Seção atual a partir do endereço sem idioma. */
-export function sectionOf(path: string): 'home' | 'dossiers' | 'howto' | 'other' {
+export function sectionOf(path: string): 'home' | 'dossiers' | 'infographics' | 'howto' | 'other' {
   if (path === '/' || path === '') return 'home';
   if (path.startsWith('/esquemas')) return 'dossiers';
+  if (path.startsWith('/infograficos')) return 'infographics';
   if (path.startsWith('/como-ler')) return 'howto';
   return 'other';
 }
@@ -38,6 +39,7 @@ export default function SiteHeader() {
   const nav = [
     { key: 'home', path: '/', label: t.news.nav.map },
     { key: 'dossiers', path: '/esquemas', label: t.news.nav.dossiers },
+    { key: 'infographics', path: '/infograficos', label: t.news.nav.infographics },
     { key: 'howto', path: '/como-ler', label: t.news.nav.howToRead },
   ] as const;
   return (
