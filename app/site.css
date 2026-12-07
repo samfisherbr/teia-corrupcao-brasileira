@@ -43,7 +43,7 @@ svg.net .n:focus, svg.net .n:focus-visible { outline: none; }
 .mast { text-align: center; padding-block: 24px 16px; border-bottom: 4px double var(--rule); }
 .mast h1 { font: 800 clamp(44px, 7vw, 82px)/1 var(--font-display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 .mast p { font-style: italic; font-size: 19px; margin: 10px auto 0; color: var(--ink2); max-width: 760px; text-wrap: balance; }
-.mainnav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 34px; font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+.mainnav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 34px; font: 500 13px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; padding-block: 12px; border-bottom: 1px solid var(--rule); }
 .mainnav a { text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
 .mainnav a:hover { color: var(--accent); }
 .mainnav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
