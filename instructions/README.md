@@ -1,5 +1,6 @@
 # Instruções das tarefas agendadas
 
+- `guia_monitoramento.md`: cópia do guia de monitoramento por caso (as tarefas leem a cópia dos arquivos do projeto; mantenha as duas iguais).
 - `politica_correcao_e_remocao.md`: procedimento de retificação, direito de resposta e remoção (rascunho, com placeholders).
 - `prompt_monitoramento.md`: Radar, Rotação e Auditoria. `prompt_descoberta.md`: Discovery.
 - Estas cópias são as autorizadas. As tarefas leem a versão da branch `main` pelo URL raw.
