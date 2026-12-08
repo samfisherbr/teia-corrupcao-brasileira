@@ -245,17 +245,6 @@ export const newsEn: NewsMessages = {
       less: 'Show fewer',
       empty: 'No entity appears in more than one scheme with the filters chosen.',
     },
-    matrix: {
-      title: 'Cases with people in common',
-      intro:
-        'Each row and each column is a scheme; the darker the cell, the more people and companies the two cases share. Schemes are ordered so that groups of connected cases sit together, near the diagonal. Hover over (or tap) a cell to see the names.',
-      withParties: 'Count parties',
-      shared: (n) => plural(n, 'shared entity', 'shared entities'),
-      hint: 'Tap a cell to see what the two cases have in common.',
-      scale: 'Shared entities',
-      aria: (n) => `Matrix of ${n} schemes and the entities they have in common`,
-      andMore: (n) => `and ${n} more`,
-    },
     timeline: {
       title: 'How long each scheme ran',
       intro:

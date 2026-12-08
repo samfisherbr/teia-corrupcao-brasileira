@@ -245,17 +245,6 @@ export const newsEs: NewsMessages = {
       less: 'Mostrar menos',
       empty: 'Ninguna entidad aparece en más de una trama con los filtros elegidos.',
     },
-    matrix: {
-      title: 'Casos con implicados en común',
-      intro:
-        'Cada fila y cada columna es una trama; cuanto más oscura la casilla, más implicados comparten los dos casos. Las tramas están ordenadas para que los grupos de casos conectados queden juntos, cerca de la diagonal. Pasa el ratón (o toca) una casilla para ver los nombres.',
-      withParties: 'Contar partidos',
-      shared: (n) => plural(n, 'implicado en común', 'implicados en común'),
-      hint: 'Toca una casilla para ver qué tienen en común los dos casos.',
-      scale: 'Implicados en común',
-      aria: (n) => `Matriz con ${n} tramas y los implicados que tienen en común`,
-      andMore: (n) => `y ${n} más`,
-    },
     timeline: {
       title: 'Cuánto tiempo operó cada trama',
       intro:

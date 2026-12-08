@@ -281,17 +281,6 @@ export const newsPt = {
       less: 'Mostrar menos',
       empty: 'Nenhuma entidade aparece em mais de um esquema com os filtros escolhidos.',
     },
-    matrix: {
-      title: 'Casos com envolvidos em comum',
-      intro:
-        'Cada linha e cada coluna é um esquema; quanto mais escura a casa, mais envolvidos os dois casos têm em comum. Os esquemas estão ordenados para que os grupos de casos ligados fiquem juntos, perto da diagonal. Passe o mouse (ou toque) numa casa para ver os nomes.',
-      withParties: 'Contar partidos',
-      shared: (n: number) => plural(n, 'envolvido em comum', 'envolvidos em comum'),
-      hint: 'Toque numa casa para ver quem os dois casos têm em comum.',
-      scale: 'Envolvidos em comum',
-      aria: (n: number) => `Matriz com ${n} esquemas e os envolvidos que eles têm em comum`,
-      andMore: (n: number) => `e mais ${n}`,
-    },
     timeline: {
       title: 'Quanto tempo cada esquema operou',
       intro:

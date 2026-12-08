@@ -24,7 +24,6 @@ import Money from '@/components/infographics/Money';
 import Who from '@/components/infographics/Who';
 import Funnel from '@/components/infographics/Funnel';
 import Bridges from '@/components/infographics/Bridges';
-import Matrix from '@/components/infographics/Matrix';
 import Timeline from '@/components/infographics/Timeline';
 
 export function infographicsMetadata(locale: Locale): Metadata {
@@ -59,7 +58,6 @@ export default async function InfographicsView({ locale }: { locale: Locale }) {
     { id: 'quem-esta-em-cada-esquema', c: ig.who, el: (n: number) => <Who n={n} /> },
     { id: 'do-nome-a-condenacao', c: ig.funnel, el: (n: number) => <Funnel n={n} /> },
     { id: 'quem-liga-os-casos', c: ig.bridges, el: (n: number) => <Bridges n={n} /> },
-    { id: 'casos-em-comum', c: ig.matrix, el: (n: number) => <Matrix n={n} /> },
     { id: 'linha-do-tempo', c: ig.timeline, el: (n: number) => <Timeline n={n} /> },
   ];
   const sections = figs.map((f) => ({ id: f.id, label: f.c.title }));
