@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Fig. 5 — Do nome à condenação: funil em que cada unidade é uma pessoa ou
+ * Fig. 6 — Do nome à condenação: funil em que cada unidade é uma pessoa ou
  * empresa em UM caso. Barras centradas, divididas por tipo; abaixo, onde estão
  * hoje os demais (sob investigação, absolvidos, anulados). Clicar numa etapa
  * lista quem está nela. Regras de contagem: lib/infographics.ts (buildFunnel).

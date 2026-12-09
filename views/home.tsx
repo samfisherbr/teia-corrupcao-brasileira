@@ -19,7 +19,6 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import CpiSection from '@/components/site/CpiSection';
 import HomeMap from '@/components/site/HomeMap';
 import SchemeTable, { type SchemeRow } from '@/components/site/SchemeTable';
 import { loadDossierCatalog, loadSchemeIndex } from '@/lib/db';
@@ -128,8 +127,6 @@ export default async function HomeView({ locale }: { locale: Locale }) {
           </div>
         </section>
       )}
-
-      <CpiSection locale={locale} />
     </>
   );
 }
