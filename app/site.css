@@ -206,7 +206,7 @@ table.idx td .sbar { height: 10px; width: 220px; border-color: var(--dot); }
 .empty { padding: 24px 8px; font-style: italic; color: var(--muted); }
 
 /* ============================ Dossiê / Como ler ============================ */
-.dpage { display: grid; grid-template-columns: 190px minmax(0, 680px) minmax(0, 1fr); gap: 48px; padding-block: 36px 60px; }
+.dpage { display: grid; grid-template-columns: 190px minmax(0, 680px) minmax(330px, 1fr); gap: 48px; padding-block: 36px 60px; }
 .toc { position: sticky; top: 16px; align-self: start; font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
 .toc > button, .toc > a { display: block; width: 100%; text-align: left; padding: 8px 0; border: 0; border-bottom: 1px dotted var(--dot); color: var(--muted); text-decoration: none; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; }
 .toc > button:hover, .toc > a:hover { color: var(--ink); }
@@ -278,6 +278,11 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 .egofig { margin: 0 0 22px; border: 1px solid var(--rule); background: var(--fig); }
 .egofig > svg { display: block; width: 100%; height: auto; }
 .egofig > svg text { font: 11px var(--font-sans); fill: var(--ink2); }
+.egofig .eg-hov > .n { transform-box: fill-box; transform-origin: center; transition: transform .12s; }
+.egofig .eg-hov:hover > .n { transform: scale(1.7); stroke: var(--accent); stroke-width: 1.5; }
+.egofig .eg-hov:hover > line { stroke-width: 3.2; }
+.egofig .eg-name { display: none; pointer-events: none; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--fig); stroke-width: 3px; stroke-linejoin: round; }
+.egofig .eg-hov:hover > .eg-name { display: block; }
 .egofig figcaption { font: italic 13px var(--font-sans); padding: 8px 10px; border-top: 1px solid var(--rule); color: var(--ink2); }
 .egoleg { padding: 4px 10px 10px; border-top: 1px dotted var(--dot); }
 .egoleg .leg { margin: 0; font-size: 13px; }
@@ -324,8 +329,8 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 .searchpanel .results span { font-size: 18px; }
 
 /* ============================ Larguras intermediárias ============================ */
-@media (max-width: 1100px) {
-  .dpage { grid-template-columns: minmax(0, 1fr) 300px; }
+@media (max-width: 1340px) {
+  .dpage { grid-template-columns: minmax(0, 1fr) 330px; }
   .dpage > .toc { display: none; }
 }
 @media (max-width: 900px) {
