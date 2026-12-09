@@ -4,9 +4,9 @@ Arquivo de apoio das tarefas agendadas Radar, Rotação e Auditoria (ver instruc
 
 Regra do dono do projeto (2026-11-25): quando o processo terminar por morte do réu ou por prescrição (extinção da punibilidade) e o status gravado ainda mostrar condenação, proponha o status `confirmed`, com a explicação no relation, e não `under_investigation`. Vale para as propostas de UPDATE do Radar, da Rotação e da Auditoria.
 
-Regras v13 (2026-12-08, Master Prompt v13, Descoberta v2.11, monitoramento v7.3):
+Regras v14 (2026-12-09, Master Prompt v14, Descoberta v2.12, monitoramento v7.4):
 - Menção a pessoas: nomeie ou identifique (nome, apelido, iniciais, cargo ou descritor que individualize) só quem uma página aberta liga a procedimento formal em curso ou a estágio processual documentado. Pessoa citada sem procedimento vira "pessoa citada por [veículo], sem procedimento formal, não nomeada", nunca o nome. Os nomes da tabela abaixo são termos de busca de casos já gravados; não os copie para relatórios, e confira cada um na auditoria retroativa de menções (um nome sem procedimento formal documentado sai da tabela).
-- Permanência: quem foi denunciado fica, mesmo se absolvido ou com condenação anulada; quem só foi investigado sai quando a investigação é arquivada.
+- Permanência (regra de 09/12/2026, ver <permanencia> do master_prompt): quem foi formalmente investigado, indiciado ou denunciado fica, mesmo com arquivamento, absolvição ou anulação, com o status atual; só sai ou não entra quem nunca teve procedimento formal documentado. Esquemas, vínculos e nós são citados pelo nome, nunca por id ou número.
 - Segredo de justiça: não replique conteúdo sob sigilo, mesmo que um veículo o tenha divulgado; processo que passou a correr sob sigilo vira recomendação de retirada do conteúdo derivado.
 - Esquema sem pessoas, mesmo de um só nó, é aceito (ato oficial público mais fatos documentados); a decisão de adicionar é do dono do projeto, caso a caso. Marque o caso "sem nomes divulgados" e busque o desfecho por nome da operação, órgão, vara e número do procedimento.
 

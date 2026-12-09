@@ -6,4 +6,4 @@
 - Estas cópias são as autorizadas. As tarefas leem a versão da branch `main` pelo URL raw.
 - Altere só por pull request; cada arquivo começa com a versão e termina com `FIM DO DOCUMENTO <nome> <versão>`.
 - Não ponha aqui segredos, limites de créditos nem plano de ferramentas pagas: isso fica no prompt privado de cada tarefa.
-- `master_prompt.md`: corpo completo do Master Prompt (v13), lido pelo projeto a cada caso. Contém a conta e o id do banco D1 (identificadores, sem credenciais); o repositório é público. A instrução curta colada nas configurações do projeto manda ler este arquivo e conferir a versão (primeira linha) e a última linha `FIM DO DOCUMENTO master_prompt v...`.
+- `master_prompt.md`: corpo completo do Master Prompt (v14), lido pelo projeto a cada caso. Contém a conta e o id do banco D1 (identificadores, sem credenciais); o repositório é público. A instrução curta colada nas configurações do projeto manda ler este arquivo e conferir a versão (primeira linha) e a última linha `FIM DO DOCUMENTO master_prompt v...`.
