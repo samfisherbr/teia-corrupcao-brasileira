@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Fig. 3 — Quanto cada esquema movimentou: treemap "squarified", área
+ * Fig. 4 — Quanto cada esquema movimentou: treemap "squarified", área
  * proporcional à RAIZ do valor (com o valor puro, um esquema de bilhões
  * apagaria os de milhões). Só reais entram nas caixas; dólares e esquemas sem
  * valor aparecem como etiquetas abaixo. Cada caixa abre o dossiê.

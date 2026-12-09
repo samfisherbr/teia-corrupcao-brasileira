@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Fig. 2 — Tipos de vínculo (transação, contrato, processo) × situação
+ * Fig. 3 — Tipos de vínculo (transação, contrato, processo) × situação
  * jurídica: uma barra por tipo, comprimento proporcional ao número de
  * vínculos, dividida pelas cores de status (as mesmas do mapa).
  */

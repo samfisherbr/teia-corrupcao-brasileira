@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Fig. 7 — Quanto tempo cada esquema operou (saiu da página inicial, onde era a
+ * Fig. 8 — Quanto tempo cada esquema operou (saiu da página inicial, onde era a
  * aba "Linha do tempo" do mapa). Cada linha é um esquema:
  *   - barra do início ao fim da atividade, dividida pela situação jurídica dos
  *     vínculos (cores de status do mapa); início hachurado quando a data é de

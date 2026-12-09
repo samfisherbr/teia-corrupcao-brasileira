@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Fig. 4 — Quem está em cada esquema: barra empilhada por tipo de entidade
+ * Fig. 5 — Quem está em cada esquema: barra empilhada por tipo de entidade
  * (mesmas formas/cores do mapa), com ordenação, escala absoluta ou 100% e
  * filtro de tipos. Clicar numa barra abre a lista de nomes.
  */

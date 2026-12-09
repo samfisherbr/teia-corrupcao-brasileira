@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Fig. 6 — Quem liga os casos: entidades ligadas diretamente a 2 ou mais
+ * Fig. 7 — Quem liga os casos: entidades ligadas diretamente a 2 ou mais
  * esquemas, das que ligam mais casos às que ligam menos. Cada etiqueta é um
  * esquema (ordem cronológica), com a borda na cor da situação jurídica do
  * vínculo naquele caso, e abre o dossiê. Mostra as primeiras linhas; o resto

@@ -24,6 +24,8 @@ import Money from '@/components/infographics/Money';
 import Who from '@/components/infographics/Who';
 import Funnel from '@/components/infographics/Funnel';
 import Bridges from '@/components/infographics/Bridges';
+import CpiSection from '@/components/site/CpiSection';
+import { TEXT as CPI_TEXT } from '@/components/site/cpiText';
 import Timeline from '@/components/infographics/Timeline';
 
 export function infographicsMetadata(locale: Locale): Metadata {
@@ -53,6 +55,11 @@ export default async function InfographicsView({ locale }: { locale: Locale }) {
   // Da mais simples à mais complexa; o número da figura segue a ordem.
   const figs = [
     { id: 'visao-geral', c: ig.overview, el: (n: number) => <Overview n={n} impacts={impacts} /> },
+    {
+      id: 'indice-de-percepcao-da-corrupcao',
+      c: { title: CPI_TEXT[locale].title, intro: CPI_TEXT[locale].lead },
+      el: (n: number) => <CpiSection locale={locale} figure={n} />,
+    },
     { id: 'tipos-de-vinculo', c: ig.flow, el: (n: number) => <Flow n={n} /> },
     { id: 'valores', c: ig.money, el: (n: number) => <Money n={n} impacts={impacts} /> },
     { id: 'quem-esta-em-cada-esquema', c: ig.who, el: (n: number) => <Who n={n} /> },
