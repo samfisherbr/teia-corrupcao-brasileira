@@ -45,12 +45,12 @@ export default function EgoFigure({ entities, t }: { entities: EgoEntity[]; t: M
           const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R * 0.92;
           const c = Math.cos(a);
           return (
-            <g key={e.id}>
+            <g key={e.id} className={label ? undefined : 'eg-hov'}>
               <line x1={cx} y1={cy} x2={px} y2={py} stroke={`var(--s-${e.st})`} strokeWidth={1.8} />
               <NodeShape type={e.type} x={px} y={py} r={e.type === 'party' ? 5 : 4.4}>
                 <title>{`${e.label} · ${t.status[e.st]}`}</title>
               </NodeShape>
-              {label && (
+              {label ? (
                 <text
                   x={px + (c > 0.25 ? 9 : c < -0.25 ? -9 : 0)}
                   y={py + (Math.abs(c) <= 0.25 ? (Math.sin(a) > 0 ? 16 : -10) : 4)}
@@ -58,6 +58,14 @@ export default function EgoFigure({ entities, t }: { entities: EgoEntity[]; t: M
                 >
                   {shortLabel(e)}
                 </text>
+              ) : (
+                <>
+                  {/* Área de captura maior que a forma, para o cursor acertar nós pequenos. */}
+                  <circle cx={px} cy={py} r={9} fill="transparent" />
+                  <text className="eg-name" x={cx} y={14} textAnchor="middle">
+                    {e.label.split(' - ')[0]}
+                  </text>
+                </>
               )}
             </g>
           );
