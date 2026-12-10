@@ -4,7 +4,7 @@ Rascunho para aprovação do dono do projeto. Não é parecer jurídico. Itens e
 
 ## 1. Princípios
 - Só dado de interesse público com fonte aberta. Termo exato do estágio processual, defesa com o mesmo peso, decisões favoráveis registradas.
-- Ninguém é nomeado ou identificado sem procedimento formal documentado (Master Prompt v15, `<mencao_a_pessoas>`).
+- Ninguém é nomeado ou identificado sem procedimento formal documentado (Master Prompt, `<mencao_a_pessoas>`).
 - Fonte confiável pode errar ou ficar desatualizada: a watchlist e a página /correcoes fazem parte da proteção. Denúncia rejeitada, arquivamento e absolvição entram como atualização.
 - Segredo de justiça: não reproduzir, mesmo que um veículo tenha divulgado.
 - Empresas e partidos também têm direito à honra: o vínculo de partido é fato documentado, sem acusar o partido como instituição.
