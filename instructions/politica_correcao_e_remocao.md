@@ -10,7 +10,7 @@ Rascunho para aprovação do dono do projeto. Não é parecer jurídico. Itens e
 - Empresas e partidos também têm direito à honra: o vínculo de partido é fato documentado, sem acusar o partido como instituição.
 
 ## 2. Canal
-Canal público de contato (decisão do dono, 10/12/2026): teiadacorrupcao@gmail.com, o email já visível no rodapé do site e em /correcoes. Responsável pelas respostas: [A DEFINIR].
+Canal público de contato (decisão do dono, 10/12/2026): teiadacorrupcao@gmail.com, o email já visível no rodapé do site e em /correcoes. Responsável pelas respostas: Paulo Neto, dono do projeto (decisão de 10/12/2026).
 
 ## 3. Procedimento
 1. Recebimento e registro (data, trecho contestado, solicitante, fundamento).
