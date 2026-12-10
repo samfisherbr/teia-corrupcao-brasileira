@@ -10,7 +10,7 @@ Rascunho para aprovação do dono do projeto. Não é parecer jurídico. Itens e
 - Empresas e partidos também têm direito à honra: o vínculo de partido é fato documentado, sem acusar o partido como instituição.
 
 ## 2. Canal
-[CANAL PÚBLICO DE CONTATO: a definir pelo dono do projeto, visível no rodapé do site e em /correcoes.] Responsável pelas respostas: [A DEFINIR].
+Canal público de contato (decisão do dono, 10/12/2026): teiadacorrupcao@gmail.com, o email já visível no rodapé do site e em /correcoes. Responsável pelas respostas: [A DEFINIR].
 
 ## 3. Procedimento
 1. Recebimento e registro (data, trecho contestado, solicitante, fundamento).
@@ -25,6 +25,6 @@ Rascunho para aprovação do dono do projeto. Não é parecer jurídico. Itens e
 O texto anterior permanece em content_history (D1) e no histórico do Git até a purga. Confirmar se content_history é exposta por alguma API. Purga e reescrita de histórico: decisão do dono, com orientação jurídica. [A DEFINIR]
 
 ## 5. Revisão jurídica
-Advogado de imprensa ou de direito digital [A DEFINIR] revisa o primeiro caso sem pessoas e os casos sensíveis (políticos em exercício, sigilo, processos contra o projeto).
+Não há advogado contratado (decisão do dono, 10/12/2026). No primeiro caso sem pessoas e nos casos sensíveis (políticos em exercício, sigilo, processos contra o projeto), aplique o status mais conservador, retire cautelarmente o trecho em dúvida e avise o dono, que decide se busca orientação jurídica.
 
 FIM DO DOCUMENTO politica_correcao_e_remocao v1.0
