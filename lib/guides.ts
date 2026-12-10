@@ -114,6 +114,7 @@ const L12850 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12
 const STF_FORO = 'https://noticias.stf.jus.br/postsnoticias/acoes-contra-autoridades-permanecem-no-stf-mesmo-apos-saida-do-cargo/';
 const L1079 = 'https://www.planalto.gov.br/ccivil_03/leis/l1079.htm';
 const DL201 = 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del0201.htm';
+const LC135 = 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp135.htm';
 const LC64 = 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp64.htm';
 const STF_ADPF378 = 'https://noticias.stf.jus.br/postsnoticias/direto-do-plenario-stf-conclui-julgamento-sobre-rito-do-processo-de-impeachment/';
 const L12846 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm';
@@ -784,7 +785,7 @@ export const GUIDES: Guide[] = [
           { h: 'Impeachment', p: ['Processo de responsabilização do Presidente da República por crime de responsabilidade: a Câmara autoriza por dois terços e o Senado julga (Constituição, arts. 51, I, 52, I e 86).'] },
           { h: 'Imunidade parlamentar', p: ['Deputados e senadores são invioláveis, civil e penalmente, por quaisquer de suas opiniões, palavras e votos (Constituição, art. 53, caput). Desde a diplomação, só podem ser presos em flagrante de crime inafiançável, e a Casa decide por maioria sobre a prisão (§ 2º). Imunidade não impede investigação e não é o mesmo que foro.'] },
           { h: 'Indiciamento', p: ['Ato do delegado de polícia, fundamentado, que indica autoria, materialidade e circunstâncias (Lei 12.830/2013, art. 2º, § 6º). Não é acusação formal na Justiça.'] },
-          { h: 'Inelegibilidade', p: ['Impedimento de se candidatar, regulado pela Lei Complementar 64/1990. Pode surgir de decisão de órgão colegiado, antes do trânsito em julgado, e por isso não equivale a ser considerado culpado. Veja o guia sobre inelegibilidade.'] },
+          { h: 'Inelegibilidade', p: ['Impedimento de se candidatar, regulado pela Lei Complementar 64/1990, com as hipóteses ampliadas pela Lei Complementar 135/2010 (Lei da Ficha Limpa). Pode surgir de decisão de órgão colegiado, antes do trânsito em julgado, e por isso não equivale a ser considerado culpado. Veja o guia sobre inelegibilidade.'] },
           { h: 'Inquérito', p: ['Procedimento de investigação, em geral conduzido pelo delegado de polícia, para apurar circunstâncias, materialidade e autoria de infrações penais (Lei 12.830/2013, art. 2º, § 1º). Pode terminar em arquivamento.'] },
           { h: 'Leniência (acordo de leniência)', p: ['Acordo com empresas que colaboram com a investigação de atos lesivos à administração pública (Lei 12.846/2013, art. 16). Reduz sanções e multa, mas não exime a empresa de reparar o dano (art. 16, §§ 2º e 3º). Não é condenação.'] },
           { h: 'Réu', p: ['Quem responde a uma ação penal depois de a denúncia ser recebida pelo juiz. Ser réu não é ser culpado: a Constituição só considera alguém culpado com o trânsito em julgado de sentença penal condenatória (art. 5º, LVII).'] },
@@ -810,7 +811,7 @@ export const GUIDES: Guide[] = [
           { h: 'Impeachment', p: ['The procedure to hold the President accountable for a crime of responsibility: the Chamber authorises it by two thirds and the Senate tries it (Constitution, arts. 51, I, 52, I and 86).'] },
           { h: 'Parliamentary immunity', p: ['Deputies and senators are inviolable, civilly and criminally, for any opinions, words and votes (Constitution, art. 53, main provision). From certification they can only be arrested in flagrante for a non-bailable crime, and the House decides by majority on the arrest (§ 2). Immunity does not prevent investigation and is not the same as foro.'] },
           { h: 'Indiciamento (police indictment)', p: ['A reasoned act of the police chief indicating authorship, material facts and circumstances (Law 12,830/2013, art. 2, § 6). It is not a formal accusation in court.'] },
-          { h: 'Inelegibilidade (ineligibility)', p: ['A bar on standing for election, regulated by Complementary Law 64/1990. It can arise from a collegiate decision, before the judgment is final, so it is not the same as being considered guilty. See the guide on ineligibility.'] },
+          { h: 'Inelegibilidade (ineligibility)', p: ['A bar on standing for election, regulated by Complementary Law 64/1990, with cases widened by Complementary Law 135/2010 (the "Ficha Limpa" Law). It can arise from a collegiate decision, before the judgment is final, so it is not the same as being considered guilty. See the guide on ineligibility.'] },
           { h: 'Inquérito (inquiry)', p: ['An investigation procedure, generally led by the police chief, to establish the circumstances, material facts and authorship of offences (Law 12,830/2013, art. 2, § 1). It can end in closure.'] },
           { h: 'Leniência (leniency agreement)', p: ['An agreement with companies that cooperate in investigating acts harming the public administration (Law 12,846/2013, art. 16). It reduces sanctions and the fine, but does not release the company from repairing the damage (art. 16, §§ 2 and 3). It is not a conviction.'] },
           { h: 'Réu (defendant)', p: ['Someone who answers a criminal action after the judge accepts the charge. Being a defendant is not being guilty: the Constitution only considers someone guilty once a criminal conviction is final (art. 5, LVII).'] },
@@ -836,7 +837,7 @@ export const GUIDES: Guide[] = [
           { h: 'Impeachment', p: ['Proceso para exigir responsabilidad al Presidente de la República por delito de responsabilidad: la Cámara lo autoriza por dos tercios y el Senado juzga (Constitución, arts. 51, I, 52, I y 86).'] },
           { h: 'Inmunidad parlamentaria', p: ['Diputados y senadores son inviolables, civil y penalmente, por cualesquiera de sus opiniones, palabras y votos (Constitución, art. 53, caput). Desde el diploma solo pueden ser detenidos en flagrante de delito inexcarcelable, y la Cámara decide por mayoría sobre la detención (§ 2). La inmunidad no impide la investigación y no es lo mismo que el foro.'] },
           { h: 'Indiciamento', p: ['Acto fundamentado del delegado de policía que indica autoría, materialidad y circunstancias (Ley 12.830/2013, art. 2, § 6). No es una acusación formal ante la justicia.'] },
-          { h: 'Inelegibilidad', p: ['Impedimento para ser candidato, regulado por la Ley Complementaria 64/1990. Puede surgir de una decisión de órgano colegiado, antes de que sea firme, y por eso no equivale a ser considerado culpable. Véase la guía sobre inelegibilidad.'] },
+          { h: 'Inelegibilidad', p: ['Impedimento para ser candidato, regulado por la Ley Complementaria 64/1990, con supuestos ampliados por la Ley Complementaria 135/2010 (Ley de Ficha Limpia). Puede surgir de una decisión de órgano colegiado, antes de que sea firme, y por eso no equivale a ser considerado culpable. Véase la guía sobre inelegibilidad.'] },
           { h: 'Inquérito', p: ['Procedimiento de investigación, en general dirigido por el delegado de policía, para determinar circunstancias, materialidad y autoría de infracciones penales (Ley 12.830/2013, art. 2, § 1). Puede terminar archivado.'] },
           { h: 'Lenidad (acuerdo de leniência)', p: ['Acuerdo con empresas que colaboran en la investigación de actos lesivos contra la administración pública (Ley 12.846/2013, art. 16). Reduce sanciones y multa, pero no exime a la empresa de reparar el daño (art. 16, §§ 2 y 3). No es condena.'] },
           { h: 'Réu (acusado en proceso)', p: ['Quien responde a una acción penal después de que el juez admite la denúncia. Ser réu no es ser culpable: la Constitución solo considera culpable a alguien cuando la sentencia penal condenatoria es firme (art. 5, LVII).'] },
@@ -1119,13 +1120,16 @@ export const GUIDES: Guide[] = [
     published: '2026-12-10',
     updated: '2026-12-10',
     examples: ['mensalao', 'anoes-orcamento'],
-    sources: [{ label: { pt: 'Lei Complementar 64/1990 (casos de inelegibilidade), art. 1º, I', en: 'Complementary Law 64/1990 (grounds of ineligibility), art. 1, I', es: 'Ley Complementaria 64/1990 (causas de inelegibilidad), art. 1, I' }, url: LC64 }],
+    sources: [
+      { label: { pt: 'Lei Complementar 64/1990 (casos de inelegibilidade), art. 1º, I, na redação consolidada', en: 'Complementary Law 64/1990 (grounds of ineligibility), art. 1, I, consolidated text', es: 'Ley Complementaria 64/1990 (causas de inelegibilidad), art. 1, I, texto consolidado' }, url: LC64 },
+      { label: { pt: 'Lei Complementar 135/2010 (Lei da Ficha Limpa), que alterou a LC 64/1990', en: 'Complementary Law 135/2010 (Ficha Limpa Law), which amended LC 64/1990', es: 'Ley Complementaria 135/2010 (Ley de Ficha Limpia), que modificó la LC 64/1990' }, url: LC135 },
+    ],
     text: {
       pt: {
         title: 'Inelegibilidade: quando uma condenação ou cassação impede de se candidatar',
         description: 'O que é inelegibilidade, quais casos a Lei Complementar 64/1990 prevê para quem perdeu mandato, foi condenado por órgão colegiado ou teve contas rejeitadas, e por que isso não equivale a ser considerado culpado.',
         intro:
-          'Inelegibilidade é o impedimento de se candidatar. Ela é regulada por lei complementar, a LC 64/1990, de acordo com o art. 14, § 9º, da Constituição. É um efeito eleitoral, que pode surgir antes de uma condenação definitiva, e por isso convém não confundi-lo com culpa.',
+          'Inelegibilidade é o impedimento de se candidatar. Ela é regulada por lei complementar, a LC 64/1990, de acordo com o art. 14, § 9º, da Constituição. Os casos ligados a condenações por órgão colegiado, a improbidade e a abuso de poder foram incluídos ou ampliados pela Lei Complementar 135/2010 (Lei da Ficha Limpa). É um efeito eleitoral, que pode surgir antes de uma condenação definitiva, e por isso convém não confundi-lo com culpa.',
         sections: [
           {
             h: 'Quem fica inelegível, segundo a lei',
@@ -1152,7 +1156,7 @@ export const GUIDES: Guide[] = [
         title: 'Ineligibility: when a conviction or removal bars someone from running',
         description: 'What ineligibility is, which cases Complementary Law 64/1990 provides for people who lost a mandate, were convicted by a panel of judges or had their accounts rejected, and why it is not the same as being considered guilty.',
         intro:
-          'Ineligibility (inelegibilidade) is a bar on standing for election. It is regulated by a complementary law, LC 64/1990, under art. 14, § 9 of the Constitution. It is an electoral effect that can arise before a final conviction, so it should not be confused with guilt.',
+          'Ineligibility (inelegibilidade) is a bar on standing for election. It is regulated by a complementary law, LC 64/1990, under art. 14, § 9 of the Constitution. The cases tied to convictions by collegiate courts, impropriety and abuse of power were added or widened by Complementary Law 135/2010 (the "Ficha Limpa" Law). It is an electoral effect that can arise before a final conviction, so it should not be confused with guilt.',
         sections: [
           {
             h: 'Who is ineligible, according to the law',
@@ -1179,7 +1183,7 @@ export const GUIDES: Guide[] = [
         title: 'Inelegibilidad: cuándo una condena o destitución impide presentarse a elecciones',
         description: 'Qué es la inelegibilidad, qué casos prevé la Ley Complementaria 64/1990 para quien perdió el mandato, fue condenado por un órgano colegiado o tuvo cuentas rechazadas, y por qué no equivale a ser considerado culpable.',
         intro:
-          'La inelegibilidad es el impedimento para ser candidato. Está regulada por una ley complementaria, la LC 64/1990, conforme al art. 14, § 9 de la Constitución. Es un efecto electoral que puede surgir antes de una condena firme, por lo que conviene no confundirlo con la culpa.',
+          'La inelegibilidad es el impedimento para ser candidato. Está regulada por una ley complementaria, la LC 64/1990, conforme al art. 14, § 9 de la Constitución. Los casos vinculados a condenas de órganos colegiados, improbidad y abuso de poder fueron incluidos o ampliados por la Ley Complementaria 135/2010 (Ley de Ficha Limpia). Es un efecto electoral que puede surgir antes de una condena firme, por lo que conviene no confundirlo con la culpa.',
         sections: [
           {
             h: 'Quién queda inelegible, según la ley',
