@@ -111,6 +111,7 @@ const CF = 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm'
 const CPP = 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm';
 const L12830 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12830.htm';
 const L12850 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12850.htm';
+const STF_FORO = 'https://noticias.stf.jus.br/postsnoticias/acoes-contra-autoridades-permanecem-no-stf-mesmo-apos-saida-do-cargo/';
 const L12846 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm';
 
 export const GUIDES: Guide[] = [
@@ -509,6 +510,335 @@ export const GUIDES: Guide[] = [
       },
     },
   },
+  {
+    slug: 'foro-por-prerrogativa-de-funcao',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    examples: ['operacao-calicute', 'operacao-make-up', 'operacao-cavalo-de-troia'],
+    sources: [
+      { label: { pt: 'Constituição Federal, arts. 29 (X), 53, 102 (I) e 105 (I, a)', en: 'Federal Constitution, arts. 29 (X), 53, 102 (I) and 105 (I, a)', es: 'Constitución Federal, arts. 29 (X), 53, 102 (I) y 105 (I, a)' }, url: CF },
+      { label: { pt: 'STF, 12/03/2025: processos penais contra autoridades permanecem no STF mesmo após saída do cargo', en: 'STF, 12 March 2025: criminal cases against officials stay at the STF after they leave office', es: 'STF, 12/03/2025: los procesos penales contra autoridades permanecen en el STF tras dejar el cargo' }, url: STF_FORO },
+    ],
+    text: {
+      pt: {
+        title: 'Foro privilegiado: quem tem, qual tribunal julga e o que a regra não significa',
+        description: 'O que é o foro por prerrogativa de função, quais autoridades são julgadas pelo STF, pelo STJ e pelos tribunais de justiça, e o que o STF decidiu em 2018 e 2025.',
+        intro:
+          '"Foro privilegiado" é o nome popular do foro por prerrogativa de função: a regra que define qual tribunal julga certas autoridades em processos criminais. Ela muda o tribunal, não o resultado. Não é imunidade contra o processo nem garantia de absolvição.',
+        sections: [
+          {
+            h: 'Quem é julgado por qual tribunal',
+            p: [
+              'Pela Constituição, o Supremo Tribunal Federal processa e julga, nas infrações penais comuns, o Presidente da República, o Vice-Presidente, os membros do Congresso Nacional, os ministros do próprio STF e o Procurador-Geral da República (art. 102, I, b). Ministros de Estado, comandantes das Forças Armadas, membros de tribunais superiores e do Tribunal de Contas da União e chefes de missão diplomática permanente respondem no STF tanto por crimes comuns quanto por crimes de responsabilidade (art. 102, I, c, segundo o resumo da própria Corte).',
+              'Os governadores dos estados e do Distrito Federal são julgados pelo Superior Tribunal de Justiça nos crimes comuns (art. 105, I, a). O julgamento de prefeitos cabe ao Tribunal de Justiça (art. 29, X).',
+              'No caso de deputados federais e senadores, a regra vale a partir da expedição do diploma (art. 53, § 1º).',
+            ],
+          },
+          {
+            h: 'O que mudou: 2018 e 2025',
+            p: [
+              'Em maio de 2018, ao julgar uma questão de ordem na AP 937, o Plenário do STF firmou que o foro se aplica apenas aos crimes cometidos durante o exercício do cargo e relacionados às funções desempenhadas.',
+              'Em março de 2025, no julgamento conjunto do HC 232627 e do Inq 4787 (sessão virtual encerrada em 11/3), o STF decidiu, por maioria, que o foro continua depois que a autoridade deixa o cargo, quando o crime foi cometido no cargo e em razão dele, mesmo que o inquérito ou a ação penal comecem depois do fim do exercício. A decisão tem aplicação imediata e preserva os atos já praticados. Quatro ministros divergiram, por entenderem que o foro acaba com o fim do exercício do cargo.',
+              'Esse entendimento pode ser revisto. Confira sempre se houve decisão posterior do STF.',
+            ],
+          },
+          {
+            h: 'O que a regra não significa',
+            p: [
+              'Foro não impede investigação nem processo: só define o tribunal. Parlamentares têm outra proteção, a possibilidade de sustação. Recebida a denúncia contra senador ou deputado por crime ocorrido após a diplomação, o STF dá ciência à Casa, que, por iniciativa de partido nela representado e voto da maioria de seus membros, pode sustar o andamento da ação até a decisão final. O pedido deve ser apreciado em até 45 dias, e a sustação suspende a prescrição enquanto durar o mandato (art. 53, §§ 3º a 5º).',
+              'Também não confundir com a imunidade para opiniões, palavras e votos (art. 53, caput) e com a regra de que, desde a diplomação, parlamentares só podem ser presos em flagrante de crime inafiançável, caso em que a Casa decide por maioria sobre a prisão (art. 53, § 2º).',
+            ],
+          },
+          {
+            h: 'Como a Teia usa a informação',
+            p: [
+              'Os dossiês indicam o tribunal em que cada procedimento tramita quando a fonte o diz, porque isso ajuda a entender o ritmo e o estágio. A competência do tribunal não altera o status jurídico: quem está sendo investigado no STF continua "investigado" até que a fonte registre outro estágio.',
+            ],
+          },
+        ],
+      },
+      en: {
+        title: 'Special jurisdiction ("foro privilegiado"): who has it, which court tries them and what it does not mean',
+        description: 'What foro por prerrogativa de função is, which officials are tried by the Supreme Court, the Superior Court of Justice and state courts, and what the STF decided in 2018 and 2025.',
+        intro:
+          '"Foro privilegiado" is the popular name for foro por prerrogativa de função: the rule that decides which court tries certain officials in criminal cases. It changes the court, not the outcome. It is not immunity from prosecution or a guarantee of acquittal.',
+        sections: [
+          {
+            h: 'Who is tried by which court',
+            p: [
+              'Under the Constitution, the Supreme Federal Court (STF) tries, for common criminal offences, the President, the Vice-President, members of the National Congress, its own justices and the Prosecutor-General (art. 102, I, b). Ministers of State, commanders of the armed forces, members of the superior courts and of the Federal Audit Court, and heads of permanent diplomatic missions are tried by the STF for both common offences and crimes of responsibility (art. 102, I, c, as summarised by the Court itself).',
+              'State and Federal District governors are tried by the Superior Court of Justice (STJ) for common offences (art. 105, I, a). Mayors are tried by the state Court of Justice (art. 29, X).',
+              'For federal deputies and senators, the rule applies from the issuing of their election certificate (art. 53, § 1).',
+            ],
+          },
+          {
+            h: 'What changed: 2018 and 2025',
+            p: [
+              'In May 2018, ruling on a point of order in AP 937, the STF Plenary held that special jurisdiction applies only to crimes committed during the term of office and related to the functions performed.',
+              'In March 2025, in the joint judgment of HC 232627 and Inq 4787 (virtual session ended on 11 March), the STF decided, by majority, that the jurisdiction continues after the official leaves office when the crime was committed in office and because of it, even if the inquiry or the criminal action begins after the term ends. The decision applies immediately and preserves acts already taken. Four justices dissented, holding that the jurisdiction ends with the end of the term.',
+              'This position can be revisited. Always check whether the STF has ruled since.',
+            ],
+          },
+          {
+            h: 'What the rule does not mean',
+            p: [
+              'Special jurisdiction does not prevent investigation or trial: it only decides the court. Members of Congress have a different safeguard, suspension (sustação). Once a charge is accepted against a senator or deputy for a crime committed after certification, the STF informs their House, which, on the initiative of a party represented in it and by a majority vote of its members, may suspend the case until the final decision. The request must be considered within 45 days, and the suspension stops the limitation period for as long as the term lasts (art. 53, §§ 3 to 5).',
+              'Do not confuse it with immunity for opinions, words and votes (art. 53, main provision) or with the rule that, from certification, members of Congress can only be arrested in flagrante for a non-bailable crime, in which case the House decides by majority on the arrest (art. 53, § 2).',
+            ],
+          },
+          {
+            h: 'How Teia uses this information',
+            p: [
+              'Dossiers say which court a procedure is before when the source says so, because it helps explain pace and stage. The court\'s jurisdiction does not change the legal status: someone under investigation at the STF remains "investigated" until a source records another stage.',
+            ],
+          },
+        ],
+      },
+      es: {
+        title: 'Fuero privilegiado: quién lo tiene, qué tribunal juzga y qué no significa',
+        description: 'Qué es el foro por prerrogativa de función, qué autoridades juzgan el STF, el STJ y los tribunales de justicia, y qué decidió el STF en 2018 y 2025.',
+        intro:
+          '"Foro privilegiado" es el nombre popular del foro por prerrogativa de función: la regla que define qué tribunal juzga a ciertas autoridades en procesos penales. Cambia el tribunal, no el resultado. No es inmunidad frente al proceso ni garantía de absolución.',
+        sections: [
+          {
+            h: 'Quién es juzgado por qué tribunal',
+            p: [
+              'Según la Constitución, el Supremo Tribunal Federal (STF) juzga, en las infracciones penales comunes, al Presidente de la República, al Vicepresidente, a los miembros del Congreso Nacional, a sus propios ministros y al Procurador General de la República (art. 102, I, b). Los ministros de Estado, los comandantes de las Fuerzas Armadas, los miembros de los tribunales superiores y del Tribunal de Cuentas de la Unión y los jefes de misión diplomática permanente responden ante el STF tanto por delitos comunes como por delitos de responsabilidad (art. 102, I, c, según el resumen de la propia Corte).',
+              'Los gobernadores de los estados y del Distrito Federal son juzgados por el Superior Tribunal de Justicia en los delitos comunes (art. 105, I, a). El juzgamiento de los alcaldes corresponde al Tribunal de Justicia (art. 29, X).',
+              'En el caso de diputados federales y senadores, la regla rige desde la expedición del diploma (art. 53, § 1).',
+            ],
+          },
+          {
+            h: 'Qué cambió: 2018 y 2025',
+            p: [
+              'En mayo de 2018, al resolver una cuestión de orden en la AP 937, el Pleno del STF fijó que el foro se aplica solo a los delitos cometidos durante el ejercicio del cargo y relacionados con las funciones desempeñadas.',
+              'En marzo de 2025, en el juicio conjunto del HC 232627 y del Inq 4787 (sesión virtual concluida el 11/3), el STF decidió por mayoría que el foro continúa tras dejar el cargo cuando el delito se cometió en el cargo y por razón de él, aunque la investigación o la acción penal comiencen después del fin del mandato. La decisión se aplica de inmediato y preserva los actos ya practicados. Cuatro ministros discreparon, al entender que el foro termina con el fin del ejercicio del cargo.',
+              'Este criterio puede revisarse. Compruebe siempre si el STF ha decidido algo después.',
+            ],
+          },
+          {
+            h: 'Qué no significa la regla',
+            p: [
+              'El foro no impide la investigación ni el proceso: solo define el tribunal. Los parlamentarios tienen otra protección, la suspensión (sustação). Admitida la denúncia contra un senador o diputado por un delito cometido después de la expedición del diploma, el STF informa a su Cámara, que, por iniciativa de un partido representado en ella y con el voto de la mayoría de sus miembros, puede suspender el curso de la acción hasta la decisión final. La petición debe resolverse en 45 días y la suspensión interrumpe la prescripción mientras dure el mandato (art. 53, §§ 3 a 5).',
+              'No hay que confundirlo con la inviolabilidad por opiniones, palabras y votos (art. 53, caput) ni con la regla de que, desde el diploma, los miembros del Congreso solo pueden ser detenidos en flagrante de delito inexcarcelable, caso en que la Cámara decide por mayoría sobre la detención (art. 53, § 2).',
+            ],
+          },
+          {
+            h: 'Cómo usa Teia esta información',
+            p: [
+              'Los dosieres indican ante qué tribunal tramita cada procedimiento cuando la fuente lo dice, porque ayuda a entender el ritmo y la etapa. La competencia del tribunal no altera el estado jurídico: quien es investigado en el STF sigue "investigado" hasta que una fuente registre otra etapa.',
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'cassacao-de-mandato-e-impeachment',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    examples: ['anoes-orcamento', 'compra-reeleicao', 'operacao-placebo'],
+    sources: [{ label: { pt: 'Constituição Federal, arts. 51 (I), 52 (I), 55 e 86', en: 'Federal Constitution, arts. 51 (I), 52 (I), 55 and 86', es: 'Constitución Federal, arts. 51 (I), 52 (I), 55 y 86' }, url: CF }],
+    text: {
+      pt: {
+        title: 'Cassação de mandato e impeachment: como funcionam os ritos',
+        description: 'Quando um parlamentar pode perder o mandato, como funciona o processo de impeachment do presidente e por que essas decisões políticas não são condenação criminal.',
+        intro:
+          'Cassação e impeachment são processos políticos e constitucionais, decididos pelo Legislativo, e têm regras próprias. Eles correm separados do processo criminal na Justiça: uma pessoa pode perder o mandato sem ser condenada, ou ser condenada sem perder o mandato por esse caminho. Este guia descreve as regras da Constituição.',
+        sections: [
+          {
+            h: 'Cassação do mandato de deputado ou senador',
+            p: [
+              'A Constituição lista os casos em que o deputado ou senador perde o mandato (art. 55): infringir as proibições do art. 54; ter procedimento declarado incompatível com o decoro parlamentar; faltar a mais de um terço das sessões ordinárias em cada sessão legislativa, salvo licença ou missão autorizada; perder ou ter suspensos os direitos políticos; quando a Justiça Eleitoral decretar, nos casos previstos na Constituição; e sofrer condenação criminal em sentença transitada em julgado.',
+              'É incompatível com o decoro, além dos casos definidos no regimento interno, o abuso das prerrogativas do cargo ou a percepção de vantagens indevidas (art. 55, § 1º).',
+            ],
+          },
+          {
+            h: 'Quem decide e como',
+            p: [
+              'Nos casos de infração às proibições, falta de decoro e condenação criminal definitiva, a perda do mandato é decidida pela própria Casa (Câmara ou Senado), por maioria absoluta, mediante provocação da Mesa ou de partido representado no Congresso, assegurada ampla defesa (art. 55, § 2º). Nos demais casos (faltas, perda de direitos políticos, decreto da Justiça Eleitoral), a perda é declarada pela Mesa, de ofício ou por provocação, também com ampla defesa (art. 55, § 3º).',
+              'A renúncia de parlamentar submetido a processo que possa levar à perda do mandato tem os efeitos suspensos até as deliberações finais (art. 55, § 4º). Ou seja, renunciar no meio do processo não encerra automaticamente o procedimento.',
+            ],
+          },
+          {
+            h: 'Impeachment do Presidente da República',
+            p: [
+              'O impeachment tem duas etapas em Casas diferentes. A Câmara dos Deputados autoriza, por dois terços de seus membros, a instauração de processo contra o Presidente, o Vice-Presidente e ministros de Estado (art. 51, I). O Senado Federal processa e julga o Presidente e o Vice nos crimes de responsabilidade (art. 52, I).',
+              'A Constituição distingue as infrações penais comuns, julgadas pelo STF, dos crimes de responsabilidade, julgados pelo Senado (art. 86). O Presidente fica suspenso das funções, nas infrações penais comuns, se o STF receber a denúncia ou queixa-crime e, nos crimes de responsabilidade, após a instauração do processo pelo Senado. Se em 180 dias o julgamento não terminar, o afastamento cessa, sem prejuízo do prosseguimento do processo (art. 86, §§ 1º e 2º).',
+              'Enquanto não houver sentença condenatória nas infrações comuns, o Presidente não está sujeito a prisão, e durante o mandato não pode ser responsabilizado por atos estranhos ao exercício de suas funções (art. 86, §§ 3º e 4º).',
+            ],
+          },
+          {
+            h: 'Por que não é condenação criminal',
+            p: [
+              'Cassação e impeachment avaliam a permanência no cargo e são decididos por votação política. Podem ocorrer sem que exista condenação criminal e não a substituem. A Teia registra essas decisões como fatos documentados do vínculo, com a data e a fonte, e mantém separado o estágio do processo criminal.',
+            ],
+          },
+        ],
+      },
+      en: {
+        title: 'Loss of mandate and impeachment: how the procedures work',
+        description: 'When a member of Congress can lose their seat, how presidential impeachment works and why these political decisions are not criminal convictions.',
+        intro:
+          'Loss of mandate (cassação) and impeachment are political and constitutional proceedings, decided by the legislature, with their own rules. They run separately from criminal cases in court: a person can lose a seat without being convicted, or be convicted without losing a seat through this route. This guide describes what the Constitution says.',
+        sections: [
+          {
+            h: 'Loss of the mandate of a deputy or senator',
+            p: [
+              'The Constitution lists the cases in which a deputy or senator loses their mandate (art. 55): breaching the prohibitions of art. 54; conduct declared incompatible with parliamentary decorum; missing more than one third of the ordinary sessions in a legislative session, unless on authorised leave or mission; losing or having political rights suspended; when the Electoral Court so decrees in the cases set by the Constitution; and receiving a criminal conviction that can no longer be appealed.',
+              'Besides the cases defined in each House\'s rules, abuse of the prerogatives of the office or receiving undue advantages is incompatible with decorum (art. 55, § 1).',
+            ],
+          },
+          {
+            h: 'Who decides and how',
+            p: [
+              'For breaches of the prohibitions, lack of decorum and final criminal conviction, loss of the mandate is decided by the House itself (Chamber or Senate), by absolute majority, on the initiative of its Board or of a party represented in Congress, with full right of defence (art. 55, § 2). In the other cases (absences, loss of political rights, Electoral Court decree), the loss is declared by the Board, on its own motion or on request, also with full right of defence (art. 55, § 3).',
+              'The resignation of a member facing proceedings that could lead to loss of the mandate has its effects suspended until the final deliberations (art. 55, § 4). In other words, resigning mid-process does not automatically end the procedure.',
+            ],
+          },
+          {
+            h: 'Impeachment of the President',
+            p: [
+              'Impeachment has two stages in different Houses. The Chamber of Deputies authorises, by two thirds of its members, proceedings against the President, the Vice-President and ministers of State (art. 51, I). The Federal Senate tries the President and Vice-President for crimes of responsibility (art. 52, I).',
+              'The Constitution distinguishes common criminal offences, tried by the STF, from crimes of responsibility, tried by the Senate (art. 86). The President is suspended from duties, in common offences, if the STF accepts the charge and, in crimes of responsibility, once the Senate opens the proceedings. If the trial is not concluded within 180 days, the suspension ends, without prejudice to the continuation of the proceedings (art. 86, §§ 1 and 2).',
+              'Until there is a conviction for common offences, the President cannot be arrested, and during the term cannot be held liable for acts unrelated to the exercise of the office (art. 86, §§ 3 and 4).',
+            ],
+          },
+          {
+            h: 'Why it is not a criminal conviction',
+            p: [
+              'Loss of mandate and impeachment assess whether someone stays in office and are decided by political vote. They can happen without any criminal conviction and do not replace one. Teia records these decisions as documented facts of the link, with date and source, and keeps the criminal-case stage separate.',
+            ],
+          },
+        ],
+      },
+      es: {
+        title: 'Pérdida del mandato e impeachment: cómo funcionan los procedimientos',
+        description: 'Cuándo un parlamentario puede perder el escaño, cómo funciona el impeachment del presidente y por qué esas decisiones políticas no son una condena penal.',
+        intro:
+          'La pérdida del mandato (cassação) y el impeachment son procesos políticos y constitucionales, decididos por el Legislativo, con reglas propias. Corren separados del proceso penal en los tribunales: una persona puede perder el escaño sin ser condenada, o ser condenada sin perderlo por esta vía. Esta guía describe lo que dice la Constitución.',
+        sections: [
+          {
+            h: 'Pérdida del mandato de diputado o senador',
+            p: [
+              'La Constitución enumera los casos en que un diputado o senador pierde el mandato (art. 55): infringir las prohibiciones del art. 54; tener un procedimiento declarado incompatible con el decoro parlamentario; faltar a más de un tercio de las sesiones ordinarias en cada periodo legislativo, salvo licencia o misión autorizada; perder o tener suspendidos los derechos políticos; cuando lo decrete la Justicia Electoral en los casos previstos en la Constitución; y sufrir condena penal en sentencia firme.',
+              'Además de los casos definidos en el reglamento interno, es incompatible con el decoro el abuso de las prerrogativas del cargo o la percepción de ventajas indebidas (art. 55, § 1).',
+            ],
+          },
+          {
+            h: 'Quién decide y cómo',
+            p: [
+              'En los casos de infracción de las prohibiciones, falta de decoro y condena penal firme, la pérdida del mandato la decide la propia Cámara (Diputados o Senado), por mayoría absoluta, a instancia de la Mesa o de un partido representado en el Congreso, con amplia defensa (art. 55, § 2). En los demás casos (faltas, pérdida de derechos políticos, decreto de la Justicia Electoral), la pérdida la declara la Mesa, de oficio o a instancia, también con amplia defensa (art. 55, § 3).',
+              'La renuncia de un parlamentario sometido a un proceso que pueda llevar a la pérdida del mandato tiene sus efectos suspendidos hasta las deliberaciones finales (art. 55, § 4). Es decir, renunciar a mitad del proceso no lo extingue automáticamente.',
+            ],
+          },
+          {
+            h: 'Impeachment del Presidente de la República',
+            p: [
+              'El impeachment tiene dos etapas en Cámaras distintas. La Cámara de Diputados autoriza, por dos tercios de sus miembros, la apertura de un proceso contra el Presidente, el Vicepresidente y los ministros de Estado (art. 51, I). El Senado Federal procesa y juzga al Presidente y al Vicepresidente por delitos de responsabilidad (art. 52, I).',
+              'La Constitución distingue las infracciones penales comunes, juzgadas por el STF, de los delitos de responsabilidad, juzgados por el Senado (art. 86). El Presidente queda suspendido de sus funciones, en las infracciones penales comunes, si el STF admite la denuncia o querella y, en los delitos de responsabilidad, tras la instauración del proceso por el Senado. Si pasados 180 días el juicio no ha concluido, cesa el apartamiento, sin perjuicio de que el proceso continúe (art. 86, §§ 1 y 2).',
+              'Mientras no haya sentencia condenatoria en las infracciones comunes, el Presidente no está sujeto a prisión, y durante el mandato no puede ser responsabilizado por actos ajenos al ejercicio de sus funciones (art. 86, §§ 3 y 4).',
+            ],
+          },
+          {
+            h: 'Por qué no es una condena penal',
+            p: [
+              'La pérdida del mandato y el impeachment valoran la permanencia en el cargo y se deciden por votación política. Pueden darse sin condena penal y no la sustituyen. Teia registra esas decisiones como hechos documentados del vínculo, con fecha y fuente, y mantiene separada la etapa del proceso penal.',
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'glossario-da-corrupcao-politica',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    examples: ['sanguessugas', 'lava-jato', 'mensalao'],
+    sources: [
+      { label: { pt: 'Constituição Federal', en: 'Federal Constitution', es: 'Constitución Federal' }, url: CF },
+      { label: { pt: 'Código de Processo Penal', en: 'Code of Criminal Procedure', es: 'Código de Proceso Penal' }, url: CPP },
+      { label: { pt: 'Lei 12.850/2013 (colaboração premiada)', en: 'Law 12,850/2013 (plea bargain)', es: 'Ley 12.850/2013 (colaboración premiada)' }, url: L12850 },
+      { label: { pt: 'Lei 12.846/2013 (Lei Anticorrupção)', en: 'Law 12,846/2013 (Anti-Corruption Law)', es: 'Ley 12.846/2013 (Ley Anticorrupción)' }, url: L12846 },
+    ],
+    text: {
+      pt: {
+        title: 'Glossário da corrupção política: os termos que aparecem nos dossiês',
+        description: 'Definições curtas de CPI, CPMI, foro, imunidade, cassação, impeachment, decoro, denúncia, delação, leniência e outros termos, com a fonte oficial de cada um.',
+        intro:
+          'Definições curtas, na ordem alfabética aproximada, dos termos que mais aparecem nos dossiês. Onde há um guia completo, o texto indica qual.',
+        sections: [
+          { h: 'ANPP (acordo de não persecução penal)', p: ['Acordo proposto pelo Ministério Público a quem confessou infração sem violência ou grave ameaça e com pena mínima inferior a quatro anos, em troca de cumprir condições e não ser denunciado (CPP, art. 28-A). Não é condenação. Veja o guia sobre acordos.'] },
+          { h: 'Cassação (perda de mandato)', p: ['Decisão do Legislativo (ou declaração da Mesa) que tira o mandato de um parlamentar nos casos do art. 55 da Constituição. É distinta da condenação criminal. Veja o guia sobre cassação e impeachment.'] },
+          { h: 'Colaboração premiada (delação)', p: ['Acordo em que quem colabora com a investigação pode receber perdão judicial, redução de pena ou pena restritiva de direitos (Lei 12.850/2013, art. 4º). As declarações do colaborador sozinhas não bastam para condenar, receber denúncia ou decretar cautelares (art. 4º, § 16). Na Teia, é uma alegação do colaborador.'] },
+          { h: 'CPI e CPMI', p: ['A Comissão Parlamentar de Inquérito é criada por requerimento de um terço dos membros da Câmara, do Senado ou das duas Casas em conjunto (nesse último caso, é comumente chamada de CPMI, comissão parlamentar mista de inquérito), para apurar fato determinado por prazo certo. Tem poderes de investigação próprios das autoridades judiciais, e suas conclusões vão ao Ministério Público (Constituição, art. 58, § 3º). Veja o guia sobre CPI.'] },
+          { h: 'Crime de responsabilidade e infração penal comum', p: ['A Constituição separa as infrações penais comuns, julgadas pelo STF no caso do Presidente, dos crimes de responsabilidade, julgados pelo Senado (art. 86). O segundo caminho é o do impeachment.'] },
+          { h: 'Decoro parlamentar', p: ['Conduta exigida dos parlamentares. Além dos casos do regimento interno, o abuso das prerrogativas do cargo e o recebimento de vantagens indevidas são incompatíveis com o decoro (Constituição, art. 55, § 1º) e podem levar à cassação.'] },
+          { h: 'Denúncia', p: ['Peça do Ministério Público que formaliza a acusação, com a exposição do fato, a qualificação do acusado e a classificação do crime (CPP, art. 41). O juiz pode rejeitá-la (art. 395) ou recebê-la, e então a pessoa se torna ré (art. 396). Veja o guia sobre estágios do processo penal.'] },
+          { h: 'Diplomação', p: ['Ato da Justiça Eleitoral que atesta a eleição. Para deputados e senadores, o foro no STF e a proteção contra prisão fora do flagrante inafiançável valem desde a expedição do diploma (Constituição, art. 53, §§ 1º e 2º).'] },
+          { h: 'Foro por prerrogativa de função ("foro privilegiado")', p: ['Regra que define o tribunal que julga certas autoridades em processos criminais. Muda o tribunal, não o resultado. Veja o guia sobre foro.'] },
+          { h: 'Impeachment', p: ['Processo de responsabilização do Presidente da República por crime de responsabilidade: a Câmara autoriza por dois terços e o Senado julga (Constituição, arts. 51, I, 52, I e 86).'] },
+          { h: 'Imunidade parlamentar', p: ['Deputados e senadores são invioláveis, civil e penalmente, por quaisquer de suas opiniões, palavras e votos (Constituição, art. 53, caput). Desde a diplomação, só podem ser presos em flagrante de crime inafiançável, e a Casa decide por maioria sobre a prisão (§ 2º). Imunidade não impede investigação e não é o mesmo que foro.'] },
+          { h: 'Indiciamento', p: ['Ato do delegado de polícia, fundamentado, que indica autoria, materialidade e circunstâncias (Lei 12.830/2013, art. 2º, § 6º). Não é acusação formal na Justiça.'] },
+          { h: 'Inquérito', p: ['Procedimento de investigação, em geral conduzido pelo delegado de polícia, para apurar circunstâncias, materialidade e autoria de infrações penais (Lei 12.830/2013, art. 2º, § 1º). Pode terminar em arquivamento.'] },
+          { h: 'Leniência (acordo de leniência)', p: ['Acordo com empresas que colaboram com a investigação de atos lesivos à administração pública (Lei 12.846/2013, art. 16). Reduz sanções e multa, mas não exime a empresa de reparar o dano (art. 16, §§ 2º e 3º). Não é condenação.'] },
+          { h: 'Réu', p: ['Quem responde a uma ação penal depois de a denúncia ser recebida pelo juiz. Ser réu não é ser culpado: a Constituição só considera alguém culpado com o trânsito em julgado de sentença penal condenatória (art. 5º, LVII).'] },
+          { h: 'Sustação do processo', p: ['Possibilidade de a Câmara ou o Senado, por maioria e por iniciativa de partido nela representado, sustar o andamento de ação penal contra um de seus membros, por crime ocorrido após a diplomação. Suspende a prescrição enquanto durar o mandato (Constituição, art. 53, §§ 3º a 5º).'] },
+          { h: 'Trânsito em julgado', p: ['Momento em que uma decisão deixa de poder ser contestada por recurso. É o marco que a Constituição usa para considerar alguém culpado (art. 5º, LVII). A Teia só escreve "condenado com trânsito em julgado" quando a fonte confirma esse marco.'] },
+        ],
+      },
+      en: {
+        title: 'Glossary of political corruption: terms used in the dossiers',
+        description: 'Short definitions of CPI, CPMI, foro, immunity, loss of mandate, impeachment, decorum, charge, plea bargain, leniency and other terms, with the official source for each.',
+        intro:
+          'Short definitions, in rough alphabetical order, of the terms that appear most in the dossiers. Where a full guide exists, the entry says which.',
+        sections: [
+          { h: 'ANPP (non-prosecution agreement)', p: ['An agreement offered by the prosecutors to someone who confessed an offence without violence or serious threat and with a minimum penalty under four years, in exchange for meeting conditions and not being charged (Code of Criminal Procedure, art. 28-A). It is not a conviction. See the guide on agreements.'] },
+          { h: 'Cassação (loss of mandate)', p: ['A decision of the legislature (or a declaration by its Board) removing a member from office in the cases of art. 55 of the Constitution. It is distinct from a criminal conviction. See the guide on loss of mandate and impeachment.'] },
+          { h: 'Colaboração premiada (plea bargain, "delação")', p: ['An agreement under which someone who cooperates with the investigation may receive judicial pardon, a reduced sentence or a non-custodial penalty (Law 12,850/2013, art. 4). The cooperator\'s statements alone are not enough to convict, accept a charge or order precautionary measures (art. 4, § 16). On Teia it is an allegation by the cooperator.'] },
+          { h: 'CPI and CPMI', p: ['A Parliamentary Commission of Inquiry is created on the request of one third of the members of the Chamber, the Senate or both Houses together (in that last case it is commonly called a CPMI, a joint parliamentary commission of inquiry), to investigate a specific fact for a fixed term. It has investigative powers of judicial authorities, and its conclusions go to the Public Prosecution Service (Constitution, art. 58, § 3). See the guide on CPIs.'] },
+          { h: 'Crime of responsibility and common criminal offence', p: ['The Constitution separates common criminal offences, tried by the STF in the President\'s case, from crimes of responsibility, tried by the Senate (art. 86). The second route is impeachment.'] },
+          { h: 'Parliamentary decorum', p: ['Conduct required of members of Congress. Besides the cases in each House\'s rules, abuse of the prerogatives of the office and receiving undue advantages are incompatible with decorum (Constitution, art. 55, § 1) and can lead to loss of the mandate.'] },
+          { h: 'Denúncia (criminal charge)', p: ['The document by which the prosecutors formalise an accusation, setting out the facts, identifying the accused and classifying the offence (Code of Criminal Procedure, art. 41). The judge may reject it (art. 395) or accept it, and the person then becomes a defendant (art. 396). See the guide on stages of a criminal case.'] },
+          { h: 'Diplomação (election certification)', p: ['The Electoral Court act certifying an election. For deputies and senators, trial by the STF and protection from arrest except in flagrante for a non-bailable crime apply from the issuing of the certificate (Constitution, art. 53, §§ 1 and 2).'] },
+          { h: 'Foro por prerrogativa de função ("foro privilegiado")', p: ['The rule deciding which court tries certain officials in criminal cases. It changes the court, not the outcome. See the guide on foro.'] },
+          { h: 'Impeachment', p: ['The procedure to hold the President accountable for a crime of responsibility: the Chamber authorises it by two thirds and the Senate tries it (Constitution, arts. 51, I, 52, I and 86).'] },
+          { h: 'Parliamentary immunity', p: ['Deputies and senators are inviolable, civilly and criminally, for any opinions, words and votes (Constitution, art. 53, main provision). From certification they can only be arrested in flagrante for a non-bailable crime, and the House decides by majority on the arrest (§ 2). Immunity does not prevent investigation and is not the same as foro.'] },
+          { h: 'Indiciamento (police indictment)', p: ['A reasoned act of the police chief indicating authorship, material facts and circumstances (Law 12,830/2013, art. 2, § 6). It is not a formal accusation in court.'] },
+          { h: 'Inquérito (inquiry)', p: ['An investigation procedure, generally led by the police chief, to establish the circumstances, material facts and authorship of offences (Law 12,830/2013, art. 2, § 1). It can end in closure.'] },
+          { h: 'Leniência (leniency agreement)', p: ['An agreement with companies that cooperate in investigating acts harming the public administration (Law 12,846/2013, art. 16). It reduces sanctions and the fine, but does not release the company from repairing the damage (art. 16, §§ 2 and 3). It is not a conviction.'] },
+          { h: 'Réu (defendant)', p: ['Someone who answers a criminal action after the judge accepts the charge. Being a defendant is not being guilty: the Constitution only considers someone guilty once a criminal conviction is final (art. 5, LVII).'] },
+          { h: 'Sustação (suspension of a case)', p: ['The possibility for the Chamber or the Senate, by majority and on the initiative of a party represented in it, to suspend a criminal action against one of its members for a crime committed after certification. It stops the limitation period while the term lasts (Constitution, art. 53, §§ 3 to 5).'] },
+          { h: 'Trânsito em julgado (final judgment)', p: ['The moment a decision can no longer be challenged by appeal. It is the milestone the Constitution uses to consider someone guilty (art. 5, LVII). Teia writes "convicted, final" only when a source confirms this milestone.'] },
+        ],
+      },
+      es: {
+        title: 'Glosario de la corrupción política: los términos que aparecen en los dosieres',
+        description: 'Definiciones breves de CPI, CPMI, foro, inmunidad, pérdida del mandato, impeachment, decoro, denuncia, colaboración premiada, lenidad y otros términos, con la fuente oficial de cada uno.',
+        intro:
+          'Definiciones breves, en orden alfabético aproximado, de los términos que más aparecen en los dosieres. Donde hay una guía completa, la entrada lo indica.',
+        sections: [
+          { h: 'ANPP (acuerdo de no persecución penal)', p: ['Acuerdo que propone el Ministerio Público a quien confesó una infracción sin violencia ni grave amenaza y con pena mínima inferior a cuatro años, a cambio de cumplir condiciones y no ser denunciado (Código de Proceso Penal, art. 28-A). No es condena. Véase la guía sobre acuerdos.'] },
+          { h: 'Cassação (pérdida del mandato)', p: ['Decisión del Legislativo (o declaración de la Mesa) que retira el mandato a un parlamentario en los casos del art. 55 de la Constitución. Es distinta de la condena penal. Véase la guía sobre pérdida del mandato e impeachment.'] },
+          { h: 'Colaboración premiada (delação)', p: ['Acuerdo por el que quien colabora con la investigación puede recibir perdón judicial, reducción de pena o pena restrictiva de derechos (Ley 12.850/2013, art. 4). Las declaraciones del colaborador por sí solas no bastan para condenar, admitir una denúncia ni decretar medidas cautelares (art. 4, § 16). En Teia es una alegación del colaborador.'] },
+          { h: 'CPI y CPMI', p: ['La Comisión Parlamentaria de Investigación se crea a petición de un tercio de los miembros de la Cámara, del Senado o de ambas Cámaras en conjunto (en este último caso se la llama comúnmente CPMI, comisión parlamentaria mixta de investigación), para investigar un hecho determinado por un plazo cierto. Tiene poderes de investigación propios de las autoridades judiciales y sus conclusiones se remiten al Ministerio Público (Constitución, art. 58, § 3). Véase la guía sobre CPI.'] },
+          { h: 'Delito de responsabilidad e infracción penal común', p: ['La Constitución separa las infracciones penales comunes, juzgadas por el STF en el caso del Presidente, de los delitos de responsabilidad, juzgados por el Senado (art. 86). La segunda vía es la del impeachment.'] },
+          { h: 'Decoro parlamentario', p: ['Conducta exigida a los parlamentarios. Además de los casos del reglamento interno, el abuso de las prerrogativas del cargo y la percepción de ventajas indebidas son incompatibles con el decoro (Constitución, art. 55, § 1) y pueden llevar a la pérdida del mandato.'] },
+          { h: 'Denúncia', p: ['Escrito del Ministerio Público que formaliza la acusación, con la exposición del hecho, la identificación del acusado y la clasificación del delito (Código de Proceso Penal, art. 41). El juez puede rechazarla (art. 395) o admitirla, y la persona pasa a ser réu (art. 396). Véase la guía sobre etapas del proceso penal.'] },
+          { h: 'Diplomação (expedición del diploma)', p: ['Acto de la Justicia Electoral que acredita la elección. Para diputados y senadores, el foro en el STF y la protección frente a la detención salvo flagrante de delito inexcarcelable rigen desde la expedición del diploma (Constitución, art. 53, §§ 1 y 2).'] },
+          { h: 'Foro por prerrogativa de función ("foro privilegiado")', p: ['Regla que define qué tribunal juzga a ciertas autoridades en procesos penales. Cambia el tribunal, no el resultado. Véase la guía sobre el foro.'] },
+          { h: 'Impeachment', p: ['Proceso para exigir responsabilidad al Presidente de la República por delito de responsabilidad: la Cámara lo autoriza por dos tercios y el Senado juzga (Constitución, arts. 51, I, 52, I y 86).'] },
+          { h: 'Inmunidad parlamentaria', p: ['Diputados y senadores son inviolables, civil y penalmente, por cualesquiera de sus opiniones, palabras y votos (Constitución, art. 53, caput). Desde el diploma solo pueden ser detenidos en flagrante de delito inexcarcelable, y la Cámara decide por mayoría sobre la detención (§ 2). La inmunidad no impide la investigación y no es lo mismo que el foro.'] },
+          { h: 'Indiciamento', p: ['Acto fundamentado del delegado de policía que indica autoría, materialidad y circunstancias (Ley 12.830/2013, art. 2, § 6). No es una acusación formal ante la justicia.'] },
+          { h: 'Inquérito', p: ['Procedimiento de investigación, en general dirigido por el delegado de policía, para determinar circunstancias, materialidad y autoría de infracciones penales (Ley 12.830/2013, art. 2, § 1). Puede terminar archivado.'] },
+          { h: 'Lenidad (acuerdo de leniência)', p: ['Acuerdo con empresas que colaboran en la investigación de actos lesivos contra la administración pública (Ley 12.846/2013, art. 16). Reduce sanciones y multa, pero no exime a la empresa de reparar el daño (art. 16, §§ 2 y 3). No es condena.'] },
+          { h: 'Réu (acusado en proceso)', p: ['Quien responde a una acción penal después de que el juez admite la denúncia. Ser réu no es ser culpable: la Constitución solo considera culpable a alguien cuando la sentencia penal condenatoria es firme (art. 5, LVII).'] },
+          { h: 'Sustação (suspensión del proceso)', p: ['Posibilidad de que la Cámara o el Senado, por mayoría y a iniciativa de un partido representado en ella, suspenda el curso de una acción penal contra uno de sus miembros por un delito cometido tras la expedición del diploma. Suspende la prescripción mientras dure el mandato (Constitución, art. 53, §§ 3 a 5).'] },
+          { h: 'Trânsito em julgado (sentencia firme)', p: ['Momento en que una decisión ya no puede impugnarse mediante recurso. Es el hito que usa la Constitución para considerar culpable a alguien (art. 5, LVII). Teia solo escribe "condenado con sentencia firme" cuando una fuente confirma ese hito.'] },
+        ],
+      },
+    },
+  },
 ];
 
 /** Títulos dos dossiês usados como exemplo (os mesmos das páginas dos dossiês, em português). */
@@ -520,6 +850,10 @@ export const EXAMPLE_TITLES: Record<string, string> = {
   sanguessugas: 'Máfia dos Sanguessugas',
   'anoes-orcamento': 'Anões do Orçamento',
   'pc-farias': 'Esquema PC Farias',
+  'operacao-make-up': 'Operação Make Up (emendas ao ICB e à ANC)',
+  'operacao-cavalo-de-troia': 'Operação Cavalo de Troia (concessão do lixo de Bauru)',
+  'compra-reeleicao': 'Compra de Votos da Reeleição',
+  'operacao-placebo': 'Operação Placebo / Compras da Pandemia no RJ',
 };
 
 export function getGuide(slug: string): Guide | undefined {
