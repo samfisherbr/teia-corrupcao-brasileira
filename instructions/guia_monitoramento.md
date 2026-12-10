@@ -4,7 +4,7 @@ Arquivo de apoio das tarefas agendadas Radar, Rotação e Auditoria (ver instruc
 
 Regra do dono do projeto (2026-11-25): quando o processo terminar por morte do réu ou por prescrição (extinção da punibilidade) e o status gravado ainda mostrar condenação, proponha o status `confirmed`, com a explicação no relation, e não `under_investigation`. Vale para as propostas de UPDATE do Radar, da Rotação e da Auditoria.
 
-Regras v15 (2026-12-10, Master Prompt v15, Descoberta v2.12, monitoramento v7.4):
+Regras (2026-12-10, Master Prompt, Descoberta, monitoramento):
 - Menção a pessoas: nomeie ou identifique (nome, apelido, iniciais, cargo ou descritor que individualize) só quem uma página aberta liga a procedimento formal em curso ou a estágio processual documentado. Pessoa citada sem procedimento vira "pessoa citada por [veículo], sem procedimento formal, não nomeada", nunca o nome. Os nomes da tabela abaixo são termos de busca de casos já gravados; não os copie para relatórios, e confira cada um na auditoria retroativa de menções (um nome sem procedimento formal documentado sai da tabela).
 - Permanência (regra de 09/12/2026, ver <permanencia> do master_prompt): quem foi formalmente investigado, indiciado ou denunciado fica, mesmo com arquivamento, absolvição ou anulação, com o status atual; só sai ou não entra quem nunca teve procedimento formal documentado. Esquemas, vínculos e nós são citados pelo nome, nunca por id ou número.
 - Segredo de justiça: não replique conteúdo sob sigilo, mesmo que um veículo o tenha divulgado; processo que passou a correr sob sigilo vira recomendação de retirada do conteúdo derivado.
