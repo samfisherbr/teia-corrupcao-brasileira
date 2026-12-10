@@ -314,6 +314,9 @@ ol.sources small { display: block; font: 400 11px var(--font-mono); color: var(-
 .textpage.guide > h2 { margin-top: 48px; }
 .textpage.guide ul { margin: 0 0 16px; padding-left: 22px; }
 .textpage.guide ul li { margin-bottom: 8px; }
+/* Dossiês de exemplo: mesma cor do link "Ler o guia" (.more-link). */
+.textpage.guide .guide-examples a { color: var(--accent); text-decoration: none; }
+.textpage.guide .guide-examples a:hover { text-decoration: underline; }
 /* Índice: título clicável de cada assunto em negrito e 2px maior que o padrão do h2. */
 .textpage.guide-index article { margin: 0 0 40px; padding-bottom: 28px; border-bottom: 1px dotted var(--dot); }
 .textpage.guide-index article h2 { font-size: calc(1.5em + 2px); font-weight: 700; margin: 0 0 8px; }

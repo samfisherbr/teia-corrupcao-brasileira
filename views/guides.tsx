@@ -65,6 +65,9 @@ export function GuidesIndexView({ locale }: { locale: Locale }) {
           <time className="datel" dateTime={g.updated}>
             {ui.updated} {formatDate(g.updated, locale)}
           </time>{' '}
+          <span aria-hidden="true" className="datel">
+            •
+          </span>{' '}
           <Link className="more-link" href={href(`/guias/${g.slug}`)} prefetch={false}>
             {ui.read} →
           </Link>
@@ -127,7 +130,7 @@ export function GuideView({ locale, slug }: { locale: Locale; slug: string }) {
       ))}
       <h2>{ui.examples}</h2>
       <p>{ui.examplesNote}</p>
-      <ul>
+      <ul className="guide-examples">
         {g.examples.map((ex) => (
           <li key={ex}>
             <Link href={href(`/esquemas/${ex}`)} prefetch={false}>
