@@ -1,4 +1,4 @@
-# Política de correção, retificação e remoção (v1.0, 08/12/2026)
+# Política de correção, retificação e remoção
 
 Rascunho para aprovação do dono do projeto. Não é parecer jurídico. Itens entre colchetes são placeholders.
 
@@ -27,4 +27,4 @@ O texto anterior permanece em content_history (D1) e no histórico do Git até a
 ## 5. Revisão jurídica
 Não há advogado contratado (decisão do dono, 10/12/2026). No primeiro caso sem pessoas e nos casos sensíveis (políticos em exercício, sigilo, processos contra o projeto), aplique o status mais conservador, retire cautelarmente o trecho em dúvida e avise o dono, que decide se busca orientação jurídica.
 
-FIM DO DOCUMENTO politica_correcao_e_remocao v1.0
+FIM DO DOCUMENTO politica_correcao_e_remocao

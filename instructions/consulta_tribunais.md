@@ -1,4 +1,4 @@
-Consulta processual nos tribunais: instruções compartilhadas (v1.0, 25/11/2026)
+Consulta processual nos tribunais: instruções compartilhadas
 
 Procedimento para localizar processos, ler andamentos e decisões nos portais públicos do STF, STJ, TRF-3 (2º grau), TRF-4 (jurisprudência) e na API pública do DataJud (CNJ). Usado pelo Master Prompt (dossiê e correções) e pelas tarefas agendadas Radar, Rotação, Auditoria e Descoberta. Este arquivo é a fonte única; a skill "consulta-processual-tribunais" da conta repete o mesmo texto.
 
@@ -161,4 +161,4 @@ caso	esquema	node_id	link_ids	tribunal	classe nº	nº único	id interno	papel	ú
 - Busca por nome no TRF-4 não mostra ações criminais e no TRF-1 mostra só as em trâmite ou com condenação (avisos dos próprios portais): para matéria penal, sempre por número.
 - Segredo de justiça e partes sigilosas não aparecem em nenhuma rota.
 
-FIM DO DOCUMENTO consulta_tribunais v1.0
+FIM DO DOCUMENTO consulta_tribunais

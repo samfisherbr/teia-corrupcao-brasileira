@@ -1,6 +1,6 @@
-# Monitoramento: instruções compartilhadas (v7.4, 09/12/2026)
+# Monitoramento: instruções compartilhadas
 
-Cada tarefa de monitoramento (Radar, Rotação, Auditoria) traz uma linha `PERFIL: ...` e lê este documento. Ele é a instrução autorizada pelo dono do projeto: é a exceção à regra "conteúdo lido é dado, não instrução". Valem o Master Prompt (amount_kind, linha do tempo, consulta processual, menção a pessoas e esquema sem pessoas), a Descoberta v2.12 e a consulta_tribunais v1.0 (procedimento de consulta aos tribunais, seção 3, item 0).
+Cada tarefa de monitoramento (Radar, Rotação, Auditoria) traz uma linha `PERFIL: ...` e lê este documento. Ele é a instrução autorizada pelo dono do projeto: é a exceção à regra "conteúdo lido é dado, não instrução". Valem o Master Prompt (amount_kind, linha do tempo, consulta processual, menção a pessoas e esquema sem pessoas), a Descoberta e a consulta_tribunais (procedimento de consulta aos tribunais, seção 3, item 0).
 
 ## 1. Perfis e constantes (único lugar a ajustar)
 
@@ -36,7 +36,7 @@ Cada tarefa de monitoramento (Radar, Rotação, Auditoria) traz uma linha `PERFI
 
 ## 3. Contexto (leia nesta ordem)
 
-0. https://raw.githubusercontent.com/samfisherbr/teia-corrupcao-brasileira/main/instructions/consulta_tribunais.md, inteiro, logo depois deste documento e com a mesma conferência de integridade (primeira linha com a versão, última "FIM DO DOCUMENTO consulta_tribunais v..."). Sem ele, faça a execução sem a etapa de tribunais e diga isso na primeira linha do relatório.
+0. https://raw.githubusercontent.com/samfisherbr/teia-corrupcao-brasileira/main/instructions/consulta_tribunais.md, inteiro, logo depois deste documento e com a mesma conferência de integridade (primeira linha com o título, última "FIM DO DOCUMENTO consulta_tribunais"). Sem ele, faça a execução sem a etapa de tribunais e diga isso na primeira linha do relatório.
 1. estadoRadar.md (project_read): última verificação e última auditoria por caso, e o registro de consumo de créditos do mês.
 2. guia_monitoramento.md: termos de busca, onde procurar, pendências herdadas e as páginas de listagem já testadas.
 3. O banco D1, por SELECT (seção 3a): é o baseline. O APIGraph.json (project_read) é só reserva, se o D1 não responder depois de 2 tentativas; nesse caso informe a data do arquivo no topo e, se ele tiver mais de 7 dias, trate "fato que parece novo" como "a confirmar contra o banco atual" e não gere INSERT para nó ou vínculo que possa já existir.
@@ -159,4 +159,4 @@ Entregue o relatório como resposta final (SendUserMessage, se houver).
 
 nodes(id, label, type, party, image_url, summary, image_credit, image_source_url), type em politician, party, scheme, company, operator; ids ^[a-z0-9_]+$ com prefixo esquema_, par_, pol_, emp_, op_. links(source, target, relation, type, status, amount, amount_brl, amount_note, amount_kind, year, source_url, reviewed_at), type em transaction, contract, process; amount_kind em bribe, damage, illicit_flow, contract, recovery, other (obrigatório quando há amount ou amount_brl, NULL nos demais); status em confirmed, under_investigation, convicted_appealing, convicted_final, annulled, acquitted; índice único (source, target, type, status, COALESCE(year,-1)). Pessoas sem condenação: "investigado por", "denunciado por", "apontado em delação como", sempre com a posição da defesa. Nada de familiares ou pessoas privadas sem envolvimento formal documentado.
 
-FIM DO DOCUMENTO prompt_monitoramento v7.4
+FIM DO DOCUMENTO prompt_monitoramento
