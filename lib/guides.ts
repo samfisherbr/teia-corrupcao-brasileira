@@ -112,6 +112,10 @@ const CPP = 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm';
 const L12830 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12830.htm';
 const L12850 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12850.htm';
 const STF_FORO = 'https://noticias.stf.jus.br/postsnoticias/acoes-contra-autoridades-permanecem-no-stf-mesmo-apos-saida-do-cargo/';
+const L1079 = 'https://www.planalto.gov.br/ccivil_03/leis/l1079.htm';
+const DL201 = 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del0201.htm';
+const LC64 = 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp64.htm';
+const STF_ADPF378 = 'https://noticias.stf.jus.br/postsnoticias/direto-do-plenario-stf-conclui-julgamento-sobre-rito-do-processo-de-impeachment/';
 const L12846 = 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm';
 
 export const GUIDES: Guide[] = [
@@ -780,6 +784,7 @@ export const GUIDES: Guide[] = [
           { h: 'Impeachment', p: ['Processo de responsabilização do Presidente da República por crime de responsabilidade: a Câmara autoriza por dois terços e o Senado julga (Constituição, arts. 51, I, 52, I e 86).'] },
           { h: 'Imunidade parlamentar', p: ['Deputados e senadores são invioláveis, civil e penalmente, por quaisquer de suas opiniões, palavras e votos (Constituição, art. 53, caput). Desde a diplomação, só podem ser presos em flagrante de crime inafiançável, e a Casa decide por maioria sobre a prisão (§ 2º). Imunidade não impede investigação e não é o mesmo que foro.'] },
           { h: 'Indiciamento', p: ['Ato do delegado de polícia, fundamentado, que indica autoria, materialidade e circunstâncias (Lei 12.830/2013, art. 2º, § 6º). Não é acusação formal na Justiça.'] },
+          { h: 'Inelegibilidade', p: ['Impedimento de se candidatar, regulado pela Lei Complementar 64/1990. Pode surgir de decisão de órgão colegiado, antes do trânsito em julgado, e por isso não equivale a ser considerado culpado. Veja o guia sobre inelegibilidade.'] },
           { h: 'Inquérito', p: ['Procedimento de investigação, em geral conduzido pelo delegado de polícia, para apurar circunstâncias, materialidade e autoria de infrações penais (Lei 12.830/2013, art. 2º, § 1º). Pode terminar em arquivamento.'] },
           { h: 'Leniência (acordo de leniência)', p: ['Acordo com empresas que colaboram com a investigação de atos lesivos à administração pública (Lei 12.846/2013, art. 16). Reduz sanções e multa, mas não exime a empresa de reparar o dano (art. 16, §§ 2º e 3º). Não é condenação.'] },
           { h: 'Réu', p: ['Quem responde a uma ação penal depois de a denúncia ser recebida pelo juiz. Ser réu não é ser culpado: a Constituição só considera alguém culpado com o trânsito em julgado de sentença penal condenatória (art. 5º, LVII).'] },
@@ -805,6 +810,7 @@ export const GUIDES: Guide[] = [
           { h: 'Impeachment', p: ['The procedure to hold the President accountable for a crime of responsibility: the Chamber authorises it by two thirds and the Senate tries it (Constitution, arts. 51, I, 52, I and 86).'] },
           { h: 'Parliamentary immunity', p: ['Deputies and senators are inviolable, civilly and criminally, for any opinions, words and votes (Constitution, art. 53, main provision). From certification they can only be arrested in flagrante for a non-bailable crime, and the House decides by majority on the arrest (§ 2). Immunity does not prevent investigation and is not the same as foro.'] },
           { h: 'Indiciamento (police indictment)', p: ['A reasoned act of the police chief indicating authorship, material facts and circumstances (Law 12,830/2013, art. 2, § 6). It is not a formal accusation in court.'] },
+          { h: 'Inelegibilidade (ineligibility)', p: ['A bar on standing for election, regulated by Complementary Law 64/1990. It can arise from a collegiate decision, before the judgment is final, so it is not the same as being considered guilty. See the guide on ineligibility.'] },
           { h: 'Inquérito (inquiry)', p: ['An investigation procedure, generally led by the police chief, to establish the circumstances, material facts and authorship of offences (Law 12,830/2013, art. 2, § 1). It can end in closure.'] },
           { h: 'Leniência (leniency agreement)', p: ['An agreement with companies that cooperate in investigating acts harming the public administration (Law 12,846/2013, art. 16). It reduces sanctions and the fine, but does not release the company from repairing the damage (art. 16, §§ 2 and 3). It is not a conviction.'] },
           { h: 'Réu (defendant)', p: ['Someone who answers a criminal action after the judge accepts the charge. Being a defendant is not being guilty: the Constitution only considers someone guilty once a criminal conviction is final (art. 5, LVII).'] },
@@ -830,11 +836,370 @@ export const GUIDES: Guide[] = [
           { h: 'Impeachment', p: ['Proceso para exigir responsabilidad al Presidente de la República por delito de responsabilidad: la Cámara lo autoriza por dos tercios y el Senado juzga (Constitución, arts. 51, I, 52, I y 86).'] },
           { h: 'Inmunidad parlamentaria', p: ['Diputados y senadores son inviolables, civil y penalmente, por cualesquiera de sus opiniones, palabras y votos (Constitución, art. 53, caput). Desde el diploma solo pueden ser detenidos en flagrante de delito inexcarcelable, y la Cámara decide por mayoría sobre la detención (§ 2). La inmunidad no impide la investigación y no es lo mismo que el foro.'] },
           { h: 'Indiciamento', p: ['Acto fundamentado del delegado de policía que indica autoría, materialidad y circunstancias (Ley 12.830/2013, art. 2, § 6). No es una acusación formal ante la justicia.'] },
+          { h: 'Inelegibilidad', p: ['Impedimento para ser candidato, regulado por la Ley Complementaria 64/1990. Puede surgir de una decisión de órgano colegiado, antes de que sea firme, y por eso no equivale a ser considerado culpable. Véase la guía sobre inelegibilidad.'] },
           { h: 'Inquérito', p: ['Procedimiento de investigación, en general dirigido por el delegado de policía, para determinar circunstancias, materialidad y autoría de infracciones penales (Ley 12.830/2013, art. 2, § 1). Puede terminar archivado.'] },
           { h: 'Lenidad (acuerdo de leniência)', p: ['Acuerdo con empresas que colaboran en la investigación de actos lesivos contra la administración pública (Ley 12.846/2013, art. 16). Reduce sanciones y multa, pero no exime a la empresa de reparar el daño (art. 16, §§ 2 y 3). No es condena.'] },
           { h: 'Réu (acusado en proceso)', p: ['Quien responde a una acción penal después de que el juez admite la denúncia. Ser réu no es ser culpable: la Constitución solo considera culpable a alguien cuando la sentencia penal condenatoria es firme (art. 5, LVII).'] },
           { h: 'Sustação (suspensión del proceso)', p: ['Posibilidad de que la Cámara o el Senado, por mayoría y a iniciativa de un partido representado en ella, suspenda el curso de una acción penal contra uno de sus miembros por un delito cometido tras la expedición del diploma. Suspende la prescripción mientras dure el mandato (Constitución, art. 53, §§ 3 a 5).'] },
           { h: 'Trânsito em julgado (sentencia firme)', p: ['Momento en que una decisión ya no puede impugnarse mediante recurso. Es el hito que usa la Constitución para considerar culpable a alguien (art. 5, LVII). Teia solo escribe "condenado con sentencia firme" cuando una fuente confirma ese hito.'] },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'rito-do-impeachment',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    examples: ['operacao-placebo', 'pc-farias'],
+    sources: [
+      { label: { pt: 'Lei 1.079/1950 (crimes de responsabilidade), arts. 2º, 3º, 14 a 23, 31 a 33 e 80', en: 'Law 1,079/1950 (crimes of responsibility), arts. 2, 3, 14 to 23, 31 to 33 and 80', es: 'Ley 1.079/1950 (delitos de responsabilidad), arts. 2, 3, 14 a 23, 31 a 33 y 80' }, url: L1079 },
+      { label: { pt: 'Constituição Federal, arts. 51 (I), 52 (I) e 86', en: 'Federal Constitution, arts. 51 (I), 52 (I) and 86', es: 'Constitución Federal, arts. 51 (I), 52 (I) y 86' }, url: CF },
+      { label: { pt: 'STF, 17/12/2015: conclusão do julgamento da ADPF 378 sobre o rito do impeachment', en: 'STF, 17 December 2015: ruling in ADPF 378 on the impeachment procedure', es: 'STF, 17/12/2015: fallo de la ADPF 378 sobre el procedimiento del impeachment' }, url: STF_ADPF378 },
+    ],
+    text: {
+      pt: {
+        title: 'Passo a passo do impeachment: da denúncia ao julgamento no Senado',
+        description: 'Como a Lei 1.079/1950 e a Constituição organizam o processo de impeachment, e o que o STF decidiu sobre o rito em 2015.',
+        intro:
+          'O guia sobre cassação e impeachment explica o que a Constituição prevê. Aqui está o caminho prático, etapa por etapa, segundo a Lei 1.079/1950, que define os crimes de responsabilidade e o rito, e segundo a leitura do STF em 2015.',
+        sections: [
+          {
+            h: '1. A denúncia na Câmara',
+            p: [
+              'Qualquer cidadão pode denunciar o Presidente da República ou um ministro de Estado, por crime de responsabilidade, perante a Câmara dos Deputados (Lei 1.079, art. 14). A denúncia só pode ser recebida enquanto o denunciado não tiver deixado definitivamente o cargo (art. 15). Ela deve ser assinada, com firma reconhecida, e acompanhada dos documentos que a comprovem, ou da indicação de onde encontrá-los; havendo prova testemunhal, traz o rol de testemunhas (art. 16).',
+            ],
+          },
+          {
+            h: '2. A comissão especial e a votação na Câmara',
+            p: [
+              'Recebida a denúncia, ela é despachada a uma comissão especial com representantes de todos os partidos, na proporção de cada um, que emite parecer em dez dias sobre se a denúncia deve ser objeto de deliberação (arts. 19 e 20). Se o plenário decidir seguir adiante, o denunciado recebe cópia e tem 20 dias para contestar e indicar provas (art. 22). A comissão faz as diligências e emite novo parecer, sobre a procedência ou não da denúncia (art. 22, § 2º). O plenário vota nominalmente: se o parecer pela procedência for aprovado, a acusação é considerada decretada pela Câmara (art. 23).',
+              'A Constituição fixa o quórum: a Câmara autoriza a instauração do processo por dois terços de seus membros (art. 51, I; art. 86). Quando o processo é de crime comum, segue ao STF; quando é de crime de responsabilidade, segue ao Senado (Lei 1.079, art. 23, § 6º).',
+            ],
+          },
+          {
+            h: '3. O que o STF decidiu em 2015',
+            p: [
+              'Em 17/12/2015, ao julgar parcialmente procedente a ADPF 378, o STF decidiu, por maioria, que a Câmara apenas autoriza o Senado a abrir o processo, e que cabe ao Senado fazer o juízo inicial de instalação, por maioria simples. Decidiu também que a votação para escolher a comissão especial na Câmara deve ser aberta, que candidaturas avulsas de deputados à comissão são ilegítimas e que o afastamento do presidente ocorre após o processamento da denúncia pelo Senado.',
+            ],
+          },
+          {
+            h: '4. O julgamento no Senado',
+            p: [
+              'Nos crimes de responsabilidade do Presidente e dos ministros de Estado, a Câmara é o tribunal de pronúncia e o Senado é o tribunal de julgamento (Lei 1.079, art. 80). Encerrada a discussão, o presidente do STF faz um relatório resumido da denúncia e das provas da acusação e da defesa, e o julgamento é submetido à votação nominal dos senadores (art. 31). Absolvição produz imediatamente todos os efeitos a favor do acusado (art. 32).',
+              'Em caso de condenação, a pena é a perda do cargo com inabilitação, por até cinco anos, para o exercício de qualquer função pública (arts. 2º e 33). Essa pena não exclui o processo por crime comum na Justiça ordinária (art. 3º).',
+            ],
+          },
+          {
+            h: 'E os governadores?',
+            p: [
+              'A Lei 1.079 trata também dos governadores: qualquer cidadão pode denunciá-los por crime de responsabilidade perante a Assembleia Legislativa (art. 75), e a denúncia não é recebida depois que o governador tiver deixado definitivamente o cargo (art. 76, parágrafo único). Se a Assembleia, por maioria absoluta, decretar a procedência da acusação, o governador é suspenso das funções (art. 77).',
+            ],
+          },
+          {
+            h: 'Ressalvas',
+            p: [
+              'A lei é de 1950 e o STF reinterpretou parte do rito em 2015, então o texto da lei sozinho não descreve o caminho atual. Para um caso concreto, confira o regimento da Casa e a decisão mais recente. Impeachment não é condenação criminal: veja o guia sobre cassação e impeachment.',
+            ],
+          },
+        ],
+      },
+      en: {
+        title: 'Impeachment step by step: from the complaint to the Senate trial',
+        description: 'How Law 1,079/1950 and the Constitution organise impeachment, and what the STF decided about the procedure in 2015.',
+        intro:
+          'The guide on loss of mandate and impeachment explains what the Constitution provides. This one follows the practical path, stage by stage, under Law 1,079/1950, which defines crimes of responsibility and the procedure, and under the STF\'s 2015 reading.',
+        sections: [
+          {
+            h: '1. The complaint in the Chamber',
+            p: [
+              'Any citizen can file a complaint against the President or a minister of State, for a crime of responsibility, before the Chamber of Deputies (Law 1,079, art. 14). The complaint can only be accepted while the accused has not definitively left office (art. 15). It must be signed, with a notarised signature, and accompanied by supporting documents or an indication of where to find them; where there is witness evidence, it lists the witnesses (art. 16).',
+            ],
+          },
+          {
+            h: '2. The special committee and the Chamber vote',
+            p: [
+              'Once received, the complaint goes to a special committee with representatives of all parties in proportion to their size, which issues an opinion within ten days on whether the complaint should be put to a vote (arts. 19 and 20). If the floor decides to proceed, the accused receives a copy and has 20 days to respond and list evidence (art. 22). The committee carries out inquiries and issues a new opinion on whether the complaint is well founded (art. 22, § 2). The floor votes by roll call: if the opinion finding it well founded is approved, the accusation is deemed decreed by the Chamber (art. 23).',
+              'The Constitution sets the quorum: the Chamber authorises the opening of proceedings by two thirds of its members (art. 51, I; art. 86). A common-offence case then goes to the STF; a crime-of-responsibility case goes to the Senate (Law 1,079, art. 23, § 6).',
+            ],
+          },
+          {
+            h: '3. What the STF decided in 2015',
+            p: [
+              'On 17 December 2015, partly upholding ADPF 378, the STF decided by majority that the Chamber only authorises the Senate to open the proceedings, and that the Senate makes the initial decision on whether to start, by simple majority. It also held that the vote to choose the Chamber\'s special committee must be open, that stand-alone candidacies of deputies to the committee are not legitimate, and that the President is removed from duties after the Senate processes the complaint.',
+            ],
+          },
+          {
+            h: '4. The trial in the Senate',
+            p: [
+              'For crimes of responsibility of the President and ministers of State, the Chamber is the indicting body and the Senate is the trial body (Law 1,079, art. 80). When the debate ends, the President of the STF gives a summary report of the complaint and of the prosecution and defence evidence, and the judgement is put to a roll-call vote of the senators (art. 31). An acquittal immediately takes full effect in the accused\'s favour (art. 32).',
+              'On conviction, the penalty is loss of office with disqualification, for up to five years, from any public function (arts. 2 and 33). That penalty does not exclude a trial for a common offence in the ordinary courts (art. 3).',
+            ],
+          },
+          {
+            h: 'And governors?',
+            p: [
+              'Law 1,079 also covers governors: any citizen may file a complaint for a crime of responsibility before the State Legislative Assembly (art. 75), and the complaint is not accepted after the governor has definitively left office (art. 76, sole paragraph). If the Assembly, by absolute majority, decides the accusation is well founded, the governor is suspended from duties (art. 77).',
+            ],
+          },
+          {
+            h: 'Caveats',
+            p: [
+              'The law dates from 1950 and the STF reinterpreted part of the procedure in 2015, so the statute alone does not describe the current path. For a specific case, check the House rules and the latest ruling. Impeachment is not a criminal conviction: see the guide on loss of mandate and impeachment.',
+            ],
+          },
+        ],
+      },
+      es: {
+        title: 'El impeachment paso a paso: de la denuncia al juicio en el Senado',
+        description: 'Cómo organizan la Ley 1.079/1950 y la Constitución el proceso de impeachment, y qué decidió el STF sobre el procedimiento en 2015.',
+        intro:
+          'La guía sobre pérdida del mandato e impeachment explica lo que prevé la Constitución. Aquí está el camino práctico, etapa por etapa, según la Ley 1.079/1950, que define los delitos de responsabilidad y el procedimiento, y según la lectura del STF en 2015.',
+        sections: [
+          {
+            h: '1. La denuncia en la Cámara',
+            p: [
+              'Cualquier ciudadano puede denunciar al Presidente de la República o a un ministro de Estado, por delito de responsabilidad, ante la Cámara de Diputados (Ley 1.079, art. 14). La denuncia solo puede admitirse mientras el denunciado no haya dejado definitivamente el cargo (art. 15). Debe estar firmada, con firma reconocida, y acompañada de los documentos que la prueben o de la indicación de dónde encontrarlos; si hay prueba testifical, incluye la lista de testigos (art. 16).',
+            ],
+          },
+          {
+            h: '2. La comisión especial y la votación en la Cámara',
+            p: [
+              'Recibida la denuncia, pasa a una comisión especial con representantes de todos los partidos en proporción a su tamaño, que emite dictamen en diez días sobre si la denuncia debe ser objeto de deliberación (arts. 19 y 20). Si el pleno decide seguir adelante, el denunciado recibe copia y tiene 20 días para contestar e indicar pruebas (art. 22). La comisión practica diligencias y emite un nuevo dictamen sobre la procedencia de la denuncia (art. 22, § 2). El pleno vota nominalmente: si se aprueba el dictamen favorable a la procedencia, la acusación se considera decretada por la Cámara (art. 23).',
+              'La Constitución fija el quórum: la Cámara autoriza la apertura del proceso por dos tercios de sus miembros (art. 51, I; art. 86). Si es una infracción penal común, pasa al STF; si es un delito de responsabilidad, al Senado (Ley 1.079, art. 23, § 6).',
+            ],
+          },
+          {
+            h: '3. Qué decidió el STF en 2015',
+            p: [
+              'El 17/12/2015, al estimar parcialmente la ADPF 378, el STF decidió por mayoría que la Cámara solo autoriza al Senado a abrir el proceso, y que corresponde al Senado hacer el juicio inicial de instalación, por mayoría simple. Decidió también que la votación para elegir la comisión especial de la Cámara debe ser abierta, que son ilegítimas las candidaturas sueltas de diputados a la comisión y que el apartamiento del presidente se produce tras la tramitación de la denuncia por el Senado.',
+            ],
+          },
+          {
+            h: '4. El juicio en el Senado',
+            p: [
+              'En los delitos de responsabilidad del Presidente y de los ministros de Estado, la Cámara es el tribunal de acusación y el Senado el tribunal de juicio (Ley 1.079, art. 80). Terminada la discusión, el presidente del STF hace un informe resumido de la denuncia y de las pruebas de la acusación y de la defensa, y el juicio se somete a votación nominal de los senadores (art. 31). La absolución produce de inmediato todos los efectos a favor del acusado (art. 32).',
+              'En caso de condena, la pena es la pérdida del cargo con inhabilitación, por hasta cinco años, para el ejercicio de cualquier función pública (arts. 2 y 33). Esa pena no excluye el proceso por delito común ante la justicia ordinaria (art. 3).',
+            ],
+          },
+          {
+            h: '¿Y los gobernadores?',
+            p: [
+              'La Ley 1.079 trata también a los gobernadores: cualquier ciudadano puede denunciarlos por delito de responsabilidad ante la Asamblea Legislativa (art. 75), y la denuncia no se admite después de que el gobernador haya dejado definitivamente el cargo (art. 76, párrafo único). Si la Asamblea, por mayoría absoluta, decreta la procedencia de la acusación, el gobernador queda suspendido de sus funciones (art. 77).',
+            ],
+          },
+          {
+            h: 'Salvedades',
+            p: [
+              'La ley es de 1950 y el STF reinterpretó parte del procedimiento en 2015, así que el texto de la ley por sí solo no describe el camino actual. Para un caso concreto, compruebe el reglamento de la Cámara y la decisión más reciente. El impeachment no es una condena penal: véase la guía sobre pérdida del mandato e impeachment.',
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'cassacao-de-prefeitos-e-vereadores',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    examples: ['operacao-cavalo-de-troia'],
+    sources: [
+      { label: { pt: 'Decreto-Lei 201/1967 (responsabilidade de prefeitos e vereadores)', en: 'Decree-Law 201/1967 (liability of mayors and councillors)', es: 'Decreto-Ley 201/1967 (responsabilidad de alcaldes y concejales)' }, url: DL201 },
+      { label: { pt: 'Constituição Federal, art. 29 (X)', en: 'Federal Constitution, art. 29 (X)', es: 'Constitución Federal, art. 29 (X)' }, url: CF },
+    ],
+    text: {
+      pt: {
+        title: 'Prefeitos e vereadores: crime de responsabilidade, cassação e como a Câmara Municipal julga',
+        description: 'A diferença entre os crimes de responsabilidade de prefeitos (julgados pela Justiça) e as infrações político-administrativas (julgadas pela Câmara), e o rito da cassação segundo o Decreto-Lei 201/1967.',
+        intro:
+          'No município há dois caminhos distintos, que podem correr ao mesmo tempo: o processo criminal na Justiça e o processo político de cassação na Câmara de Vereadores. O Decreto-Lei 201/1967 regula os dois. O texto é antigo e alguns dispositivos já foram alterados, então use este guia como visão geral.',
+        sections: [
+          {
+            h: 'Dois tipos de infração do prefeito',
+            p: [
+              'O decreto-lei chama de crimes de responsabilidade do prefeito, "sujeitos ao julgamento do Poder Judiciário, independentemente do pronunciamento da Câmara dos Vereadores", condutas como apropriar-se de bens ou rendas públicas ou desviá-los, usar indevidamente bens, rendas ou serviços públicos, aplicar verbas em desacordo com o programa a que se destinam, realizar despesas não autorizadas por lei, deixar de prestar contas no prazo, ou adquirir bens e contratar obras sem a concorrência exigida em lei (art. 1º). A Constituição define que o prefeito é julgado pelo Tribunal de Justiça (art. 29, X).',
+              'Já as infrações político-administrativas, julgadas pela Câmara e punidas com a cassação do mandato, incluem impedir o funcionamento regular da Câmara, impedir exame de documentos por comissão de investigação da Câmara, descumprir o orçamento aprovado e proceder de modo incompatível com a dignidade e o decoro do cargo (art. 4º).',
+              'A condenação definitiva em um dos crimes do art. 1º acarreta a perda do cargo e a inabilitação, por cinco anos, para o exercício de cargo ou função pública, sem prejuízo da reparação civil do dano (art. 1º, § 2º).',
+            ],
+          },
+          {
+            h: 'O rito da cassação na Câmara',
+            p: [
+              'Se a legislação do estado não estabelecer outro rito, o decreto-lei prevê (art. 5º): a denúncia escrita pode ser feita por qualquer eleitor; o presidente da Câmara a lê na primeira sessão e consulta o plenário sobre o recebimento, que exige o voto da maioria dos presentes; recebida, é sorteada uma comissão processante de três vereadores; o denunciado é notificado e tem dez dias para apresentar defesa prévia, indicar provas e arrolar até dez testemunhas; a comissão emite parecer pelo prosseguimento ou arquivamento; segue a instrução, com direito de o denunciado ser intimado de todos os atos, acompanhar as diligências e fazer perguntas às testemunhas.',
+              'Concluída a instrução, o denunciado apresenta razões escritas em cinco dias, a comissão emite parecer final e o plenário julga, com defesa oral de até duas horas. Fazem-se tantas votações nominais quantas forem as infrações. O prefeito é considerado afastado definitivamente se for declarado em infração pelo voto de pelo menos dois terços dos membros da Câmara, e a cassação é formalizada por decreto legislativo. Se o resultado for absolutório, o processo é arquivado. O processo deve terminar em 90 dias, contados da notificação; passado esse prazo sem julgamento, é arquivado, sem prejuízo de nova denúncia, ainda que sobre os mesmos fatos (art. 5º, VII).',
+            ],
+          },
+          {
+            h: 'Vereadores',
+            p: [
+              'A Câmara pode cassar o mandato de vereador que usar o mandato para atos de corrupção ou de improbidade administrativa, fixar residência fora do município ou proceder de modo incompatível com a dignidade da Câmara ou faltar com o decoro na conduta pública (art. 7º). O rito é, no que couber, o mesmo do art. 5º.',
+            ],
+          },
+          {
+            h: 'Extinção do mandato',
+            p: [
+              'Diferente da cassação, a extinção do mandato ocorre, por exemplo, em caso de falecimento, renúncia por escrito, cassação dos direitos políticos ou condenação por crime funcional ou eleitoral, e é declarada pelo presidente da Câmara (arts. 6º e 8º).',
+            ],
+          },
+        ],
+      },
+      en: {
+        title: 'Mayors and councillors: crimes of responsibility, loss of office and how the city council judges',
+        description: 'The difference between mayors\' crimes of responsibility (tried by the courts) and political-administrative infractions (tried by the council), and the removal procedure under Decree-Law 201/1967.',
+        intro:
+          'In a municipality there are two distinct routes that can run at the same time: the criminal case in court and the political removal proceedings in the city council. Decree-Law 201/1967 regulates both. The text is old and some provisions have been amended, so use this guide as an overview.',
+        sections: [
+          {
+            h: 'Two kinds of mayoral offence',
+            p: [
+              'The decree-law calls crimes of responsibility of the mayor, "subject to trial by the Judiciary, regardless of any pronouncement by the city council", conduct such as appropriating or diverting public property or revenue, misusing public property, revenue or services, applying funds contrary to the programme they are meant for, making expenditure not authorised by law, failing to submit accounts on time, or buying goods and contracting works without the competitive process required by law (art. 1). The Constitution provides that the mayor is tried by the Court of Justice (art. 29, X).',
+              'Political-administrative infractions, by contrast, are tried by the council and punished with loss of the mandate (cassação); they include obstructing the regular operation of the council, preventing the council\'s investigation committee from examining documents, failing to comply with the approved budget and behaving in a way incompatible with the dignity and decorum of the office (art. 4).',
+              'A final conviction for one of the art. 1 crimes entails loss of office and disqualification, for five years, from any public office or function, without prejudice to civil compensation for the damage (art. 1, § 2).',
+            ],
+          },
+          {
+            h: 'The removal procedure in the council',
+            p: [
+              'Unless state legislation sets another procedure, the decree-law provides (art. 5): a written complaint may be filed by any voter; the council president reads it at the first session and asks the floor whether to accept it, which takes a majority vote of those present; once accepted, a committee of three councillors is chosen by lot; the accused is notified and has ten days to submit a preliminary defence, list evidence and name up to ten witnesses; the committee issues an opinion to proceed or to close; the inquiry then follows, with the accused entitled to be informed of every act, attend the proceedings and question witnesses.',
+              'Once the inquiry ends, the accused files written arguments within five days, the committee issues a final opinion and the floor judges, with an oral defence of up to two hours. There are as many roll-call votes as there are alleged infractions. The mayor is removed permanently if declared to have committed an infraction by at least two thirds of the council members, and the removal is formalised by legislative decree. An acquittal closes the case. The process must end within 90 days of the accused being notified; if no judgement has been reached by then it is closed, without prejudice to a new complaint, even on the same facts (art. 5, VII).',
+            ],
+          },
+          {
+            h: 'Councillors',
+            p: [
+              'The council may remove a councillor who uses the mandate for acts of corruption or administrative impropriety, takes up residence outside the municipality, or behaves in a way incompatible with the dignity of the council or lacks decorum in public conduct (art. 7). The procedure is, as far as applicable, that of art. 5.',
+            ],
+          },
+          {
+            h: 'Termination of the mandate',
+            p: [
+              'Different from removal, a mandate ends, for example, on death, written resignation, loss of political rights or conviction for an offence in office or an electoral offence, and is declared by the council president (arts. 6 and 8).',
+            ],
+          },
+        ],
+      },
+      es: {
+        title: 'Alcaldes y concejales: delitos de responsabilidad, destitución y cómo juzga el concejo municipal',
+        description: 'La diferencia entre los delitos de responsabilidad de los alcaldes (juzgados por los tribunales) y las infracciones político-administrativas (juzgadas por el concejo), y el procedimiento de destitución según el Decreto-Ley 201/1967.',
+        intro:
+          'En el municipio hay dos caminos distintos que pueden correr a la vez: el proceso penal ante la justicia y el proceso político de destitución en el concejo municipal. El Decreto-Ley 201/1967 regula ambos. El texto es antiguo y algunas disposiciones han sido modificadas, así que use esta guía como visión general.',
+        sections: [
+          {
+            h: 'Dos tipos de infracción del alcalde',
+            p: [
+              'El decreto-ley llama delitos de responsabilidad del alcalde, "sujetos al juicio del Poder Judicial, con independencia del pronunciamiento del concejo", a conductas como apropiarse de bienes o rentas públicas o desviarlos, usar indebidamente bienes, rentas o servicios públicos, aplicar fondos en desacuerdo con el programa al que se destinan, realizar gastos no autorizados por la ley, dejar de rendir cuentas en plazo, o adquirir bienes y contratar obras sin la licitación exigida por la ley (art. 1). La Constitución dispone que el alcalde es juzgado por el Tribunal de Justicia (art. 29, X).',
+              'Las infracciones político-administrativas, en cambio, las juzga el concejo y se castigan con la pérdida del mandato (cassação); incluyen impedir el funcionamiento regular del concejo, impedir que su comisión de investigación examine documentos, incumplir el presupuesto aprobado y proceder de modo incompatible con la dignidad y el decoro del cargo (art. 4).',
+              'La condena firme por uno de los delitos del art. 1 acarrea la pérdida del cargo y la inhabilitación, por cinco años, para el ejercicio de cargo o función pública, sin perjuicio de la reparación civil del daño (art. 1, § 2).',
+            ],
+          },
+          {
+            h: 'El procedimiento de destitución en el concejo',
+            p: [
+              'Si la legislación del estado no establece otro procedimiento, el decreto-ley prevé (art. 5): la denuncia escrita puede presentarla cualquier elector; el presidente del concejo la lee en la primera sesión y consulta al pleno sobre su admisión, que exige el voto de la mayoría de los presentes; admitida, se sortea una comisión instructora de tres concejales; el denunciado es notificado y dispone de diez días para presentar defensa previa, indicar pruebas y proponer hasta diez testigos; la comisión emite dictamen por la continuación o el archivo; sigue la instrucción, con derecho del denunciado a ser notificado de todos los actos, asistir a las diligencias y preguntar a los testigos.',
+              'Concluida la instrucción, el denunciado presenta alegaciones escritas en cinco días, la comisión emite dictamen final y el pleno juzga, con defensa oral de hasta dos horas. Se hacen tantas votaciones nominales como infracciones. El alcalde queda apartado definitivamente si es declarado incurso en una infracción por el voto de al menos dos tercios de los miembros del concejo, y la destitución se formaliza por decreto legislativo. Si el resultado es absolutorio, se archiva. El proceso debe concluir en 90 días desde la notificación; pasado ese plazo sin juicio, se archiva, sin perjuicio de una nueva denuncia, aun sobre los mismos hechos (art. 5, VII).',
+            ],
+          },
+          {
+            h: 'Concejales',
+            p: [
+              'El concejo puede destituir al concejal que use el mandato para actos de corrupción o de improbidad administrativa, fije residencia fuera del municipio o proceda de modo incompatible con la dignidad del concejo o falte al decoro en su conducta pública (art. 7). El procedimiento es, en lo que proceda, el del art. 5.',
+            ],
+          },
+          {
+            h: 'Extinción del mandato',
+            p: [
+              'A diferencia de la destitución, el mandato se extingue, por ejemplo, por fallecimiento, renuncia por escrito, pérdida de los derechos políticos o condena por delito funcional o electoral, y lo declara el presidente del concejo (arts. 6 y 8).',
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: 'inelegibilidade',
+    published: '2026-12-10',
+    updated: '2026-12-10',
+    examples: ['mensalao', 'anoes-orcamento'],
+    sources: [{ label: { pt: 'Lei Complementar 64/1990 (casos de inelegibilidade), art. 1º, I', en: 'Complementary Law 64/1990 (grounds of ineligibility), art. 1, I', es: 'Ley Complementaria 64/1990 (causas de inelegibilidad), art. 1, I' }, url: LC64 }],
+    text: {
+      pt: {
+        title: 'Inelegibilidade: quando uma condenação ou cassação impede de se candidatar',
+        description: 'O que é inelegibilidade, quais casos a Lei Complementar 64/1990 prevê para quem perdeu mandato, foi condenado por órgão colegiado ou teve contas rejeitadas, e por que isso não equivale a ser considerado culpado.',
+        intro:
+          'Inelegibilidade é o impedimento de se candidatar. Ela é regulada por lei complementar, a LC 64/1990, de acordo com o art. 14, § 9º, da Constituição. É um efeito eleitoral, que pode surgir antes de uma condenação definitiva, e por isso convém não confundi-lo com culpa.',
+        sections: [
+          {
+            h: 'Quem fica inelegível, segundo a lei',
+            p: [
+              'Entre os casos do art. 1º, I, para qualquer cargo, estão: os parlamentares que perderam o mandato por infringir as regras de perda de mandato, nos 8 anos seguintes à decisão (alínea b); governadores, prefeitos e seus vices que perderam o cargo por infringir a constituição estadual ou a lei orgânica, nos 8 anos seguintes (alínea c); quem tiver contra si representação julgada procedente pela Justiça Eleitoral, em decisão transitada em julgado ou de órgão colegiado, por abuso de poder econômico ou político, para a eleição em que concorre ou foi diplomado e para as dos 8 anos seguintes (alínea d).',
+              'Também ficam inelegíveis os condenados, em decisão transitada em julgado ou proferida por órgão judicial colegiado, por determinados crimes, como os praticados contra a administração pública e o patrimônio público (alínea e). Nesses crimes, a inelegibilidade começa com a condenação por órgão colegiado e dura até 8 anos após o cumprimento da pena. Quem teve contas rejeitadas por irregularidade insanável que configure ato doloso de improbidade, por decisão irrecorrível do órgão competente, fica inelegível por 8 anos (alínea g). A alínea h cobre detentores de cargo público que beneficiaram a si ou a terceiros por abuso de poder econômico ou político, quando condenados por decisão transitada em julgado ou de órgão colegiado, para a eleição em que concorrem ou foram diplomados e para as dos 8 anos seguintes. E a alínea l alcança quem foi condenado à suspensão dos direitos políticos por ato doloso de improbidade que cause, ao mesmo tempo, lesão ao patrimônio público e enriquecimento ilícito.',
+            ],
+          },
+          {
+            h: 'O ponto que costuma confundir',
+            p: [
+              'Para a inelegibilidade basta, em vários casos, a decisão de um órgão colegiado (por exemplo, um tribunal), sem trânsito em julgado. Já a Constituição só considera alguém culpado após o trânsito em julgado de sentença penal condenatória (art. 5º, LVII). São regras de natureza diferente: uma trata do direito de ser candidato, a outra da presunção de inocência no processo penal. Por isso a Teia registra o estágio jurídico de cada vínculo separado dos efeitos eleitorais.',
+            ],
+          },
+          {
+            h: 'Limites deste guia',
+            p: [
+              'A lei tem muitas alíneas e exceções, e os prazos e requisitos mudam conforme o caso. O guia cita só os pontos lidos na lei. Para saber se uma pessoa está inelegível em uma eleição, consulte a Justiça Eleitoral.',
+            ],
+          },
+        ],
+      },
+      en: {
+        title: 'Ineligibility: when a conviction or removal bars someone from running',
+        description: 'What ineligibility is, which cases Complementary Law 64/1990 provides for people who lost a mandate, were convicted by a panel of judges or had their accounts rejected, and why it is not the same as being considered guilty.',
+        intro:
+          'Ineligibility (inelegibilidade) is a bar on standing for election. It is regulated by a complementary law, LC 64/1990, under art. 14, § 9 of the Constitution. It is an electoral effect that can arise before a final conviction, so it should not be confused with guilt.',
+        sections: [
+          {
+            h: 'Who is ineligible, according to the law',
+            p: [
+              'Among the cases in art. 1, I, for any office, are: members of legislatures who lost their mandate for breaching the rules on loss of mandate, for the 8 years after the decision (item b); governors, mayors and their deputies who lost office for breaching the state constitution or organic law, for the 8 following years (item c); anyone against whom an electoral court has upheld a complaint, in a final decision or one by a collegiate body, for abuse of economic or political power, for the election in which they run or were certified and for the 8 following years (item d).',
+              'Also ineligible are people convicted, in a final decision or one by a collegiate court, of certain crimes, such as those against the public administration and public assets (item e). For these crimes, ineligibility starts with the collegiate conviction and lasts until 8 years after the sentence is served. Someone whose accounts were rejected for an incurable irregularity amounting to a wilful act of impropriety, by an unappealable decision of the competent body, is ineligible for 8 years (item g). Item h covers office-holders who benefited themselves or others through abuse of economic or political power, when convicted by a final or collegiate decision, for the election in which they run or were certified and the 8 following years. And item l reaches those sentenced to suspension of political rights for wilful impropriety that causes, at the same time, loss to public assets and unlawful enrichment.',
+            ],
+          },
+          {
+            h: 'The point that causes confusion',
+            p: [
+              'In several cases a decision of a collegiate body (for example, an appeal court) is enough for ineligibility, without it being final. The Constitution, by contrast, only considers someone guilty after a criminal conviction can no longer be appealed (art. 5, LVII). These rules are different in nature: one concerns the right to stand for election, the other the presumption of innocence in criminal proceedings. That is why Teia records the legal stage of each link separately from electoral effects.',
+            ],
+          },
+          {
+            h: 'Limits of this guide',
+            p: [
+              'The law has many items and exceptions, and terms and requirements vary by case. The guide only cites points read in the statute. To know whether a person is ineligible in a given election, consult the Electoral Court.',
+            ],
+          },
+        ],
+      },
+      es: {
+        title: 'Inelegibilidad: cuándo una condena o destitución impide presentarse a elecciones',
+        description: 'Qué es la inelegibilidad, qué casos prevé la Ley Complementaria 64/1990 para quien perdió el mandato, fue condenado por un órgano colegiado o tuvo cuentas rechazadas, y por qué no equivale a ser considerado culpable.',
+        intro:
+          'La inelegibilidad es el impedimento para ser candidato. Está regulada por una ley complementaria, la LC 64/1990, conforme al art. 14, § 9 de la Constitución. Es un efecto electoral que puede surgir antes de una condena firme, por lo que conviene no confundirlo con la culpa.',
+        sections: [
+          {
+            h: 'Quién queda inelegible, según la ley',
+            p: [
+              'Entre los casos del art. 1, I, para cualquier cargo, figuran: los parlamentarios que perdieron el mandato por infringir las reglas de pérdida del mandato, durante los 8 años siguientes a la decisión (letra b); los gobernadores, alcaldes y sus vices que perdieron el cargo por infringir la constitución estatal o la ley orgánica, durante los 8 años siguientes (letra c); quien tenga una representación declarada procedente por la Justicia Electoral, en decisión firme o de órgano colegiado, por abuso de poder económico o político, para la elección en que concurre o fue diplomado y las de los 8 años siguientes (letra d).',
+              'También son inelegibles los condenados, en decisión firme o de órgano judicial colegiado, por determinados delitos, como los cometidos contra la administración pública y el patrimonio público (letra e). En esos delitos, la inelegibilidad comienza con la condena por órgano colegiado y dura hasta 8 años después de cumplida la pena. Quien tuvo cuentas rechazadas por irregularidad insanable que configure acto doloso de improbidad, por decisión irrecurrible del órgano competente, es inelegible por 8 años (letra g). La letra h abarca a titulares de cargos públicos que se beneficiaron a sí mismos o a terceros mediante abuso de poder económico o político, condenados por decisión firme o de órgano colegiado, para la elección en que concurren o fueron diplomados y las de los 8 años siguientes. Y la letra l alcanza a los condenados a la suspensión de derechos políticos por acto doloso de improbidad que cause a la vez lesión al patrimonio público y enriquecimiento ilícito.',
+            ],
+          },
+          {
+            h: 'El punto que suele confundir',
+            p: [
+              'Para la inelegibilidad basta, en varios casos, la decisión de un órgano colegiado (por ejemplo, un tribunal de apelación), sin que sea firme. La Constitución, en cambio, solo considera culpable a alguien cuando la sentencia penal condenatoria es firme (art. 5, LVII). Son reglas de naturaleza distinta: una trata del derecho a ser candidato y la otra de la presunción de inocencia en el proceso penal. Por eso Teia registra el estado jurídico de cada vínculo separado de los efectos electorales.',
+            ],
+          },
+          {
+            h: 'Límites de esta guía',
+            p: [
+              'La ley tiene muchas letras y excepciones, y los plazos y requisitos varían según el caso. La guía cita solo los puntos leídos en la ley. Para saber si una persona es inelegible en una elección, consulte a la Justicia Electoral.',
+            ],
+          },
         ],
       },
     },
