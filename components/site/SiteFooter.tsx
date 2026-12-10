@@ -22,6 +22,11 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
             </Link>
           </li>
           <li>
+            <Link href={href('/guias')} prefetch={false}>
+              {t.news.nav.guides}
+            </Link>
+          </li>
+          <li>
             <Link href={href('/correcoes')} prefetch={false}>
               {t.common.correctionsAndUpdates}
             </Link>

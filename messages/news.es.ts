@@ -4,7 +4,7 @@ import type { NewsMessages } from './news.pt';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const newsEs: NewsMessages = {
-  nav: { label: 'Secciones', map: 'El mapa', mapShort: 'Mapa', dossiers: 'Dosieres', infographics: 'Infografías', infographicsShort: 'Gráficos', howToRead: 'Cómo leer', search: 'Buscar' },
+  nav: { label: 'Secciones', map: 'El mapa', mapShort: 'Mapa', dossiers: 'Dosieres', infographics: 'Infografías', infographicsShort: 'Gráficos', guides: 'Guías', howToRead: 'Cómo leer', search: 'Buscar' },
   edition: (date) => `Edición del ${date}`,
   theme: { label: 'Tema', auto: 'automático', light: 'claro', dark: 'oscuro' },
   mastSub: 'Un archivo público de las tramas de corrupción en Brasil, de 1989 a hoy, con la situación judicial de cada vínculo.',
