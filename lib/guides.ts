@@ -58,8 +58,8 @@ export const GUIDE_UI: Record<
   }
 > = {
   pt: {
-    nav: 'Guias',
-    indexTitle: 'Guias',
+    nav: 'Termos e mecanismos',
+    indexTitle: 'Termos e mecanismos',
     indexDescription: 'Explicações curtas sobre os termos jurídicos e os mecanismos que aparecem nos dossiês: estágios do processo, delação, leniência e CPI.',
     indexIntro:
       'Explicações curtas, com as fontes oficiais, sobre os termos e mecanismos que aparecem nos dossiês. Servem para ler cada status jurídico com precisão. Não são parecer jurídico.',
@@ -69,13 +69,13 @@ export const GUIDE_UI: Record<
     sources: 'Fontes oficiais',
     examples: 'Dossiês em que o tema aparece',
     examplesNote: 'Os dossiês abaixo mencionam o tema; o guia explica a regra geral e não afirma nada sobre os casos.',
-    breadcrumb: 'Guias',
+    breadcrumb: 'Termos e mecanismos',
     read: 'Ler o guia',
     notLegalAdvice: 'Texto informativo, não é parecer jurídico. Confira sempre a lei e a decisão original.',
   },
   en: {
-    nav: 'Guides',
-    indexTitle: 'Guides',
+    nav: 'Terms and mechanisms',
+    indexTitle: 'Terms and mechanisms',
     indexDescription: 'Short explainers on the legal terms and mechanisms used in the dossiers: stages of a criminal case, plea deals, leniency agreements and parliamentary inquiries.',
     indexIntro:
       'Short explainers, with official sources, on the terms and mechanisms used in the dossiers. They help you read each legal status precisely. They are not legal advice.',
@@ -85,13 +85,13 @@ export const GUIDE_UI: Record<
     sources: 'Official sources',
     examples: 'Dossiers where the topic appears',
     examplesNote: 'The dossiers below mention the topic; the guide explains the general rule and says nothing about the cases.',
-    breadcrumb: 'Guides',
+    breadcrumb: 'Terms and mechanisms',
     read: 'Read the guide',
     notLegalAdvice: 'Informational text, not legal advice. Always check the law and the original decision.',
   },
   es: {
-    nav: 'Guías',
-    indexTitle: 'Guías',
+    nav: 'Términos y mecanismos',
+    indexTitle: 'Términos y mecanismos',
     indexDescription: 'Explicaciones breves sobre los términos jurídicos y los mecanismos de los dosieres: etapas del proceso, colaboración premiada, acuerdos de lenidad y CPI.',
     indexIntro:
       'Explicaciones breves, con fuentes oficiales, sobre los términos y mecanismos que aparecen en los dosieres. Sirven para leer con precisión cada estado jurídico. No son asesoramiento jurídico.',
@@ -101,7 +101,7 @@ export const GUIDE_UI: Record<
     sources: 'Fuentes oficiales',
     examples: 'Dosieres en los que aparece el tema',
     examplesNote: 'Los dosieres siguientes mencionan el tema; la guía explica la regla general y no afirma nada sobre los casos.',
-    breadcrumb: 'Guías',
+    breadcrumb: 'Términos y mecanismos',
     read: 'Leer la guía',
     notLegalAdvice: 'Texto informativo, no es asesoramiento jurídico. Compruebe siempre la ley y la decisión original.',
   },

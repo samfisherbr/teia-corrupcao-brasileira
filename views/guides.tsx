@@ -50,13 +50,13 @@ export function GuidesIndexView({ locale }: { locale: Locale }) {
   const ui = GUIDE_UI[locale];
   const href = (p: string) => localePath(locale, p);
   return (
-    <div className="textpage">
+    <div className="textpage guide guide-index">
       <h1>{ui.indexTitle}</h1>
       <div className="sub">{ui.notLegalAdvice}</div>
       <p>{ui.indexIntro}</p>
       {GUIDES.map((g) => (
-        <article key={g.slug} style={{ margin: '28px 0' }}>
-          <h2 style={{ margin: '0 0 6px' }}>
+        <article key={g.slug}>
+          <h2>
             <Link href={href(`/guias/${g.slug}`)} prefetch={false}>
               {g.text[locale].title}
             </Link>
@@ -107,7 +107,7 @@ export function GuideView({ locale, slug }: { locale: Locale; slug: string }) {
     },
   ];
   return (
-    <div className="textpage">
+    <div className="textpage guide">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       <h1>{text.title}</h1>
       <div className="sub">
