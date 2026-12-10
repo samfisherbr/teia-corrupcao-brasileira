@@ -11,6 +11,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_DOMAIN } from '@/lib/site';
 import { schemePath } from '@/lib/schemes';
+import { GUIDES } from '@/lib/guides';
 import { loadCorrections, loadDossierCatalog } from '@/lib/db';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localePath } from '@/lib/i18n';
 
@@ -52,6 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     { path: '/infograficos', lastModified: newest, changeFrequency: 'weekly', priority: 0.7 },
+    { path: '/guias', lastModified: day(GUIDES.map((g) => g.updated).sort().pop()!), changeFrequency: 'monthly', priority: 0.7 },
+    ...GUIDES.map((g): Entry => ({ path: `/guias/${g.slug}`, lastModified: day(g.updated), changeFrequency: 'yearly', priority: 0.6 })),
     { path: '/como-ler', changeFrequency: 'yearly', priority: 0.5 },
     { path: '/about', changeFrequency: 'yearly', priority: 0.4 },
     { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },

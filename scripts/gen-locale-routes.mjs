@@ -73,6 +73,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   'about/page.tsx': staticPage('about', 'aboutMetadata', 'AboutView'),
   'como-ler/page.tsx': dynamicPage('how-to-read', 'howToReadMetadata', 'HowToReadView'),
   'infograficos/page.tsx': dynamicPage('infographics', 'infographicsMetadata', 'InfographicsView'),
+  'guias/page.tsx': (l) => `${HEADER}import { GuidesIndexView, guidesIndexMetadata } from '@/views/guides';
+
+export const metadata = guidesIndexMetadata('${l}');
+
+export default function Page() {
+  return <GuidesIndexView locale="${l}" />;
+}
+`,
+  'guias/[slug]/page.tsx': (l) => `${HEADER}import { GuideView, guideMetadata } from '@/views/guides';
+import { GUIDES } from '@/lib/guides';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return GUIDES.map((g) => ({ slug: g.slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  return guideMetadata('${l}', (await params).slug);
+}
+
+export default async function Page({ params }: Props) {
+  return <GuideView locale="${l}" slug={(await params).slug} />;
+}
+`,
   'terms/page.tsx': staticPage('terms', 'termsMetadata', 'TermsView'),
   'privacy/page.tsx': staticPage('privacy', 'privacyMetadata', 'PrivacyView'),
   'correcoes/page.tsx': dynamicPage('corrections', 'correctionsMetadata', 'CorrectionsView'),

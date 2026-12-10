@@ -16,6 +16,7 @@ export const newsPt = {
     dossiers: 'Dossiês',
     infographics: 'Infográficos',
     infographicsShort: 'Gráficos',
+    guides: 'Termos e mecanismos',
     howToRead: 'Como ler',
     search: 'Buscar',
   },

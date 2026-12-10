@@ -4,7 +4,7 @@ import type { NewsMessages } from './news.pt';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const newsEn: NewsMessages = {
-  nav: { label: 'Sections', map: 'The map', mapShort: 'Map', dossiers: 'Dossiers', infographics: 'Infographics', infographicsShort: 'Charts', howToRead: 'How to read', search: 'Search' },
+  nav: { label: 'Sections', map: 'The map', mapShort: 'Map', dossiers: 'Dossiers', infographics: 'Infographics', infographicsShort: 'Charts', guides: 'Terms and mechanisms', howToRead: 'How to read', search: 'Search' },
   edition: (date) => `Edition of ${date}`,
   theme: { label: 'Theme', auto: 'auto', light: 'light', dark: 'dark' },
   mastSub: 'A public archive of corruption schemes in Brazil, from 1989 to today, with the legal status of every link.',
