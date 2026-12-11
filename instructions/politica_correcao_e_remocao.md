@@ -19,7 +19,8 @@ Canal público de contato (decisão do dono, 10/12/2026): teiadacorrupcao@gmail.
 4. Verificação na fonte e no tribunal (consulta_tribunais, modo verificar_vinculo).
 5. Decisão: manter, corrigir, incluir posicionamento (direito_de_resposta) ou remover. Resposta por escrito ao solicitante.
 6. Registro em corrections (correcao ou direito_de_resposta), sem repetir o dado removido.
-7. Retirada de menção a pessoa: DELETE ou UPDATE nas tabelas afetadas e nas traduções, só quando o dono pedir e depois de "Aprovado".
+7. Arquivo de leituras (fontes_datadas, seção 6): remova as linhas cujo URL ou trecho reproduz o dado contestado, em todos os meses, e anote só a data da remoção.
+8. Retirada de menção a pessoa: DELETE ou UPDATE nas tabelas afetadas e nas traduções, só quando o dono pedir e depois de "Aprovado".
 
 ## 4. Purga
 O texto anterior permanece em content_history (D1) e no histórico do Git até a purga. Confirmar se content_history é exposta por alguma API. Purga e reescrita de histórico: decisão do dono, com orientação jurídica. [A DEFINIR]
