@@ -2,6 +2,7 @@
 
 - `guia_monitoramento.md`: cópia do guia de monitoramento por caso (as tarefas leem a cópia dos arquivos do projeto; mantenha as duas iguais).
 - `politica_correcao_e_remocao.md`: procedimento de retificação, direito de resposta e remoção (rascunho, com placeholders).
+- `fontes_datadas.md`: busca com filtro de data (tbs), feeds RSS e listagens oficiais confirmados, e formato do arquivo de páginas lidas (claude/arquivoLeituras_AAAA-MM.md, na pasta privada do projeto, nunca no repositório). Lido por Radar, Rotação, Auditoria e Discovery.
 - `prompt_monitoramento.md`: Radar, Rotação e Auditoria. `prompt_descoberta.md`: Discovery.
 - `verificacao_e_homonimos.md`: protocolo do verificador independente (segundo agente) e fichas de identificação por APIs oficiais da Câmara, do Senado e do TSE, contra homônimos.
 - Estas cópias são as autorizadas. As tarefas leem a versão da branch `main` pelo URL raw.
