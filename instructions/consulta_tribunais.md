@@ -103,6 +103,7 @@ Base: https://consulta-processo.web.stj.jus.br/api/consulta-processual-externa-s
 - Devolve classe, grau, órgão julgador, assuntos (tipos penais), dataAjuizamento, nivelSigilo e movimentos (dataHora, nome, complementos). Não traz nomes de partes nem texto de decisão.
 - Uso: detectar mudança (delta) e calendário. DataJud nunca é source_url de status (o leitor não abre a consulta); a decisão é lida no tribunal (5.1 a 5.4) ou na imprensa aceita.
 - Lento (até 30 s) e sujeito a 429: aplique a regra 10; limite de 20 consultas por execução.
+- Tentativa obrigatória (regra do dono do projeto, 11/12/2026): sempre que a execução precisar do DataJud (modos delta, mapear e verificar_vinculo), faça ao menos uma consulta de teste, mesmo que a chave pareça invalidada. Se a resposta for HTTP 401 (chave inválida), pare de usar o DataJud nesta rodada, registre "DataJud 401" no relatório e siga com as demais fontes (STJ, STF, TRF-3, TRF-4 eproc-jur, imprensa aceita); não tente outra chave nem outro caminho. Na rodada seguinte, tente de novo. Se a chave da wiki do CNJ tiver mudado, use a nova.
 
 ## 6. Modos
 
