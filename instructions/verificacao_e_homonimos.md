@@ -49,6 +49,7 @@ Senado Federal, dados abertos, JSON (envie `Accept: application/json`), sem chav
 TSE, dados abertos (CKAN) e arquivos de candidatos:
 - Catálogo: `https://dadosabertos.tse.jus.br/api/3/action/package_show?id=candidatos-ANO` lista os arquivos do ano.
 - Arquivo: `https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_ANO.zip` (cerca de 5 MB em 2022; CSV por UF e BRASIL, separador `;`, codificação latin-1). Colunas úteis: NM_CANDIDATO, NM_URNA_CANDIDATO, SG_UF, DS_CARGO, SG_PARTIDO, DS_SIT_TOT_TURNO, DT_NASCIMENTO, DS_ELEICAO. No CSV o nome vem sem acento e em maiúsculas.
+- Tamanho: o arquivo de 2022 tem cerca de 5 MB e o de 2024 (municipais) cerca de 78 MB, com um CSV por UF. Baixe cada ano no máximo uma vez por execução, em diretório próprio fora do repositório, leia só o CSV da UF do caso (o arquivo BRASIL só se a UF for desconhecida) e apague tudo ao final.
 - Cobre quem se candidatou (eleito ou não), o que inclui prefeitos, governadores e vereadores, que Câmara e Senado não cobrem.
 - PRIVACIDADE: o CSV traz CPF, título de eleitor e data de nascimento sem máscara. Nunca copie, grave, cite nem passe a subagente CPF, título, e-mail ou data de nascimento completa; filtre só as colunas listadas acima e descarte o arquivo ao final. O ano de nascimento serve de identificador quando necessário.
 - Não use `divulgacandcontas.tse.jus.br` (a API responde 403 "Access Denied" a leitores automáticos); não tente contornar.
