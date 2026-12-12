@@ -161,6 +161,7 @@ Sempre, haja ou não candidato:
 - "Enviados à fila": nomes não aprofundados, com URL.
 - "Cobertura": tabela eixo ou listagem | consultas | páginas abertas | achados | fatos que esgotaram as 3 tentativas | créditos estimados, e a declaração de cobertura mínima atingida ou não.
 - "Fontes sem acesso": só as que travaram.
+- "Problemas do ambiente": falha de ferramenta ou rede que não é falha de fonte (DataJud com 401 ou lento, 403 de proxy, ferramenta que falha sem erro, crédito Firecrawl baixo); para cada uma, o que tentou e o efeito na cobertura; sem problema, "nenhum".
 - "ARQUIVO": "atualizado" ou, se a escrita falhou, o motivo e o bloco de linhas para o humano colar.
 </relatorio>
 
